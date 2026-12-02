@@ -103,7 +103,7 @@ describe('golden characterisation (R-20/R-21)', () => {
     expect(result.debtFreeMonths).toBe(600)
     expect(result.warnings.map((w) => w.code)).toContain('MAX_MONTHS_REACHED')
     expect(result.warnings.map((w) => w.code)).toContain('NEGATIVE_AMORTISATION')
-    expect(result.calculationVersion).toBe('1.1.0-r22')
+    expect(result.calculationVersion).toBe('1.2.0-r23')
     expect(result.assumptions.length).toBeGreaterThan(0)
     expect(result.inputSnapshot.debts.length).toBe(1)
   })
@@ -114,16 +114,20 @@ describe('golden characterisation (R-20/R-21)', () => {
     expect(result.hitMaxMonths).toBe(false)
     expect(result.debtFreeDate).toBe('2026-11')
     expect(result.warnings.map((w) => w.code)).not.toContain('MAX_MONTHS_REACHED')
-    expect(result.calculationVersion).toBe('1.1.0-r22')
+    expect(result.calculationVersion).toBe('1.2.0-r23')
   })
 
-  it('golden captures the H5 known-bug (leftover extra dropped) as current behaviour', () => {
+  it('R-23 fixed H5: leftover extra cascades to next debt same month (was dropped)', () => {
+    // Pre-R-23 (bug): Large only got its minimum (100) in month 1 — leftover 800 wasted.
+    // Post-R-23 (fix): Small cleared with 150 extra, 850 cascades to Large.
     const scenario = golden.scenarios.find((s) => s.id === 'extra-clears-first-immediately')
     expect(scenario).toBeTruthy()
     const result = scenario!.result as PayoffResult
     const month1Large = result.months[0].debts.find((d) => d.debtId === 'l')
     expect(month1Large).toBeTruthy()
-    expect(month1Large!.paid).toBe(100)
+    // 100 min + 850 cascaded extra = 950 (was 100 before R-23)
+    expect(month1Large!.paid).toBe(950)
+    expect(result.debtFreeMonths).toBe(5) // was 6 before R-23
   })
 
   it('equal balances preserve input order under stable sort (order-sensitivity pin)', () => {

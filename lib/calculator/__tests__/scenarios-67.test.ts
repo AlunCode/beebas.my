@@ -240,9 +240,6 @@ describe('R-21 600-month cap flag', () => {
 // ─── §6.7 rows blocked on later work items — NOT guessed ──────────────────────
 
 describe('§6.7 blocked scenarios (explicit todos)', () => {
-  it.todo('R-23 (H5, D-07): extra clears debt mid-period — leftover cascades to next debt same month')
-  it.todo('R-23 (D-07a): budget below total minimums → pay minimums + BUDGET_BELOW_MINIMUMS warning')
-  it.todo('R-22: rounding edge cases RM0.01 / RM0.05 / large balance / fractional interest (AP-16)')
   it.todo('AP-15: equal balances → deterministic tie-break (rate desc, then id asc) regardless of input order')
   it.todo('AP-15: equal rates avalanche → falls back to balance asc')
   it.todo('AP-15: owner-approved reference examples as regression fixtures (reference-cases.json)')

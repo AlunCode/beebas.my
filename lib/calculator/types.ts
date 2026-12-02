@@ -1,7 +1,7 @@
 export type Strategy = 'snowball' | 'avalanche'
 
 /** Bump when calculation behaviour changes (R-22 = integer-sen maths; R-23 = cascade). */
-export const CALC_ENGINE_VERSION = '1.1.0-r22'
+export const CALC_ENGINE_VERSION = '1.2.0-r23'
 
 export type WarningCode =
   | 'NEGATIVE_AMORTISATION'
@@ -84,6 +84,13 @@ export interface PayoffResult {
 export interface CalculatorInput {
   debts: Debt[]
   extraPayment: number   // additional monthly payment on top of minimums
+  /**
+   * Optional total monthly budget including minimums (R-23 / D-07).
+   * When set, takes precedence over extraPayment:
+   *   extra = max(0, monthlyBudget − Σ minimums);
+   *   if monthlyBudget < Σ minimums → pay minimums anyway + BUDGET_BELOW_MINIMUMS.
+   */
+  monthlyBudget?: number
   strategy: Strategy
   startDate?: Date       // defaults to today
 }

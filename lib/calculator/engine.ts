@@ -133,9 +133,13 @@ function runSimulation(
   referenceInterestSen?: number
 ): { payoff: PayoffResult; totalInterestSen: number } {
   const { strategy, startDate = new Date() } = input
+  const monthlyBudgetSen =
+    input.monthlyBudget !== undefined ? toSen(validateNumber('monthlyBudget', input.monthlyBudget)) : null
 
   let remaining = sortSenDebts(activeDebts, strategy).map(d => ({ ...d }))
   const initialTotalBalanceSen = remaining.reduce((s, d) => s + d.balanceSen, 0)
+  const warnings: CalculationWarning[] = [...prepWarnings]
+  let budgetWarningEmitted = false
 
   const months: MonthlySnapshot[] = []
   const payoffOrder: DebtPayoffEvent[] = []
@@ -151,34 +155,65 @@ function runSimulation(
     let totalBalanceSen = 0
     let totalInterestMonthSen = 0
 
-    let extraLeftSen = extraPoolSen
-
-    for (let i = 0; i < remaining.length; i++) {
-      const debt = remaining[i]
+    // ── R-23 step 1–2: accrue interest and pay minimums on every debt ──
+    const minPaidSen: number[] = []
+    const interestSenArr: number[] = []
+    for (const debt of remaining) {
       const interestSen = monthlyInterestSen(debt.balanceSen, debt.rateHundredths)
       debt.balanceSen += interestSen
-
-      let paymentSen = Math.min(debt.minPaymentSen, debt.balanceSen)
-
-      if (i === 0 && extraLeftSen > 0) {
-        const extraSen = Math.min(extraLeftSen, debt.balanceSen - paymentSen)
-        paymentSen += Math.max(extraSen, 0)
-        extraLeftSen -= Math.max(extraSen, 0)
-      }
-
+      const paymentSen = Math.min(debt.minPaymentSen, debt.balanceSen)
       debt.balanceSen = Math.max(debt.balanceSen - paymentSen, 0)
-
+      minPaidSen.push(paymentSen)
+      interestSenArr.push(interestSen)
       totalInterestSen += interestSen
-      totalPaidSen += paymentSen
-      totalBalanceSen += debt.balanceSen
       totalInterestMonthSen += interestSen
+    }
 
+    // ── R-23 step 3: compute this month's extra budget ──
+    let extraLeftSen: number
+    if (monthlyBudgetSen !== null) {
+      const sumMinsSen = minPaidSen.reduce((s, v) => s + v, 0)
+      if (monthlyBudgetSen < sumMinsSen) {
+        if (!budgetWarningEmitted) {
+          warnings.push({
+            code: 'BUDGET_BELOW_MINIMUMS',
+            message:
+              'Your stated monthly budget is below your total minimum payments. Minimums are still paid in full; no extra was applied.',
+          })
+          budgetWarningEmitted = true
+        }
+        extraLeftSen = 0
+      } else {
+        extraLeftSen = monthlyBudgetSen - sumMinsSen
+      }
+    } else {
+      extraLeftSen = extraPoolSen
+    }
+
+    // ── R-23 steps 4–5: apply extra to priority debt, cascade on clear (H5 fix) ──
+    const extraPaidSen: number[] = new Array(remaining.length).fill(0)
+    for (let i = 0; i < remaining.length && extraLeftSen > 0; i++) {
+      const debt = remaining[i]
+      const payableSen = debt.balanceSen
+      if (payableSen <= 0) continue
+      const applySen = Math.min(extraLeftSen, payableSen)
+      debt.balanceSen -= applySen
+      extraLeftSen -= applySen
+      extraPaidSen[i] = applySen
+    }
+
+    // ── Build snapshots: paid = min + extra; interest from accrual phase ──
+    for (let i = 0; i < remaining.length; i++) {
+      const debt = remaining[i]
+      const paidSen = minPaidSen[i] + extraPaidSen[i]
+      totalPaidSen += paidSen
+      totalBalanceSen += debt.balanceSen
       snapshots.push({
         debtId: debt.id,
         name: debt.name,
         balance: toRM(debt.balanceSen),
-        interest: toRM(interestSen),
-        paid: toRM(paymentSen),
+        interest: toRM(interestSenArr[i]),
+        paid: toRM(paidSen),
       })
     }
 
@@ -190,10 +225,13 @@ function runSimulation(
       totalInterestThisMonth: toRM(totalInterestMonthSen),
     })
 
+    // ── R-23 step 6: rollover cleared minimums into next month's extra pool ──
     const paidOff = remaining.filter(d => d.balanceSen === 0)
     for (const d of paidOff) {
       payoffOrder.push({ debtId: d.id, name: d.name, month, date })
-      extraPoolSen += d.minPaymentSen
+      if (monthlyBudgetSen === null) {
+        extraPoolSen += d.minPaymentSen
+      }
     }
     remaining = remaining.filter(d => d.balanceSen > 0)
   }
@@ -204,7 +242,6 @@ function runSimulation(
     ? null
     : (months[debtFreeMonths - 1]?.date ?? formatMonth(startDate))
 
-  const warnings: CalculationWarning[] = [...prepWarnings]
   if (hitMaxMonths) {
     warnings.push({
       code: 'MAX_MONTHS_REACHED',
