@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import { Slider } from '@/components/ui/slider'
 import { PayoffChart } from './payoff-chart'
 import { CsvExportButton } from './csv-export-button'
+import { AssumptionsPanel } from './assumptions-panel'
 import { calculateBoth } from '@/lib/calculator/engine'
 import type { Debt, Strategy } from '@/lib/calculator/types'
 import type { Database } from '@/types/database'
@@ -136,21 +137,21 @@ export function PayoffCalculator({ debts, isPro = false }: Props) {
         </p>
       </div>
 
-      {/* Stats row */}
+      {/* Stats row — every figure is an estimate (R-24) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard
-          label="Debt-free date"
+          label="Debt-free date (est.)"
           value={active.hitMaxMonths ? 'Not reached' : monthsToDate(active.debtFreeMonths)}
           sub={active.hitMaxMonths ? 'over 50-year horizon' : `${active.debtFreeMonths} months`}
           accent
         />
         <StatCard
-          label="Total interest"
+          label="Total interest (est.)"
           value={fmt(active.totalInterestPaid)}
           sub="total cost of debt"
         />
         <StatCard
-          label="Interest saved"
+          label="Interest saved (est.)"
           value={fmt(active.interestSavedVsMinimum)}
           sub="vs minimum payments"
           positive={active.interestSavedVsMinimum > 0}
@@ -191,10 +192,13 @@ export function PayoffCalculator({ debts, isPro = false }: Props) {
         })()}
       </div>
 
-      {/* Payoff order */}
+      {/* Payoff order + why this debt is prioritised (R-24) */}
       {active.payoffOrder.length > 0 && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Payoff order</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+            Payoff order
+          </p>
+          <p className="text-xs text-muted-foreground mb-3">{active.priorityReason}</p>
           <div className="space-y-2">
             {active.payoffOrder.map((event, i) => (
               <div key={event.debtId} className="flex items-center gap-3">
@@ -202,12 +206,20 @@ export function PayoffCalculator({ debts, isPro = false }: Props) {
                   {i + 1}
                 </span>
                 <span className="font-semibold text-sm text-[#1C1C1C]">{event.name}</span>
+                {i === 0 && (
+                  <span className="text-[10px] font-bold uppercase tracking-wide bg-[#FFF8DC] text-[#8B6000] border border-[#FFD000]/30 px-1.5 py-0.5 rounded">
+                    Priority
+                  </span>
+                )}
                 <span className="text-xs text-muted-foreground ml-auto">{event.date}</span>
               </div>
             ))}
           </div>
         </div>
       )}
+
+      {/* Assumptions + warnings (R-24) */}
+      <AssumptionsPanel assumptions={active.assumptions} warnings={active.warnings} />
 
       {/* Chart */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">

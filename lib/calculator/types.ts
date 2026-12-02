@@ -73,6 +73,8 @@ export interface PayoffResult {
   totalAmountPaid: number
   interestSavedVsMinimum: number  // vs paying minimums only
   payoffOrder: DebtPayoffEvent[]
+  /** Why the first payoff-order debt is prioritised (R-24). */
+  priorityReason: string
   // ── R-21 additive schema ──
   calculationVersion: string
   hitMaxMonths: boolean

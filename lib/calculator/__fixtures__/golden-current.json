@@ -188,6 +188,7 @@
             "date": "2026-11"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -400,6 +401,7 @@
             "date": "2026-11"
           }
         ],
+        "priorityReason": "Highest interest rate first — saves the most money overall.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -807,6 +809,7 @@
             "date": "2027-12"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -1936,6 +1939,7 @@
             "date": "2029-12"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -3079,6 +3083,7 @@
             "date": "2029-12"
           }
         ],
+        "priorityReason": "Highest interest rate first — saves the most money overall.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -4777,6 +4782,7 @@
             "date": "2031-04"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -6139,6 +6145,7 @@
             "date": "2030-02"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -7463,6 +7470,7 @@
             "date": "2029-11"
           }
         ],
+        "priorityReason": "Highest interest rate first — saves the most money overall.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -8353,6 +8361,7 @@
             "date": "2028-09"
           }
         ],
+        "priorityReason": "Highest interest rate first — saves the most money overall.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -8972,6 +8981,7 @@
             "date": "2028-03"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -9431,6 +9441,7 @@
             "date": "2028-03"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -9665,6 +9676,7 @@
             "date": "2026-12"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [
@@ -18725,6 +18737,7 @@
         "totalAmountPaid": 30000,
         "interestSavedVsMinimum": 0,
         "payoffOrder": [],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": true,
         "warnings": [
@@ -19750,6 +19763,7 @@
             "date": "2029-10"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -19914,6 +19928,7 @@
             "date": "2026-06"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -20223,6 +20238,7 @@
             "date": "2027-05"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -21352,6 +21368,7 @@
             "date": "2029-12"
           }
         ],
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
         "calculationVersion": "1.2.0-r23",
         "hitMaxMonths": false,
         "warnings": [],
@@ -22496,6 +22513,7 @@
               "date": "2029-12"
             }
           ],
+          "priorityReason": "Smallest balance first — quick wins to keep you motivated.",
           "calculationVersion": "1.2.0-r23",
           "hitMaxMonths": false,
           "warnings": [],
@@ -23606,6 +23624,7 @@
               "date": "2029-12"
             }
           ],
+          "priorityReason": "Highest interest rate first — saves the most money overall.",
           "calculationVersion": "1.2.0-r23",
           "hitMaxMonths": false,
           "warnings": [],

@@ -258,6 +258,10 @@ function runSimulation(
   }
 
   const totalInterestPaid = toRM(totalInterestSen)
+  const priorityReason =
+    strategy === 'snowball'
+      ? 'Smallest balance first — quick wins to keep you motivated.'
+      : 'Highest interest rate first — saves the most money overall.'
   const payoff: PayoffResult = {
     strategy,
     months,
@@ -269,6 +273,7 @@ function runSimulation(
       ? toRM(referenceInterestSen - totalInterestSen)
       : 0,
     payoffOrder,
+    priorityReason,
     calculationVersion: CALC_ENGINE_VERSION,
     hitMaxMonths,
     warnings,

@@ -101,6 +101,10 @@ function generatePayoffScheduleCSV(
   rows.push(['Interest Saved vs Minimum', `RM ${fmt(result.interestSavedVsMinimum)}`])
   rows.push(['Total Amount Paid', `RM ${fmt(result.totalAmountPaid)}`])
   rows.push([])
+  rows.push(['--- Assumptions ---'])
+  for (const a of result.assumptions) rows.push([a])
+  rows.push(['Estimates only — not financial advice. Creditor statements take precedence.'])
+  rows.push([])
 
   // Monthly schedule
   rows.push(['--- Monthly Schedule ---'])
@@ -144,6 +148,10 @@ function generateFullPlanCSV(
   rows.push(['Total Interest Paid', `RM ${fmt(result.totalInterestPaid)}`])
   rows.push(['Interest Saved vs Minimum', `RM ${fmt(result.interestSavedVsMinimum)}`])
   rows.push(['Total Amount Paid', `RM ${fmt(result.totalAmountPaid)}`])
+  rows.push([])
+  rows.push(['--- Assumptions ---'])
+  for (const a of result.assumptions) rows.push([a])
+  rows.push(['Estimates only — not financial advice. Creditor statements take precedence.'])
   rows.push([])
 
   // Debts

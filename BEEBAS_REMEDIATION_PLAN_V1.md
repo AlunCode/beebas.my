@@ -132,7 +132,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 | R-21 | Result schema (cap flag, version, warnings) + input validation | §1.5 | Medium | P1 | M | — | ☑ |
 | R-22 | Decimal-safe money in engine | **H6** | High | P1 | M | AP-16 | ☑ |
 | R-23 | Excess-fund rollover + budget-below-minimums rule | **H5**, D-07 | High | P1 | M | AP-17, D-07 | ☑ |
-| R-24 | Assumptions panel, estimate labels, "why this debt" | §1.5, §1.6 | Medium | P1 | M | AP-18, D-06 | ☐ |
+| R-24 | Assumptions panel, estimate labels, "why this debt" | §1.5, §1.6 | Medium | P1 | M | AP-18, D-06 | ☑ |
 
 ### Phase 4 — Core journey completion (Blueprint Stage 2)
 

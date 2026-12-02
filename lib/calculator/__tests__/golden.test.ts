@@ -31,6 +31,7 @@ type Core = {
   totalAmountPaid: number
   interestSavedVsMinimum: number
   payoffOrder: unknown
+  priorityReason: string
 }
 
 function coreOf(r: PayoffResult): Core {
@@ -42,6 +43,7 @@ function coreOf(r: PayoffResult): Core {
     totalAmountPaid: r.totalAmountPaid,
     interestSavedVsMinimum: r.interestSavedVsMinimum,
     payoffOrder: r.payoffOrder,
+    priorityReason: r.priorityReason,
   }
 }
 

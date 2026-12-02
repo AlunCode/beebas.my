@@ -1,5 +1,5 @@
 {
-  "note": "Calculation-core fingerprint AFTER R-23 cascade (AP-17). R-23 improved every extra-payment scenario (less interest, fewer months) vs pre-R-23 golden — see commit message for full diff table. Future R-24+ must keep these numbers or document diffs.",
+  "note": "Calculation-core fingerprint after R-24 (priorityReason added; money maths unchanged from R-23).",
   "scenarios": [
     {
       "id": "single-0pct-no-extra-snowball",
@@ -170,7 +170,8 @@
             "date": "2026-11"
           }
         ],
-        "debtFreeDate": "2026-11"
+        "debtFreeDate": "2026-11",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -342,7 +343,8 @@
             "date": "2026-11"
           }
         ],
-        "debtFreeDate": "2026-11"
+        "debtFreeDate": "2026-11",
+        "priorityReason": "Highest interest rate first — saves the most money overall."
       }
     },
     {
@@ -709,7 +711,8 @@
             "date": "2027-12"
           }
         ],
-        "debtFreeDate": "2027-12"
+        "debtFreeDate": "2027-12",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -1784,7 +1787,8 @@
             "date": "2029-12"
           }
         ],
-        "debtFreeDate": "2029-12"
+        "debtFreeDate": "2029-12",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -2859,7 +2863,8 @@
             "date": "2029-12"
           }
         ],
-        "debtFreeDate": "2029-12"
+        "debtFreeDate": "2029-12",
+        "priorityReason": "Highest interest rate first — saves the most money overall."
       }
     },
     {
@@ -4489,7 +4494,8 @@
             "date": "2031-04"
           }
         ],
-        "debtFreeDate": "2031-04"
+        "debtFreeDate": "2031-04",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -5783,7 +5789,8 @@
             "date": "2030-02"
           }
         ],
-        "debtFreeDate": "2030-02"
+        "debtFreeDate": "2030-02",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -7039,7 +7046,8 @@
             "date": "2029-11"
           }
         ],
-        "debtFreeDate": "2029-11"
+        "debtFreeDate": "2029-11",
+        "priorityReason": "Highest interest rate first — saves the most money overall."
       }
     },
     {
@@ -7861,7 +7869,8 @@
             "date": "2028-09"
           }
         ],
-        "debtFreeDate": "2028-09"
+        "debtFreeDate": "2028-09",
+        "priorityReason": "Highest interest rate first — saves the most money overall."
       }
     },
     {
@@ -8419,7 +8428,8 @@
             "date": "2028-03"
           }
         ],
-        "debtFreeDate": "2028-03"
+        "debtFreeDate": "2028-03",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -8831,7 +8841,8 @@
             "date": "2028-03"
           }
         ],
-        "debtFreeDate": "2028-03"
+        "debtFreeDate": "2028-03",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -9018,7 +9029,8 @@
             "date": "2026-12"
           }
         ],
-        "debtFreeDate": "2026-12"
+        "debtFreeDate": "2026-12",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -18033,7 +18045,8 @@
         "totalAmountPaid": 30000,
         "interestSavedVsMinimum": 0,
         "payoffOrder": [],
-        "debtFreeDate": null
+        "debtFreeDate": null,
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -19002,7 +19015,8 @@
             "date": "2029-10"
           }
         ],
-        "debtFreeDate": "2029-10"
+        "debtFreeDate": "2029-10",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -19112,7 +19126,8 @@
             "date": "2026-06"
           }
         ],
-        "debtFreeDate": "2026-06"
+        "debtFreeDate": "2026-06",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -19374,7 +19389,8 @@
             "date": "2027-05"
           }
         ],
-        "debtFreeDate": "2027-05"
+        "debtFreeDate": "2027-05",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -20449,7 +20465,8 @@
             "date": "2029-12"
           }
         ],
-        "debtFreeDate": "2029-12"
+        "debtFreeDate": "2029-12",
+        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
       }
     },
     {
@@ -21525,7 +21542,8 @@
               "date": "2029-12"
             }
           ],
-          "debtFreeDate": "2029-12"
+          "debtFreeDate": "2029-12",
+          "priorityReason": "Smallest balance first — quick wins to keep you motivated."
         },
         "avalanche": {
           "strategy": "avalanche",
@@ -22596,7 +22614,8 @@
               "date": "2029-12"
             }
           ],
-          "debtFreeDate": "2029-12"
+          "debtFreeDate": "2029-12",
+          "priorityReason": "Highest interest rate first — saves the most money overall."
         }
       }
     }
