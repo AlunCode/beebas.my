@@ -97,7 +97,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 | R-01 | Agent rules + decision-record scaffold | Gap §1.1 (AGENTS.md missing), §4.6 | Low | P0 | S | — | ☑ |
 | R-02 | Commit and verify uncommitted working-tree changes | Gap header, §1.2, §1.3, §1.7 | Medium | P0 | S | AP-01 | ◐ |
 | R-03 | Baseline CI gate | H12, §1.11 | Medium | P0 | S | AP-02 | ◐ |
-| R-04 | Database/RLS test harness | §1.3 (cross-user tests missing) | High | P0 | M | — | ☐ |
+| R-04 | Database/RLS test harness | §1.3 (cross-user tests missing) | High | P0 | M | — | ☑ |
 | R-05 | Read-only damage assessment (H1/H2/H3/H4 blast radius) | H1–H4 | High | P0 | S | AP-03 | ☐ |
 
 ### Phase 1 — Billing and entitlement containment

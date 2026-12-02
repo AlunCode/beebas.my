@@ -80,10 +80,10 @@ Run all migrations in order against your Supabase project via the SQL editor:
 | File | What it creates |
 |---|---|
 | `supabase/migrations/001_initial_schema.sql` | Base schema, RLS policies, triggers |
-| `supabase/migrations/20260425_couple_mode.sql` | `partner_id`, `couple_invite_code`, updated RLS |
-| `supabase/migrations/20260425_digest.sql` | `digest_opted_out`, `digest_last_sent` on users |
-| `supabase/migrations/20260425_milestones.sql` | `milestones` table + `milestone_type` enum |
-| `supabase/migrations/20260425_custom_categories.sql` | `custom_category` column on debts |
+| `supabase/migrations/20260425010000_couple_mode.sql` | `partner_id`, `couple_invite_code`, updated RLS |
+| `supabase/migrations/20260425030000_digest.sql` | `digest_opted_out`, `digest_last_sent` on users |
+| `supabase/migrations/20260425040000_milestones.sql` | `milestones` table + `milestone_type` enum |
+| `supabase/migrations/20260425020000_custom_categories.sql` | `custom_category` column on debts |
 
 The base schema creates:
 - `users` table — linked to Supabase Auth, stores subscription status, couple mode, digest settings

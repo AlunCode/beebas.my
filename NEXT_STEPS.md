@@ -163,7 +163,7 @@ URL: `https://beebas-my.vercel.app`
 | T24 | Contact form | Go to `/contact` → fill form → submit | Success state shown, email in `adminbeebas@gmail.com` | ✅ |
 | T25 | PDF export | Dashboard → export/print button | Print dialog opens with correct debt data | ✅ |
 
-> **Couple mode prerequisites:** run 5 migrations in Supabase SQL editor — `20260425_couple_mode.sql`, `20260808_lookup_inviter.sql`, `20260813_couple_link_rpc.sql`, `20260814_fix_users_read_partner_policy.sql`, `20260815_block_invite_to_linked.sql` (`20260814` is critical — without it login breaks with `infinite recursion`; `20260815` blocks emailing invites to people already linked).
+> **Couple mode prerequisites:** run 5 migrations in Supabase SQL editor — `20260425010000_couple_mode.sql`, `20260808_lookup_inviter.sql`, `20260813_couple_link_rpc.sql`, `20260814_fix_users_read_partner_policy.sql`, `20260815_block_invite_to_linked.sql` (`20260814` is critical — without it login breaks with `infinite recursion`; `20260815` blocks emailing invites to people already linked).
 
 > **Where to test couple mode:**
 > - **Dashboard** (`/dashboard`) — `CoupleModeCard` at `app/dashboard/_components/couple-mode.tsx`
