@@ -4,8 +4,9 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { LinkButton } from '@/components/ui/link-button'
 import { Button } from '@/components/ui/button'
-import { generateInviteCode, leaveCouple } from '@/app/actions/couple'
+import { generateInviteCode, leaveCouple, sendCoupleInvite } from '@/app/actions/couple'
 import { useToast } from './toast-provider'
+import { Input } from '@/components/ui/input'
 
 interface Props {
   isPro: boolean
@@ -22,6 +23,7 @@ export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, o
   const [error, setError] = useState<string | null>(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [inviteEmail, setInviteEmail] = useState('')
   const { toast } = useToast()
 
   const inviteUrl = existingCode && origin ? `${origin}/invite/${existingCode}` : null
@@ -37,6 +39,25 @@ export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, o
         // from props without keeping stale local state.
         router.refresh()
         toast('Invite link generated')
+      }
+    })
+  }
+
+  function handleSendEmail() {
+    setError(null)
+    const email = inviteEmail.trim()
+    if (!email) {
+      setError("Enter your partner's email address.")
+      return
+    }
+    startTransition(async () => {
+      const result = await sendCoupleInvite(email)
+      if (result.error) {
+        setError(result.error)
+      } else {
+        setInviteEmail('')
+        router.refresh()
+        toast('Invite sent by email')
       }
     })
   }
@@ -187,42 +208,6 @@ export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, o
             </Button>
           )}
         </div>
-      ) : inviteUrl ? (
-        /* INVITE LINK GENERATED STATE */
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Share this link with your partner. It expires once they accept.
-          </p>
-
-          {/* URL + Copy */}
-          <div className="flex items-center gap-2">
-            <div className="flex-1 min-w-0 rounded-xl bg-gray-50 border border-gray-200 px-3 py-2.5 text-xs font-mono text-muted-foreground truncate">
-              {inviteUrl}
-            </div>
-            <Button
-              onClick={copyLink}
-              variant={copied ? 'secondary' : 'default'}
-              className={`shrink-0 rounded-xl font-bold border-0 shadow-none text-xs h-9 px-3 transition-colors ${
-                copied
-                  ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                  : 'bg-[#1C1C1C] hover:bg-black text-white'
-              }`}
-            >
-              {copied ? 'Copied ✓' : 'Copy'}
-            </Button>
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <button
-              onClick={handleGenerate}
-              disabled={pending}
-              className="text-xs text-muted-foreground hover:text-[#1C1C1C] font-medium disabled:opacity-50 transition-colors"
-            >
-              {pending ? 'Generating…' : '🔄 Generate new link'}
-            </button>
-          </div>
-        </div>
       ) : (
         /* INITIAL / NO INVITE STATE */
         <div className="space-y-4">
@@ -232,13 +217,25 @@ export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, o
               Both of you will see and manage all debts together in one unified dashboard.
             </p>
           </div>
-          <Button
-            onClick={handleGenerate}
-            disabled={pending}
-            className="w-full sm:w-auto rounded-xl bg-[#1C1C1C] hover:bg-black text-white font-bold border-0 shadow-none text-sm h-10 px-5"
-          >
-            {pending ? 'Generating…' : '✨ Generate invite link'}
-          </Button>
+
+          {/* Email form — primary action */}
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Input
+              type="email"
+              placeholder="partner@email.com"
+              value={inviteEmail}
+              onChange={e => setInviteEmail(e.target.value)}
+              disabled={pending}
+              className="flex-1 h-10 rounded-xl border-gray-200 focus:border-[#FFD000] focus:ring-[#FFD000]/30 text-sm"
+            />
+            <Button
+              onClick={handleSendEmail}
+              disabled={pending}
+              className="shrink-0 rounded-xl bg-[#1C1C1C] hover:bg-black text-white font-bold border-0 shadow-none text-sm h-10 px-5"
+            >
+              {pending ? 'Sending…' : '✉️ Send invite'}
+            </Button>
+          </div>
         </div>
       )}
     </div>

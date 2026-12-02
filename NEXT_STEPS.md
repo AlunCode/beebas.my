@@ -162,14 +162,30 @@ URL: `https://beebas-my.vercel.app`
 |---|---|---|---|---|
 | T24 | Contact form | Go to `/contact` → fill form → submit | Success state shown, email in `adminbeebas@gmail.com` | ✅ |
 | T25 | PDF export | Dashboard → export/print button | Print dialog opens with correct debt data | ✅ |
-| T26 | Couple invite (new user) | Pro user generates link → open in incognito → sign up new account → accept invite | New user auto-upgraded to Pro, both see shared debts | ⬜ |
-| T27 | Couple invite (existing free user) | Pro user generates link → open in incognito → login with free account → accept invite | Free user upgraded to Pro, both see shared debts | ⬜ |
-| T28 | Invite link preserved through signup | From incognito: click invite → click "Sign up free" → create account → should redirect back to invite | Invite code preserved, not lost | ✅ |
-| T29 | Invite link preserved through login | From incognito: click invite → click "Log in" → login → should redirect back to invite | Invite code preserved, not lost | ✅ |
-| T30 | Partner cannot generate invites | After accepting invite, check couple mode card | No "Generate invite link" button shown | ⬜ |
-| T31 | Leave couple mode (partner) | Partner clicks "Leave couple mode" → confirm | Partner reverts to Free tier, only sees own debts | ⬜ |
-| T32 | Leave couple mode (inviter) | Inviter clicks "Leave couple mode" → confirm | Both unlinked, inviter can generate new invite | ⬜ |
-| T33 | Link hidden after acceptance | Pro user accepts own invite (should fail) or partner accepts | Invite link disappears from UI, shows "Linked" status | ⬜ |
+
+> **Couple mode prerequisites:** run 5 migrations in Supabase SQL editor — `20260425_couple_mode.sql`, `20260808_lookup_inviter.sql`, `20260813_couple_link_rpc.sql`, `20260814_fix_users_read_partner_policy.sql`, `20260815_block_invite_to_linked.sql` (`20260814` is critical — without it login breaks with `infinite recursion`; `20260815` blocks emailing invites to people already linked).
+
+> **Where to test couple mode:**
+> - **Dashboard** (`/dashboard`) — `CoupleModeCard` at `app/dashboard/_components/couple-mode.tsx`
+> - **Invite page** (`/invite/[code]`) — `app/invite/[code]/page.tsx` + `accept-button.tsx`
+> - **Server actions** — `app/actions/couple.ts` (`sendCoupleInvite`, `acceptInvite`, `leaveCouple` / RPCs `link_couple`/`unlink_couple`)
+> - **Auth/redirect** — `lib/auth/redirect.ts` + `app/auth/confirm/route.ts` + `lib/auth/actions.ts` + `lib/email.ts`
+
+| # | Test | How & Where to Test | Expected | Status |
+|---|---|---|---|---|
+| C1 | Invite by **email** — new user | **Where:** Dashboard → Couple Mode card. **How:** Log in as Pro → enter partner email → `Send invite` → partner opens branded email from `admin@beebas.my` → clicks `/invite/<CODE>` → sign up new account → `Accept & link accounts` | Email arrives (3 steps + lock note, correct URL). Partner auto-upgraded to `pro` (`couple_invitee=true`), shared debt list visible, `couple_invite_code` cleared, banner `?coupled=true` + card shows `Connected` / `You ↔ Partner` | ⬜ |
+| C2 | Invite by **email** — existing free user | **Where:** same card. **How:** Pro `Send invite` to existing Free account email → partner opens invite email in incognito → `Log in` (`?redirect=/invite/<CODE>`) → lands on `/invite/<CODE>` → `Accept & link` | Same as C1 — Free user upgraded to `pro`, shared debts immediately | ⬜ |
+| C3 | Invite email renders correctly | **Where:** Recipient inbox (Resend). **How:** Send one invite and inspect received HTML email | Branded header, steps 1–3, `Accept Invite` CTA → `/invite/<CODE>`, footer `admin@beebas.my` | ⬜ |
+| C4 | Invite preserved — same-browser signup/login | **Where:** `/invite/<CODE>` → `/signup`/`/login` → `/invite/<CODE>`. **How (incognito):** click invite → redirected to `/login?redirect=/invite/<CODE>` → `Sign up free` (preserves `?redirect=`) → create account → confirm email → should return to `/invite/<CODE>` | Redirect never lost — cookie `beebas_post_signup_redirect` or `redirect_to` brings you back to invite page | ✅ (re-verify) |
+| C5 | Invite preserved — **cross-device** email confirm | **Where:** Supabase Auth `/auth/confirm`. **How:** Start invite on Browser A → sign up (no session) → open confirm email on **different device** → click confirm link | Even on different device (no cookie) you land on `/invite/<CODE>` via `user_metadata.post_signup_redirect` (`lib/auth/actions.ts:signup` + `app/auth/confirm/route.ts` priority `cookie > redirect_to > next`) | ⬜ **NEW** |
+| C6 | Invalid email rejected | **Where:** Dashboard Couple Mode card. **How:** Leave empty or type `not-an-email` → `Send invite` | Error `Please enter a valid email address.` — no code/email created | ⬜ **NEW** |
+| C7 | Can't invite yourself | **Where:** same card. **How:** Enter your own Pro email → `Send invite` | Error `You can't invite yourself.` | ⬜ **NEW** |
+| C8 | Open-redirect blocked | **Where:** `lib/auth/redirect.ts:safeRedirectPath`. **How:** Visit `/signup?redirect=https://evil.com` or confirm URL with `next=https://evil.com` → complete auth | Redirect dropped to `/dashboard`, never external domain | ⬜ **NEW** |
+| C9 | Leave couple mode — either side | **Where:** Dashboard Linked state. **How:** Click `Leave Couple Mode` → `Cancel` (no-op) → `Yes, leave` — test as partner and as inviter separately | `unlink_couple()` clears both `partner_id`, invitee (`couple_invitee=true`) reverts to `free`, each sees own debts, card resets to email-input state | ⬜ |
+| C10 | Re-invite after leaving | **Where:** same card after C9. **How:** `Send invite` to another email; while linked, try to send again | After leaving new invite succeeds (overwrites old via `issueInviteCodeForUser`). While linked: `You are already linked with a partner` and email form hidden | ⬜ |
+| C11 | Self-invite / double-link blocked | **Where:** `/invite/<CODE>`. **How:** Accept own invite; also try accepting 2nd invite while already linked | Errors `You cannot accept your own invite` / `You are already linked…` / `This person is already linked…` — no linking, debts stay separate | ⬜ |
+| C12 | **Send-time block** — invite to someone already linked | **Where:** Dashboard Couple Mode card. **How:** (A,B linked) log in as `C` → enter B's registered email → `Send invite` | Blocked with error `This person is already linked with a partner.` — no email sent (check inbox), no invite code created, B's link never involved | ⬜ **NEW** |
+| C13 | **Send to non-linked user still works** | **Where:** same card. **How:** (A,B linked) C sends to a *non-registered* email and to a *registered-but-unlinked* email | Both send normally (email arrives) — only *registered & linked* recipients are blocked | ⬜ **NEW** |
 
 #### Non-Functional
 | # | Test | Status |

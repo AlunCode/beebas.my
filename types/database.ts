@@ -220,6 +220,10 @@ export interface Database {
         Args: Record<string, never>
         Returns: undefined
       }
+      couple_invite_blocked_for_email: {
+        Args: { target_email: string }
+        Returns: boolean
+      }
     }
     CompositeTypes: Record<string, never>
     Enums: {

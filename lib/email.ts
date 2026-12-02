@@ -182,3 +182,222 @@ export function buildDigestHtml(d: DigestEmailData): string {
 </body>
 </html>`
 }
+export function buildCoupleInviteHtml(data: {
+  inviterEmail: string
+  inviteUrl: string
+}): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You're invited to Couple Mode — Beebas</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f4;">
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f4;">
+  <tr>
+    <td align="center" style="padding:24px 16px;">
+
+      <!-- Main Container -->
+      <table width="480" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;width:100%;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;border-collapse:separate;">
+
+        <!-- Header -->
+        <tr>
+          <td style="background-color:#1C1C1C;padding:40px 32px 32px;text-align:center;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" style="padding-bottom:12px;">
+                  <table cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="width:64px;height:64px;background-color:#FFD000;border-radius:50%;text-align:center;vertical-align:middle;font-size:30px;line-height:64px;">👫</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td align="center">
+                  <p style="color:#FFD000;font-size:26px;font-weight:700;margin:0;letter-spacing:-0.5px;font-family:sans-serif;">Beebas</p>
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding-top:6px;">
+                  <p style="color:rgba(255,255,255,0.4);font-size:12px;margin:0;text-transform:uppercase;letter-spacing:1px;font-family:sans-serif;">Debt-free is better together</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Body -->
+        <tr>
+          <td style="background-color:#ffffff;padding:32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+
+              <!-- Badge -->
+              <tr>
+                <td style="padding-bottom:16px;">
+                  <table cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="background-color:#FFF8DC;border:1px solid #FFD000;border-radius:999px;padding:4px 12px;">
+                        <table cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td style="width:6px;height:6px;background-color:#FFD000;border-radius:50%;vertical-align:middle;"></td>
+                            <td style="padding-left:6px;font-size:12px;font-weight:500;color:#8B6000;font-family:sans-serif;vertical-align:middle;">Couple Mode invite</td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- Heading -->
+              <tr>
+                <td style="padding-bottom:8px;">
+                  <h2 style="font-size:22px;font-weight:700;color:#1C1C1C;margin:0;letter-spacing:-0.3px;font-family:sans-serif;">You've been invited to team up 🐝</h2>
+                </td>
+              </tr>
+
+              <!-- Body text -->
+              <tr>
+                <td style="padding-bottom:28px;">
+                  <p style="font-size:14px;color:#6b7280;margin:0;line-height:1.7;font-family:sans-serif;">
+                    <strong style="color:#1C1C1C;">${data.inviterEmail}</strong> wants to share their Beebas debt plan with you.
+                    Once linked, you'll both see and manage the same debts — tracking progress together, cheering each other on, and reaching your debt-free date faster.
+                  </p>
+                </td>
+              </tr>
+<!-- CTA Button -->
+              <tr>
+                <td style="padding-bottom:24px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td align="center" style="background-color:#FFD000;border-radius:10px;">
+                        <a href="${data.inviteUrl}"
+                           style="display:block;padding:15px 24px;text-decoration:none;color:#1C1C1C;font-size:16px;font-weight:700;font-family:sans-serif;letter-spacing:-0.2px;text-align:center;">
+                          Accept invite &amp; join
+                          <span style="display:block;font-size:11px;font-weight:400;opacity:0.6;margin-top:3px;">Takes under a minute</span>
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- Divider -->
+              <tr>
+                <td style="padding-bottom:20px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="border-top:1px solid #f3f4f6;font-size:0;line-height:0;">&nbsp;</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- How it works -->
+              <tr>
+                <td style="padding-bottom:14px;">
+                  <p style="font-size:12px;font-weight:600;color:#9ca3af;margin:0;text-transform:uppercase;letter-spacing:0.8px;font-family:sans-serif;">Here's what happens</p>
+                </td>
+              </tr>
+
+              <!-- Step 1 -->
+              <tr>
+                <td style="padding-bottom:12px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td width="28" style="vertical-align:top;">
+                        <table cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td style="width:24px;height:24px;background-color:#FFD000;border-radius:50%;text-align:center;vertical-align:middle;font-size:11px;font-weight:700;color:#1C1C1C;line-height:24px;font-family:sans-serif;">1</td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td style="padding-left:10px;vertical-align:middle;">
+                        <p style="font-size:13px;color:#374151;margin:0;font-family:sans-serif;line-height:1.5;">Accept the invite (create a free account if you don't have one)</p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- Step 2 -->
+              <tr>
+                <td style="padding-bottom:12px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td width="28" style="vertical-align:top;">
+                        <table cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td style="width:24px;height:24px;background-color:#FFD000;border-radius:50%;text-align:center;vertical-align:middle;font-size:11px;font-weight:700;color:#1C1C1C;line-height:24px;font-family:sans-serif;">2</td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td style="padding-left:10px;vertical-align:middle;">
+                        <p style="font-size:13px;color:#374151;margin:0;font-family:sans-serif;line-height:1.5;">Link accounts — you'll both see and manage one shared debt plan</p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- Step 3 -->
+              <tr>
+                <td style="padding-bottom:28px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td width="28" style="vertical-align:top;">
+                        <table cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td style="width:24px;height:24px;background-color:#FFD000;border-radius:50%;text-align:center;vertical-align:middle;font-size:11px;font-weight:700;color:#1C1C1C;line-height:24px;font-family:sans-serif;">3</td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td style="padding-left:10px;vertical-align:middle;">
+                        <p style="font-size:13px;color:#374151;margin:0;font-family:sans-serif;line-height:1.5;">Get Pro for free — your partner's plan covers both of you 🎉</p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+<!-- Security note -->
+              <tr>
+                <td>
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="background-color:#f9fafb;border-radius:8px;padding:12px 14px;">
+                        <p style="font-size:12px;color:#9ca3af;margin:0;line-height:1.6;font-family:sans-serif;">
+                          🔒 This invite was meant for you. If you didn't expect it, you can safely ignore this email — nothing will change.
+                        </p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+            </table>
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td style="background-color:#1C1C1C;padding:20px 32px;text-align:center;">
+            <p style="font-size:12px;color:rgba(255,255,255,0.35);line-height:1.6;margin:0;font-family:sans-serif;">
+              You received this invite because someone shared a Beebas debt plan with you.<br>
+              Questions? Contact us at <span style="color:#FFD000;">admin@beebas.my</span>
+            </p>
+          </td>
+        </tr>
+
+      </table>
+      <!-- End Main Container -->
+
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>`
+}
