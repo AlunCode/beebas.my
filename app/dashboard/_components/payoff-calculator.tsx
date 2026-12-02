@@ -140,8 +140,8 @@ export function PayoffCalculator({ debts, isPro = false }: Props) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard
           label="Debt-free date"
-          value={monthsToDate(active.debtFreeMonths)}
-          sub={`${active.debtFreeMonths} months`}
+          value={active.hitMaxMonths ? 'Not reached' : monthsToDate(active.debtFreeMonths)}
+          sub={active.hitMaxMonths ? 'over 50-year horizon' : `${active.debtFreeMonths} months`}
           accent
         />
         <StatCard

@@ -26,7 +26,8 @@ function fmtInt(n: number) {
   return `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
 }
 
-function monthLabel(yyyyMM: string) {
+function monthLabel(yyyyMM: string | null) {
+  if (!yyyyMM) return 'Not reached (600-month cap)'
   const [y, m] = yyyyMM.split('-')
   return new Date(Number(y), Number(m) - 1).toLocaleDateString('en-MY', { month: 'long', year: 'numeric' })
 }

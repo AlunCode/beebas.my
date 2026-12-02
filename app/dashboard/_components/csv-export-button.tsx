@@ -25,7 +25,8 @@ function escapeCSV(value: string | number): string {
   return str
 }
 
-function monthLabel(yyyyMM: string): string {
+function monthLabel(yyyyMM: string | null): string {
+  if (!yyyyMM) return 'Not reached (600-month cap)'
   const [y, m] = yyyyMM.split('-')
   return new Date(Number(y), Number(m) - 1).toLocaleDateString('en-MY', { month: 'long', year: 'numeric' })
 }

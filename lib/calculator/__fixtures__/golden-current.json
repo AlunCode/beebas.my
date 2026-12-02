@@ -187,6 +187,31 @@
             "month": 10,
             "date": "2026-11"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "d1",
+              "name": "Zero",
+              "balance": 1000,
+              "interestRate": 0,
+              "minimumPayment": 100
+            }
+          ],
+          "extraPayment": 0,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -374,6 +399,31 @@
             "month": 10,
             "date": "2026-11"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "d1",
+              "name": "Zero",
+              "balance": 1000,
+              "interestRate": 0,
+              "minimumPayment": 100
+            }
+          ],
+          "extraPayment": 0,
+          "strategy": "avalanche",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -756,6 +806,31 @@
             "month": 23,
             "date": "2027-12"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "d1",
+              "name": "Loan",
+              "balance": 10000,
+              "interestRate": 12,
+              "minimumPayment": 300
+            }
+          ],
+          "extraPayment": 200,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -1882,6 +1957,45 @@
             "month": 48,
             "date": "2030-01"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "cc1",
+              "name": "Credit Card",
+              "balance": 5000,
+              "interestRate": 18,
+              "minimumPayment": 150
+            },
+            {
+              "id": "ptptn",
+              "name": "PTPTN",
+              "balance": 20000,
+              "interestRate": 1,
+              "minimumPayment": 200
+            },
+            {
+              "id": "car",
+              "name": "Car Loan",
+              "balance": 15000,
+              "interestRate": 3.5,
+              "minimumPayment": 350
+            }
+          ],
+          "extraPayment": 200,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -3008,6 +3122,45 @@
             "month": 48,
             "date": "2030-01"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "cc1",
+              "name": "Credit Card",
+              "balance": 5000,
+              "interestRate": 18,
+              "minimumPayment": 150
+            },
+            {
+              "id": "ptptn",
+              "name": "PTPTN",
+              "balance": 20000,
+              "interestRate": 1,
+              "minimumPayment": 200
+            },
+            {
+              "id": "car",
+              "name": "Car Loan",
+              "balance": 15000,
+              "interestRate": 3.5,
+              "minimumPayment": 350
+            }
+          ],
+          "extraPayment": 200,
+          "strategy": "avalanche",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -4682,6 +4835,45 @@
             "month": 64,
             "date": "2031-05"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "cc1",
+              "name": "Credit Card",
+              "balance": 5000,
+              "interestRate": 18,
+              "minimumPayment": 150
+            },
+            {
+              "id": "ptptn",
+              "name": "PTPTN",
+              "balance": 20000,
+              "interestRate": 1,
+              "minimumPayment": 200
+            },
+            {
+              "id": "car",
+              "name": "Car Loan",
+              "balance": 15000,
+              "interestRate": 3.5,
+              "minimumPayment": 350
+            }
+          ],
+          "extraPayment": 0,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -6005,6 +6197,45 @@
             "month": 49,
             "date": "2030-02"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "b",
+              "name": "B",
+              "balance": 5000,
+              "interestRate": 10,
+              "minimumPayment": 100
+            },
+            {
+              "id": "a",
+              "name": "A",
+              "balance": 5000,
+              "interestRate": 20,
+              "minimumPayment": 100
+            },
+            {
+              "id": "c",
+              "name": "C",
+              "balance": 5000,
+              "interestRate": 5,
+              "minimumPayment": 100
+            }
+          ],
+          "extraPayment": 100,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -7305,6 +7536,45 @@
             "month": 47,
             "date": "2029-12"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "b",
+              "name": "B",
+              "balance": 5000,
+              "interestRate": 10,
+              "minimumPayment": 100
+            },
+            {
+              "id": "a",
+              "name": "A",
+              "balance": 5000,
+              "interestRate": 20,
+              "minimumPayment": 100
+            },
+            {
+              "id": "c",
+              "name": "C",
+              "balance": 5000,
+              "interestRate": 5,
+              "minimumPayment": 100
+            }
+          ],
+          "extraPayment": 100,
+          "strategy": "avalanche",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -8156,6 +8426,45 @@
             "month": 32,
             "date": "2028-09"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "x",
+              "name": "X",
+              "balance": 8000,
+              "interestRate": 10,
+              "minimumPayment": 150
+            },
+            {
+              "id": "y",
+              "name": "Y",
+              "balance": 2000,
+              "interestRate": 10,
+              "minimumPayment": 150
+            },
+            {
+              "id": "z",
+              "name": "Z",
+              "balance": 5000,
+              "interestRate": 10,
+              "minimumPayment": 150
+            }
+          ],
+          "extraPayment": 100,
+          "strategy": "avalanche",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -8736,6 +9045,38 @@
             "month": 26,
             "date": "2028-03"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "z1",
+              "name": "Z1",
+              "balance": 3000,
+              "interestRate": 0,
+              "minimumPayment": 100
+            },
+            {
+              "id": "z2",
+              "name": "Z2",
+              "balance": 6000,
+              "interestRate": 0,
+              "minimumPayment": 200
+            }
+          ],
+          "extraPayment": 50,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -9163,6 +9504,31 @@
             "month": 26,
             "date": "2028-03"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "h1",
+              "name": "High",
+              "balance": 2000,
+              "interestRate": 24,
+              "minimumPayment": 100
+            }
+          ],
+          "extraPayment": 0,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -9199,13 +9565,6 @@
             "date": "2026-02",
             "debts": [
               {
-                "debtId": "z",
-                "name": "Empty",
-                "balance": 0,
-                "interest": 0,
-                "paid": 0
-              },
-              {
                 "debtId": "n",
                 "name": "Normal",
                 "balance": 908.33,
@@ -9223,12 +9582,12 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 765.9,
+                "balance": 815.9,
                 "interest": 7.57,
-                "paid": 150
+                "paid": 100
               }
             ],
-            "totalBalance": 765.9,
+            "totalBalance": 815.9,
             "totalInterestThisMonth": 7.57
           },
           {
@@ -9238,13 +9597,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 622.28,
-                "interest": 6.38,
-                "paid": 150
+                "balance": 722.7,
+                "interest": 6.8,
+                "paid": 100
               }
             ],
-            "totalBalance": 622.28,
-            "totalInterestThisMonth": 6.38
+            "totalBalance": 722.7,
+            "totalInterestThisMonth": 6.8
           },
           {
             "month": 4,
@@ -9253,13 +9612,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 477.47,
-                "interest": 5.19,
-                "paid": 150
+                "balance": 628.72,
+                "interest": 6.02,
+                "paid": 100
               }
             ],
-            "totalBalance": 477.47,
-            "totalInterestThisMonth": 5.19
+            "totalBalance": 628.72,
+            "totalInterestThisMonth": 6.02
           },
           {
             "month": 5,
@@ -9268,13 +9627,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 331.45,
-                "interest": 3.98,
-                "paid": 150
+                "balance": 533.96,
+                "interest": 5.24,
+                "paid": 100
               }
             ],
-            "totalBalance": 331.45,
-            "totalInterestThisMonth": 3.98
+            "totalBalance": 533.96,
+            "totalInterestThisMonth": 5.24
           },
           {
             "month": 6,
@@ -9283,13 +9642,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 184.21,
-                "interest": 2.76,
-                "paid": 150
+                "balance": 438.41,
+                "interest": 4.45,
+                "paid": 100
               }
             ],
-            "totalBalance": 184.21,
-            "totalInterestThisMonth": 2.76
+            "totalBalance": 438.41,
+            "totalInterestThisMonth": 4.45
           },
           {
             "month": 7,
@@ -9298,13 +9657,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 35.75,
-                "interest": 1.54,
-                "paid": 150
+                "balance": 342.06,
+                "interest": 3.65,
+                "paid": 100
               }
             ],
-            "totalBalance": 35.75,
-            "totalInterestThisMonth": 1.54
+            "totalBalance": 342.06,
+            "totalInterestThisMonth": 3.65
           },
           {
             "month": 8,
@@ -9313,33 +9672,102 @@
               {
                 "debtId": "n",
                 "name": "Normal",
+                "balance": 244.91,
+                "interest": 2.85,
+                "paid": 100
+              }
+            ],
+            "totalBalance": 244.91,
+            "totalInterestThisMonth": 2.85
+          },
+          {
+            "month": 9,
+            "date": "2026-10",
+            "debts": [
+              {
+                "debtId": "n",
+                "name": "Normal",
+                "balance": 146.95,
+                "interest": 2.04,
+                "paid": 100
+              }
+            ],
+            "totalBalance": 146.95,
+            "totalInterestThisMonth": 2.04
+          },
+          {
+            "month": 10,
+            "date": "2026-11",
+            "debts": [
+              {
+                "debtId": "n",
+                "name": "Normal",
+                "balance": 48.17,
+                "interest": 1.22,
+                "paid": 100
+              }
+            ],
+            "totalBalance": 48.17,
+            "totalInterestThisMonth": 1.22
+          },
+          {
+            "month": 11,
+            "date": "2026-12",
+            "debts": [
+              {
+                "debtId": "n",
+                "name": "Normal",
                 "balance": 0,
-                "interest": 0.3,
-                "paid": 36.05
+                "interest": 0.4,
+                "paid": 48.57
               }
             ],
             "totalBalance": 0,
-            "totalInterestThisMonth": 0.3
+            "totalInterestThisMonth": 0.4
           }
         ],
-        "debtFreeDate": "2026-09",
-        "debtFreeMonths": 8,
-        "totalInterestPaid": 36.05,
-        "totalAmountPaid": 1036.05,
+        "debtFreeDate": "2026-12",
+        "debtFreeMonths": 11,
+        "totalInterestPaid": 48.57,
+        "totalAmountPaid": 1048.57,
         "interestSavedVsMinimum": 0,
         "payoffOrder": [
           {
-            "debtId": "z",
-            "name": "Empty",
-            "month": 1,
-            "date": "2026-02"
-          },
-          {
             "debtId": "n",
             "name": "Normal",
-            "month": 8,
-            "date": "2026-09"
+            "month": 11,
+            "date": "2026-12"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [
+          {
+            "code": "ZERO_BALANCE_IGNORED",
+            "message": "Debt \"Empty\" has a zero balance and was excluded from the schedule."
+          }
+        ],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "n",
+              "name": "Normal",
+              "balance": 1000,
+              "interestRate": 10,
+              "minimumPayment": 100
+            }
+          ],
+          "extraPayment": 0,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -18365,12 +18793,46 @@
             "totalInterestThisMonth": 21261539.16
           }
         ],
-        "debtFreeDate": "2076-01",
+        "debtFreeDate": null,
         "debtFreeMonths": 600,
         "totalInterestPaid": 1084358446.96,
         "totalAmountPaid": 30000,
         "interestSavedVsMinimum": 0,
-        "payoffOrder": []
+        "payoffOrder": [],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": true,
+        "warnings": [
+          {
+            "code": "MAX_MONTHS_REACHED",
+            "message": "Simulation stopped at the 600-month safety cap; debts remain outstanding."
+          },
+          {
+            "code": "NEGATIVE_AMORTISATION",
+            "message": "Total balance grew over the horizon — minimum payments appear to be below accruing interest."
+          }
+        ],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "n1",
+              "name": "NegAm",
+              "balance": 10000,
+              "interestRate": 24,
+              "minimumPayment": 50
+            }
+          ],
+          "extraPayment": 0,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
+        ]
       }
     },
     {
@@ -19361,6 +19823,38 @@
             "month": 45,
             "date": "2029-10"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "m1",
+              "name": "M1",
+              "balance": 4000,
+              "interestRate": 8,
+              "minimumPayment": 120
+            },
+            {
+              "id": "m2",
+              "name": "M2",
+              "balance": 7000,
+              "interestRate": 12,
+              "minimumPayment": 180
+            }
+          ],
+          "extraPayment": 0,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -19508,6 +20002,38 @@
             "month": 6,
             "date": "2026-07"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "s",
+              "name": "Small",
+              "balance": 200,
+              "interestRate": 0,
+              "minimumPayment": 50
+            },
+            {
+              "id": "l",
+              "name": "Large",
+              "balance": 5000,
+              "interestRate": 0,
+              "minimumPayment": 100
+            }
+          ],
+          "extraPayment": 1000,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -19785,6 +20311,31 @@
             "month": 16,
             "date": "2027-05"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "d",
+              "name": "D",
+              "balance": 1500,
+              "interestRate": 9,
+              "minimumPayment": 75
+            }
+          ],
+          "extraPayment": 25,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -20911,6 +21462,45 @@
             "month": 48,
             "date": "2030-01"
           }
+        ],
+        "calculationVersion": "1.0.0-r21",
+        "hitMaxMonths": false,
+        "warnings": [],
+        "inputSnapshot": {
+          "debts": [
+            {
+              "id": "car",
+              "name": "Car Loan",
+              "balance": 15000,
+              "interestRate": 3.5,
+              "minimumPayment": 350
+            },
+            {
+              "id": "ptptn",
+              "name": "PTPTN",
+              "balance": 20000,
+              "interestRate": 1,
+              "minimumPayment": 200
+            },
+            {
+              "id": "cc1",
+              "name": "Credit Card",
+              "balance": 5000,
+              "interestRate": 18,
+              "minimumPayment": 150
+            }
+          ],
+          "extraPayment": 200,
+          "strategy": "snowball",
+          "startDateISO": "2026-01-01T00:00:00.000Z"
+        },
+        "assumptions": [
+          "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+          "Minimum payments are applied before extra payments.",
+          "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+          "A cleared debt's minimum rolls into the following months' extra pool.",
+          "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+          "BeeBas does not make payments and does not provide regulated financial advice."
         ]
       }
     },
@@ -22038,6 +22628,45 @@
               "month": 48,
               "date": "2030-01"
             }
+          ],
+          "calculationVersion": "1.0.0-r21",
+          "hitMaxMonths": false,
+          "warnings": [],
+          "inputSnapshot": {
+            "debts": [
+              {
+                "id": "cc1",
+                "name": "Credit Card",
+                "balance": 5000,
+                "interestRate": 18,
+                "minimumPayment": 150
+              },
+              {
+                "id": "ptptn",
+                "name": "PTPTN",
+                "balance": 20000,
+                "interestRate": 1,
+                "minimumPayment": 200
+              },
+              {
+                "id": "car",
+                "name": "Car Loan",
+                "balance": 15000,
+                "interestRate": 3.5,
+                "minimumPayment": 350
+              }
+            ],
+            "extraPayment": 200,
+            "strategy": "snowball",
+            "startDateISO": "2026-01-01T00:00:00.000Z"
+          },
+          "assumptions": [
+            "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+            "Minimum payments are applied before extra payments.",
+            "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+            "A cleared debt's minimum rolls into the following months' extra pool.",
+            "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+            "BeeBas does not make payments and does not provide regulated financial advice."
           ]
         },
         "avalanche": {
@@ -23131,6 +23760,45 @@
               "month": 48,
               "date": "2030-01"
             }
+          ],
+          "calculationVersion": "1.0.0-r21",
+          "hitMaxMonths": false,
+          "warnings": [],
+          "inputSnapshot": {
+            "debts": [
+              {
+                "id": "cc1",
+                "name": "Credit Card",
+                "balance": 5000,
+                "interestRate": 18,
+                "minimumPayment": 150
+              },
+              {
+                "id": "ptptn",
+                "name": "PTPTN",
+                "balance": 20000,
+                "interestRate": 1,
+                "minimumPayment": 200
+              },
+              {
+                "id": "car",
+                "name": "Car Loan",
+                "balance": 15000,
+                "interestRate": 3.5,
+                "minimumPayment": 350
+              }
+            ],
+            "extraPayment": 200,
+            "strategy": "avalanche",
+            "startDateISO": "2026-01-01T00:00:00.000Z"
+          },
+          "assumptions": [
+            "Monthly interest is estimated as balance × annual rate ÷ 12 (generic approximation for all debt types).",
+            "Minimum payments are applied before extra payments.",
+            "Snowball orders debts by smallest balance; avalanche by highest interest rate.",
+            "A cleared debt's minimum rolls into the following months' extra pool.",
+            "Results are estimates — actual creditor statements and settlement amounts take precedence.",
+            "BeeBas does not make payments and does not provide regulated financial advice."
           ]
         }
       }

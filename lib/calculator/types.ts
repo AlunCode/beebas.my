@@ -1,5 +1,29 @@
 export type Strategy = 'snowball' | 'avalanche'
 
+/** Bump when calculation behaviour changes (R-22/R-23 must increment). */
+export const CALC_ENGINE_VERSION = '1.0.0-r21'
+
+export type WarningCode =
+  | 'NEGATIVE_AMORTISATION'
+  | 'BUDGET_BELOW_MINIMUMS'
+  | 'MAX_MONTHS_REACHED'
+  | 'ZERO_BALANCE_IGNORED'
+
+export interface CalculationWarning {
+  code: WarningCode
+  message: string
+}
+
+/** Typed engine input error — names the offending field (R-21). */
+export class CalculationInputError extends Error {
+  readonly field: string
+  constructor(field: string, message: string) {
+    super(message)
+    this.name = 'CalculationInputError'
+    this.field = field
+  }
+}
+
 export interface Debt {
   id: string
   name: string
@@ -31,15 +55,30 @@ export interface DebtPayoffEvent {
   date: string
 }
 
+/** Normalised copy of the inputs the engine actually ran with. */
+export interface InputSnapshot {
+  debts: Debt[]
+  extraPayment: number
+  strategy: Strategy
+  startDateISO: string
+}
+
 export interface PayoffResult {
   strategy: Strategy
   months: MonthlySnapshot[]
-  debtFreeDate: string        // "YYYY-MM"
-  debtFreeMonths: number      // total months until debt-free
+  /** "YYYY-MM", or null when the 600-month cap was hit (do not render a date). */
+  debtFreeDate: string | null
+  debtFreeMonths: number      // total months until debt-free (600 if capped)
   totalInterestPaid: number
   totalAmountPaid: number
   interestSavedVsMinimum: number  // vs paying minimums only
   payoffOrder: DebtPayoffEvent[]
+  // ── R-21 additive schema ──
+  calculationVersion: string
+  hitMaxMonths: boolean
+  warnings: CalculationWarning[]
+  inputSnapshot: InputSnapshot
+  assumptions: string[]
 }
 
 export interface CalculatorInput {
@@ -48,3 +87,4 @@ export interface CalculatorInput {
   strategy: Strategy
   startDate?: Date       // defaults to today
 }
+

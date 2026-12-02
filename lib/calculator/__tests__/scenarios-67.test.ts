@@ -132,16 +132,119 @@ describe('§6.7 rollover of cleared minimum', () => {
   })
 })
 
+// ─── R-21: input validation, zero-balance, cap flag (implemented) ─────────────
+
+describe('R-21 input validation', () => {
+  it('throws CalculationInputError naming the field for negative balance', () => {
+    expect(() =>
+      calculate({
+        debts: [{ id: 'd', name: 'D', balance: -1, interestRate: 10, minimumPayment: 50 }],
+        extraPayment: 0,
+        strategy: 'snowball',
+        startDate: START,
+      })
+    ).toThrowError(/debts\[0\]\.balance/)
+  })
+
+  it('throws for NaN interest rate', () => {
+    expect(() =>
+      calculate({
+        debts: [{ id: 'd', name: 'D', balance: 1000, interestRate: NaN, minimumPayment: 50 }],
+        extraPayment: 0,
+        strategy: 'snowball',
+        startDate: START,
+      })
+    ).toThrowError(/interestRate/)
+  })
+
+  it('throws for negative extraPayment', () => {
+    expect(() =>
+      calculate({
+        debts: [{ id: 'd', name: 'D', balance: 1000, interestRate: 10, minimumPayment: 50 }],
+        extraPayment: -10,
+        strategy: 'snowball',
+        startDate: START,
+      })
+    ).toThrowError(/extraPayment/)
+  })
+
+  it('throws for Infinity minimumPayment', () => {
+    expect(() =>
+      calculate({
+        debts: [{ id: 'd', name: 'D', balance: 1000, interestRate: 10, minimumPayment: Infinity }],
+        extraPayment: 0,
+        strategy: 'snowball',
+        startDate: START,
+      })
+    ).toThrowError(/minimumPayment/)
+  })
+
+  it('CalculationInputError has .field property', () => {
+    try {
+      calculate({
+        debts: [{ id: 'd', name: 'D', balance: -5, interestRate: 10, minimumPayment: 50 }],
+        extraPayment: 0,
+        strategy: 'snowball',
+        startDate: START,
+      })
+      expect.unreachable('should have thrown')
+    } catch (e) {
+      expect(e).toBeInstanceOf(Error)
+      expect((e as Error).name).toBe('CalculationInputError')
+      expect((e as { field?: string }).field).toBe('debts[0].balance')
+    }
+  })
+})
+
+describe('R-21 zero-balance debt', () => {
+  it('is ignored with ZERO_BALANCE_IGNORED warning, not silently cleared', () => {
+    const r = calculate(
+      input(
+        [
+          { id: 'z', name: 'Empty', balance: 0, interestRate: 10, minimumPayment: 50 },
+          { id: 'n', name: 'Normal', balance: 1000, interestRate: 10, minimumPayment: 100 },
+        ],
+        0
+      )
+    )
+    expect(r.warnings.map((w) => w.code)).toContain('ZERO_BALANCE_IGNORED')
+    // Only the normal debt appears in schedules
+    expect(r.inputSnapshot.debts.map((d) => d.id)).toEqual(['n'])
+    for (const m of r.months) {
+      expect(m.debts.every((d) => d.debtId === 'n')).toBe(true)
+    }
+  })
+})
+
+describe('R-21 600-month cap flag', () => {
+  it('hitMaxMonths true + debtFreeDate null + MAX_MONTHS_REACHED when capped', () => {
+    const r = calculate(
+      input([{ id: 'n', name: 'N', balance: 10000, interestRate: 24, minimumPayment: 50 }], 0)
+    )
+    expect(r.hitMaxMonths).toBe(true)
+    expect(r.debtFreeDate).toBeNull()
+    expect(r.debtFreeMonths).toBe(600)
+    expect(r.warnings.map((w) => w.code)).toContain('MAX_MONTHS_REACHED')
+  })
+
+  it('hitMaxMonths false + debtFreeDate set when debts clear normally', () => {
+    const r = calculate(
+      input([{ id: 'd', name: 'D', balance: 1000, interestRate: 0, minimumPayment: 100 }], 0)
+    )
+    expect(r.hitMaxMonths).toBe(false)
+    expect(r.debtFreeDate).toBe('2026-11')
+    expect(r.warnings.map((w) => w.code)).not.toContain('MAX_MONTHS_REACHED')
+  })
+})
+
 // ─── §6.7 rows blocked on later work items — NOT guessed ──────────────────────
 
 describe('§6.7 blocked scenarios (explicit todos)', () => {
   it.todo('R-23 (H5, D-07): extra clears debt mid-period — leftover cascades to next debt same month')
   it.todo('R-23 (D-07a): budget below total minimums → pay minimums + BUDGET_BELOW_MINIMUMS warning')
-  it.todo('R-21: invalid negative balance/rate/payment → typed CalculationInputError naming the field')
-  it.todo('R-21: zero-balance debt ignored with ZERO_BALANCE_IGNORED warning (not silently cleared)')
-  it.todo('R-21: hitMaxMonths flag true + debtFreeDate null when cap reached')
   it.todo('R-22: rounding edge cases RM0.01 / RM0.05 / large balance / fractional interest (AP-16)')
   it.todo('AP-15: equal balances → deterministic tie-break (rate desc, then id asc) regardless of input order')
   it.todo('AP-15: equal rates avalanche → falls back to balance asc')
   it.todo('AP-15: owner-approved reference examples as regression fixtures (reference-cases.json)')
 })
+

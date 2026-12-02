@@ -1,6 +1,6 @@
 /**
  * Generate golden-current.json from the CURRENT engine (R-20).
- * Run: node --experimental-strip-types scripts/generate-golden.ts
+ * Run: npx -y tsx scripts/generate-golden.ts
  * Do NOT regenerate after R-22/R-23 without reviewing diffs.
  */
 import { writeFileSync } from 'node:fs'
