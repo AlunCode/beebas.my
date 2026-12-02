@@ -132,9 +132,10 @@ describe('golden characterisation (R-20/R-21)', () => {
     expect(result.debtFreeMonths).toBe(5) // was 6 before R-23
   })
 
-  it('equal balances preserve input order under stable sort (order-sensitivity pin)', () => {
+  it('equal balances: AP-15 tie-break orders by rate desc regardless of input order', () => {
+    // Pre-AP-15 stable sort kept input order (b,a,c). Post-AP-15: rate desc (a=20%, b=10%, c=5%).
     const eq = golden.scenarios.find((s) => s.id === 'equal-balances-snowball')!
     const firstMonth = (eq.result as PayoffResult).months[0]
-    expect(firstMonth.debts.map((d) => d.debtId)).toEqual(['b', 'a', 'c'])
+    expect(firstMonth.debts.map((d) => d.debtId)).toEqual(['a', 'b', 'c'])
   })
 })

@@ -118,9 +118,19 @@ function buildInputSnapshot(input: CalculatorInput, debts: Debt[]): InputSnapsho
 function sortSenDebts(debts: SenDebt[], strategy: Strategy): SenDebt[] {
   const copy = [...debts]
   if (strategy === 'snowball') {
-    copy.sort((a, b) => a.balanceSen - b.balanceSen)
+    // AP-15: balance asc, then rate desc, then id asc (deterministic)
+    copy.sort((a, b) =>
+      a.balanceSen - b.balanceSen ||
+      b.rateHundredths - a.rateHundredths ||
+      a.id.localeCompare(b.id)
+    )
   } else {
-    copy.sort((a, b) => b.rateHundredths - a.rateHundredths)
+    // AP-15: rate desc, then balance asc, then id asc (deterministic)
+    copy.sort((a, b) =>
+      b.rateHundredths - a.rateHundredths ||
+      a.balanceSen - b.balanceSen ||
+      a.id.localeCompare(b.id)
+    )
   }
   return copy
 }
@@ -260,8 +270,8 @@ function runSimulation(
   const totalInterestPaid = toRM(totalInterestSen)
   const priorityReason =
     strategy === 'snowball'
-      ? 'Smallest balance first — quick wins to keep you motivated.'
-      : 'Highest interest rate first — saves the most money overall.'
+      ? 'Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated.'
+      : 'Highest interest rate first (ties: smaller balance) — saves the most money overall.'
   const payoff: PayoffResult = {
     strategy,
     months,

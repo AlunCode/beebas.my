@@ -1,5 +1,5 @@
 {
-  "note": "Calculation-core fingerprint after R-24 (priorityReason added; money maths unchanged from R-23).",
+  "note": "Calculation-core fingerprint AFTER AP-15 tie-break. Money changed only on equal-balances-snowball (49→46mo, interest 4165.91→3326.29) and equal-rates-avalanche (+4.41) — intentional tie-break effects. priorityReason text updated on all scenarios.",
   "scenarios": [
     {
       "id": "single-0pct-no-extra-snowball",
@@ -171,7 +171,7 @@
           }
         ],
         "debtFreeDate": "2026-11",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -344,7 +344,7 @@
           }
         ],
         "debtFreeDate": "2026-11",
-        "priorityReason": "Highest interest rate first — saves the most money overall."
+        "priorityReason": "Highest interest rate first (ties: smaller balance) — saves the most money overall."
       }
     },
     {
@@ -712,7 +712,7 @@
           }
         ],
         "debtFreeDate": "2027-12",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -1788,7 +1788,7 @@
           }
         ],
         "debtFreeDate": "2029-12",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -2864,7 +2864,7 @@
           }
         ],
         "debtFreeDate": "2029-12",
-        "priorityReason": "Highest interest rate first — saves the most money overall."
+        "priorityReason": "Highest interest rate first (ties: smaller balance) — saves the most money overall."
       }
     },
     {
@@ -4495,7 +4495,7 @@
           }
         ],
         "debtFreeDate": "2031-04",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -4509,17 +4509,17 @@
             "date": "2026-02",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 4841.67,
-                "interest": 41.67,
+                "debtId": "a",
+                "name": "A",
+                "balance": 4883.33,
+                "interest": 83.33,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4983.33,
-                "interest": 83.33,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4941.67,
+                "interest": 41.67,
                 "paid": 100
               },
               {
@@ -4538,17 +4538,17 @@
             "date": "2026-03",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 4682.02,
-                "interest": 40.35,
+                "debtId": "a",
+                "name": "A",
+                "balance": 4764.72,
+                "interest": 81.39,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4966.39,
-                "interest": 83.06,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4882.85,
+                "interest": 41.18,
                 "paid": 100
               },
               {
@@ -4559,25 +4559,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 14489.74,
-            "totalInterestThisMonth": 143.91
+            "totalBalance": 14488.9,
+            "totalInterestThisMonth": 143.07
           },
           {
             "month": 3,
             "date": "2026-04",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 4521.04,
-                "interest": 39.02,
+                "debtId": "a",
+                "name": "A",
+                "balance": 4644.13,
+                "interest": 79.41,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4949.16,
-                "interest": 82.77,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4823.54,
+                "interest": 40.69,
                 "paid": 100
               },
               {
@@ -4588,25 +4588,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 14231.7,
-            "totalInterestThisMonth": 141.96
+            "totalBalance": 14229.17,
+            "totalInterestThisMonth": 140.27
           },
           {
             "month": 4,
             "date": "2026-05",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 4358.72,
-                "interest": 37.68,
+                "debtId": "a",
+                "name": "A",
+                "balance": 4521.53,
+                "interest": 77.4,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4931.65,
-                "interest": 82.49,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4763.74,
+                "interest": 40.2,
                 "paid": 100
               },
               {
@@ -4617,25 +4617,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 13971.71,
-            "totalInterestThisMonth": 140.01
+            "totalBalance": 13966.61,
+            "totalInterestThisMonth": 137.44
           },
           {
             "month": 5,
             "date": "2026-06",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 4195.04,
-                "interest": 36.32,
+                "debtId": "a",
+                "name": "A",
+                "balance": 4396.89,
+                "interest": 75.36,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4913.84,
-                "interest": 82.19,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4703.44,
+                "interest": 39.7,
                 "paid": 100
               },
               {
@@ -4646,25 +4646,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 13709.73,
-            "totalInterestThisMonth": 138.02
+            "totalBalance": 13701.18,
+            "totalInterestThisMonth": 134.57
           },
           {
             "month": 6,
             "date": "2026-07",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 4030,
-                "interest": 34.96,
+                "debtId": "a",
+                "name": "A",
+                "balance": 4270.17,
+                "interest": 73.28,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4895.74,
-                "interest": 81.9,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4642.64,
+                "interest": 39.2,
                 "paid": 100
               },
               {
@@ -4675,25 +4675,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 13445.76,
-            "totalInterestThisMonth": 136.03
+            "totalBalance": 13432.83,
+            "totalInterestThisMonth": 131.65
           },
           {
             "month": 7,
             "date": "2026-08",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 3863.58,
-                "interest": 33.58,
+                "debtId": "a",
+                "name": "A",
+                "balance": 4141.34,
+                "interest": 71.17,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4877.34,
-                "interest": 81.6,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4581.33,
+                "interest": 38.69,
                 "paid": 100
               },
               {
@@ -4704,25 +4704,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 13179.77,
-            "totalInterestThisMonth": 134.01
+            "totalBalance": 13161.52,
+            "totalInterestThisMonth": 128.69
           },
           {
             "month": 8,
             "date": "2026-09",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 3695.78,
-                "interest": 32.2,
+                "debtId": "a",
+                "name": "A",
+                "balance": 4010.36,
+                "interest": 69.02,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4858.63,
-                "interest": 81.29,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4519.51,
+                "interest": 38.18,
                 "paid": 100
               },
               {
@@ -4733,25 +4733,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 12911.76,
-            "totalInterestThisMonth": 131.99
+            "totalBalance": 12887.22,
+            "totalInterestThisMonth": 125.7
           },
           {
             "month": 9,
             "date": "2026-10",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 3526.58,
-                "interest": 30.8,
+                "debtId": "a",
+                "name": "A",
+                "balance": 3877.2,
+                "interest": 66.84,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4839.61,
-                "interest": 80.98,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4457.17,
+                "interest": 37.66,
                 "paid": 100
               },
               {
@@ -4762,25 +4762,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 12641.7,
-            "totalInterestThisMonth": 129.94
+            "totalBalance": 12609.88,
+            "totalInterestThisMonth": 122.66
           },
           {
             "month": 10,
             "date": "2026-11",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 3355.97,
-                "interest": 29.39,
+                "debtId": "a",
+                "name": "A",
+                "balance": 3741.82,
+                "interest": 64.62,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4820.27,
-                "interest": 80.66,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4394.31,
+                "interest": 37.14,
                 "paid": 100
               },
               {
@@ -4791,25 +4791,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 12369.56,
-            "totalInterestThisMonth": 127.86
+            "totalBalance": 12329.45,
+            "totalInterestThisMonth": 119.57
           },
           {
             "month": 11,
             "date": "2026-12",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 3183.94,
-                "interest": 27.97,
+                "debtId": "a",
+                "name": "A",
+                "balance": 3604.18,
+                "interest": 62.36,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4800.61,
-                "interest": 80.34,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4330.93,
+                "interest": 36.62,
                 "paid": 100
               },
               {
@@ -4820,25 +4820,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 12095.34,
-            "totalInterestThisMonth": 125.78
+            "totalBalance": 12045.9,
+            "totalInterestThisMonth": 116.45
           },
           {
             "month": 12,
             "date": "2027-01",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 3010.47,
-                "interest": 26.53,
+                "debtId": "a",
+                "name": "A",
+                "balance": 3464.25,
+                "interest": 60.07,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4780.62,
-                "interest": 80.01,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4267.02,
+                "interest": 36.09,
                 "paid": 100
               },
               {
@@ -4849,25 +4849,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 11819.01,
-            "totalInterestThisMonth": 123.67
+            "totalBalance": 11759.19,
+            "totalInterestThisMonth": 113.29
           },
           {
             "month": 13,
             "date": "2027-02",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 2835.56,
-                "interest": 25.09,
+                "debtId": "a",
+                "name": "A",
+                "balance": 3321.99,
+                "interest": 57.74,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4760.3,
-                "interest": 79.68,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4202.58,
+                "interest": 35.56,
                 "paid": 100
               },
               {
@@ -4878,25 +4878,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 11540.56,
-            "totalInterestThisMonth": 121.55
+            "totalBalance": 11469.27,
+            "totalInterestThisMonth": 110.08
           },
           {
             "month": 14,
             "date": "2027-03",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 2659.19,
-                "interest": 23.63,
+                "debtId": "a",
+                "name": "A",
+                "balance": 3177.36,
+                "interest": 55.37,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4739.64,
-                "interest": 79.34,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4137.6,
+                "interest": 35.02,
                 "paid": 100
               },
               {
@@ -4907,25 +4907,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 11259.97,
-            "totalInterestThisMonth": 119.41
+            "totalBalance": 11176.1,
+            "totalInterestThisMonth": 106.83
           },
           {
             "month": 15,
             "date": "2027-04",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 2481.35,
-                "interest": 22.16,
+                "debtId": "a",
+                "name": "A",
+                "balance": 3030.32,
+                "interest": 52.96,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4718.63,
-                "interest": 78.99,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4072.08,
+                "interest": 34.48,
                 "paid": 100
               },
               {
@@ -4936,25 +4936,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 10977.21,
-            "totalInterestThisMonth": 117.24
+            "totalBalance": 10879.63,
+            "totalInterestThisMonth": 103.53
           },
           {
             "month": 16,
             "date": "2027-05",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 2302.03,
-                "interest": 20.68,
+                "debtId": "a",
+                "name": "A",
+                "balance": 2880.83,
+                "interest": 50.51,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4697.27,
-                "interest": 78.64,
+                "debtId": "b",
+                "name": "B",
+                "balance": 4006.01,
+                "interest": 33.93,
                 "paid": 100
               },
               {
@@ -4965,25 +4965,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 10692.27,
-            "totalInterestThisMonth": 115.06
+            "totalBalance": 10579.81,
+            "totalInterestThisMonth": 100.18
           },
           {
             "month": 17,
             "date": "2027-06",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 2121.21,
-                "interest": 19.18,
+                "debtId": "a",
+                "name": "A",
+                "balance": 2728.84,
+                "interest": 48.01,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4675.56,
-                "interest": 78.29,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3939.39,
+                "interest": 33.38,
                 "paid": 100
               },
               {
@@ -4994,25 +4994,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 10405.13,
-            "totalInterestThisMonth": 112.86
+            "totalBalance": 10276.59,
+            "totalInterestThisMonth": 96.78
           },
           {
             "month": 18,
             "date": "2027-07",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 1938.89,
-                "interest": 17.68,
+                "debtId": "a",
+                "name": "A",
+                "balance": 2574.32,
+                "interest": 45.48,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4653.49,
-                "interest": 77.93,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3872.22,
+                "interest": 32.83,
                 "paid": 100
               },
               {
@@ -5023,25 +5023,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 10115.77,
-            "totalInterestThisMonth": 110.64
+            "totalBalance": 9969.93,
+            "totalInterestThisMonth": 93.34
           },
           {
             "month": 19,
             "date": "2027-08",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 1755.05,
-                "interest": 16.16,
+                "debtId": "a",
+                "name": "A",
+                "balance": 2417.23,
+                "interest": 42.91,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4631.05,
-                "interest": 77.56,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3804.49,
+                "interest": 32.27,
                 "paid": 100
               },
               {
@@ -5052,25 +5052,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 9824.17,
-            "totalInterestThisMonth": 108.4
+            "totalBalance": 9659.79,
+            "totalInterestThisMonth": 89.86
           },
           {
             "month": 20,
             "date": "2027-09",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 1569.68,
-                "interest": 14.63,
+                "debtId": "a",
+                "name": "A",
+                "balance": 2257.52,
+                "interest": 40.29,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4608.23,
-                "interest": 77.18,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3736.19,
+                "interest": 31.7,
                 "paid": 100
               },
               {
@@ -5081,25 +5081,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 9530.31,
-            "totalInterestThisMonth": 106.14
+            "totalBalance": 9346.11,
+            "totalInterestThisMonth": 86.32
           },
           {
             "month": 21,
             "date": "2027-10",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 1382.76,
-                "interest": 13.08,
+                "debtId": "a",
+                "name": "A",
+                "balance": 2095.15,
+                "interest": 37.63,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4585.03,
-                "interest": 76.8,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3667.32,
+                "interest": 31.13,
                 "paid": 100
               },
               {
@@ -5110,25 +5110,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 9234.16,
-            "totalInterestThisMonth": 103.85
+            "totalBalance": 9028.84,
+            "totalInterestThisMonth": 82.73
           },
           {
             "month": 22,
             "date": "2027-11",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 1194.28,
-                "interest": 11.52,
+                "debtId": "a",
+                "name": "A",
+                "balance": 1930.07,
+                "interest": 34.92,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4561.45,
-                "interest": 76.42,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3597.88,
+                "interest": 30.56,
                 "paid": 100
               },
               {
@@ -5139,25 +5139,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 8935.71,
-            "totalInterestThisMonth": 101.55
+            "totalBalance": 8707.93,
+            "totalInterestThisMonth": 79.09
           },
           {
             "month": 23,
             "date": "2027-12",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 1004.23,
-                "interest": 9.95,
+                "debtId": "a",
+                "name": "A",
+                "balance": 1762.24,
+                "interest": 32.17,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4537.47,
-                "interest": 76.02,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3527.86,
+                "interest": 29.98,
                 "paid": 100
               },
               {
@@ -5168,25 +5168,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 8634.93,
-            "totalInterestThisMonth": 99.22
+            "totalBalance": 8383.33,
+            "totalInterestThisMonth": 75.4
           },
           {
             "month": 24,
             "date": "2028-01",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 812.6,
-                "interest": 8.37,
+                "debtId": "a",
+                "name": "A",
+                "balance": 1591.61,
+                "interest": 29.37,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4513.09,
-                "interest": 75.62,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3457.26,
+                "interest": 29.4,
                 "paid": 100
               },
               {
@@ -5197,25 +5197,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 8331.81,
-            "totalInterestThisMonth": 96.88
+            "totalBalance": 8054.99,
+            "totalInterestThisMonth": 71.66
           },
           {
             "month": 25,
             "date": "2028-02",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 619.37,
-                "interest": 6.77,
+                "debtId": "a",
+                "name": "A",
+                "balance": 1418.14,
+                "interest": 26.53,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4488.31,
-                "interest": 75.22,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3386.07,
+                "interest": 28.81,
                 "paid": 100
               },
               {
@@ -5226,25 +5226,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 8026.33,
-            "totalInterestThisMonth": 94.52
+            "totalBalance": 7722.86,
+            "totalInterestThisMonth": 67.87
           },
           {
             "month": 26,
             "date": "2028-03",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 424.53,
-                "interest": 5.16,
+                "debtId": "a",
+                "name": "A",
+                "balance": 1241.78,
+                "interest": 23.64,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4463.12,
-                "interest": 74.81,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3314.29,
+                "interest": 28.22,
                 "paid": 100
               },
               {
@@ -5255,25 +5255,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 7718.46,
-            "totalInterestThisMonth": 92.13
+            "totalBalance": 7386.88,
+            "totalInterestThisMonth": 64.02
           },
           {
             "month": 27,
             "date": "2028-04",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 228.07,
-                "interest": 3.54,
+                "debtId": "a",
+                "name": "A",
+                "balance": 1062.48,
+                "interest": 20.7,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4437.51,
-                "interest": 74.39,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3241.91,
+                "interest": 27.62,
                 "paid": 100
               },
               {
@@ -5284,25 +5284,25 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 7408.19,
-            "totalInterestThisMonth": 89.73
+            "totalBalance": 7047,
+            "totalInterestThisMonth": 60.12
           },
           {
             "month": 28,
             "date": "2028-05",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 29.97,
-                "interest": 1.9,
+                "debtId": "a",
+                "name": "A",
+                "balance": 880.19,
+                "interest": 17.71,
                 "paid": 200
               },
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 4411.47,
-                "interest": 73.96,
+                "debtId": "b",
+                "name": "B",
+                "balance": 3168.93,
+                "interest": 27.02,
                 "paid": 100
               },
               {
@@ -5313,26 +5313,26 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 7095.48,
-            "totalInterestThisMonth": 87.29
+            "totalBalance": 6703.16,
+            "totalInterestThisMonth": 56.16
           },
           {
             "month": 29,
             "date": "2028-06",
             "debts": [
               {
-                "debtId": "b",
-                "name": "B",
-                "balance": 0,
-                "interest": 0.25,
-                "paid": 30.22
-              },
-              {
                 "debtId": "a",
                 "name": "A",
-                "balance": 4284.99,
-                "interest": 73.52,
+                "balance": 694.86,
+                "interest": 14.67,
                 "paid": 200
+              },
+              {
+                "debtId": "b",
+                "name": "B",
+                "balance": 3095.34,
+                "interest": 26.41,
+                "paid": 100
               },
               {
                 "debtId": "c",
@@ -5342,8 +5342,8 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 6850.09,
-            "totalInterestThisMonth": 84.83
+            "totalBalance": 6355.3,
+            "totalInterestThisMonth": 52.14
           },
           {
             "month": 30,
@@ -5352,9 +5352,16 @@
               {
                 "debtId": "a",
                 "name": "A",
-                "balance": 4056.41,
-                "interest": 71.42,
-                "paid": 300
+                "balance": 506.44,
+                "interest": 11.58,
+                "paid": 200
+              },
+              {
+                "debtId": "b",
+                "name": "B",
+                "balance": 3021.13,
+                "interest": 25.79,
+                "paid": 100
               },
               {
                 "debtId": "c",
@@ -5364,8 +5371,8 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 6532.2,
-            "totalInterestThisMonth": 82.11
+            "totalBalance": 6003.36,
+            "totalInterestThisMonth": 48.06
           },
           {
             "month": 31,
@@ -5374,9 +5381,16 @@
               {
                 "debtId": "a",
                 "name": "A",
-                "balance": 3824.02,
-                "interest": 67.61,
-                "paid": 300
+                "balance": 314.88,
+                "interest": 8.44,
+                "paid": 200
+              },
+              {
+                "debtId": "b",
+                "name": "B",
+                "balance": 2946.31,
+                "interest": 25.18,
+                "paid": 100
               },
               {
                 "debtId": "c",
@@ -5386,8 +5400,8 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 6210.13,
-            "totalInterestThisMonth": 77.93
+            "totalBalance": 5647.3,
+            "totalInterestThisMonth": 43.94
           },
           {
             "month": 32,
@@ -5396,9 +5410,16 @@
               {
                 "debtId": "a",
                 "name": "A",
-                "balance": 3587.75,
-                "interest": 63.73,
-                "paid": 300
+                "balance": 120.13,
+                "interest": 5.25,
+                "paid": 200
+              },
+              {
+                "debtId": "b",
+                "name": "B",
+                "balance": 2870.86,
+                "interest": 24.55,
+                "paid": 100
               },
               {
                 "debtId": "c",
@@ -5408,8 +5429,8 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 5883.8,
-            "totalInterestThisMonth": 73.67
+            "totalBalance": 5287.04,
+            "totalInterestThisMonth": 39.74
           },
           {
             "month": 33,
@@ -5418,9 +5439,16 @@
               {
                 "debtId": "a",
                 "name": "A",
-                "balance": 3347.55,
-                "interest": 59.8,
-                "paid": 300
+                "balance": 0,
+                "interest": 2,
+                "paid": 122.13
+              },
+              {
+                "debtId": "b",
+                "name": "B",
+                "balance": 2716.91,
+                "interest": 23.92,
+                "paid": 177.87
               },
               {
                 "debtId": "c",
@@ -5430,18 +5458,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 5553.17,
-            "totalInterestThisMonth": 69.37
+            "totalBalance": 4922.53,
+            "totalInterestThisMonth": 35.49
           },
           {
             "month": 34,
             "date": "2028-11",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 3103.34,
-                "interest": 55.79,
+                "debtId": "b",
+                "name": "B",
+                "balance": 2439.55,
+                "interest": 22.64,
                 "paid": 300
               },
               {
@@ -5452,18 +5480,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 5218.15,
-            "totalInterestThisMonth": 64.98
+            "totalBalance": 4554.36,
+            "totalInterestThisMonth": 31.83
           },
           {
             "month": 35,
             "date": "2028-12",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 2855.06,
-                "interest": 51.72,
+                "debtId": "b",
+                "name": "B",
+                "balance": 2159.88,
+                "interest": 20.33,
                 "paid": 300
               },
               {
@@ -5474,18 +5502,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 4878.68,
-            "totalInterestThisMonth": 60.53
+            "totalBalance": 4183.5,
+            "totalInterestThisMonth": 29.14
           },
           {
             "month": 36,
             "date": "2029-01",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 2602.64,
-                "interest": 47.58,
+                "debtId": "b",
+                "name": "B",
+                "balance": 1877.88,
+                "interest": 18,
                 "paid": 300
               },
               {
@@ -5496,18 +5524,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 4534.69,
-            "totalInterestThisMonth": 56.01
+            "totalBalance": 3809.93,
+            "totalInterestThisMonth": 26.43
           },
           {
             "month": 37,
             "date": "2029-02",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 2346.02,
-                "interest": 43.38,
+                "debtId": "b",
+                "name": "B",
+                "balance": 1593.53,
+                "interest": 15.65,
                 "paid": 300
               },
               {
@@ -5518,18 +5546,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 4186.12,
-            "totalInterestThisMonth": 51.43
+            "totalBalance": 3433.63,
+            "totalInterestThisMonth": 23.7
           },
           {
             "month": 38,
             "date": "2029-03",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 2085.12,
-                "interest": 39.1,
+                "debtId": "b",
+                "name": "B",
+                "balance": 1306.81,
+                "interest": 13.28,
                 "paid": 300
               },
               {
@@ -5540,18 +5568,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 3832.89,
-            "totalInterestThisMonth": 46.77
+            "totalBalance": 3054.58,
+            "totalInterestThisMonth": 20.95
           },
           {
             "month": 39,
             "date": "2029-04",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 1819.87,
-                "interest": 34.75,
+                "debtId": "b",
+                "name": "B",
+                "balance": 1017.7,
+                "interest": 10.89,
                 "paid": 300
               },
               {
@@ -5562,18 +5590,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 3474.92,
-            "totalInterestThisMonth": 42.03
+            "totalBalance": 2672.75,
+            "totalInterestThisMonth": 18.17
           },
           {
             "month": 40,
             "date": "2029-05",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 1550.2,
-                "interest": 30.33,
+                "debtId": "b",
+                "name": "B",
+                "balance": 726.18,
+                "interest": 8.48,
                 "paid": 300
               },
               {
@@ -5584,18 +5612,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 3112.15,
-            "totalInterestThisMonth": 37.23
+            "totalBalance": 2288.13,
+            "totalInterestThisMonth": 15.38
           },
           {
             "month": 41,
             "date": "2029-06",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 1276.04,
-                "interest": 25.84,
+                "debtId": "b",
+                "name": "B",
+                "balance": 432.23,
+                "interest": 6.05,
                 "paid": 300
               },
               {
@@ -5606,18 +5634,18 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 2744.5,
-            "totalInterestThisMonth": 32.35
+            "totalBalance": 1900.69,
+            "totalInterestThisMonth": 12.56
           },
           {
             "month": 42,
             "date": "2029-07",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 997.31,
-                "interest": 21.27,
+                "debtId": "b",
+                "name": "B",
+                "balance": 135.83,
+                "interest": 3.6,
                 "paid": 300
               },
               {
@@ -5628,169 +5656,103 @@
                 "paid": 100
               }
             ],
-            "totalBalance": 2371.89,
-            "totalInterestThisMonth": 27.39
+            "totalBalance": 1510.41,
+            "totalInterestThisMonth": 9.72
           },
           {
             "month": 43,
             "date": "2029-08",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 713.93,
-                "interest": 16.62,
-                "paid": 300
+                "debtId": "b",
+                "name": "B",
+                "balance": 0,
+                "interest": 1.13,
+                "paid": 136.96
               },
               {
                 "debtId": "c",
                 "name": "C",
-                "balance": 1280.31,
+                "balance": 1117.27,
                 "interest": 5.73,
-                "paid": 100
+                "paid": 263.04
               }
             ],
-            "totalBalance": 1994.24,
-            "totalInterestThisMonth": 22.35
+            "totalBalance": 1117.27,
+            "totalInterestThisMonth": 6.86
           },
           {
             "month": 44,
             "date": "2029-09",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 425.83,
-                "interest": 11.9,
-                "paid": 300
-              },
-              {
                 "debtId": "c",
                 "name": "C",
-                "balance": 1185.64,
-                "interest": 5.33,
-                "paid": 100
+                "balance": 721.93,
+                "interest": 4.66,
+                "paid": 400
               }
             ],
-            "totalBalance": 1611.47,
-            "totalInterestThisMonth": 17.23
+            "totalBalance": 721.93,
+            "totalInterestThisMonth": 4.66
           },
           {
             "month": 45,
             "date": "2029-10",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 132.93,
-                "interest": 7.1,
-                "paid": 300
-              },
-              {
                 "debtId": "c",
                 "name": "C",
-                "balance": 1090.58,
-                "interest": 4.94,
-                "paid": 100
+                "balance": 324.94,
+                "interest": 3.01,
+                "paid": 400
               }
             ],
-            "totalBalance": 1223.51,
-            "totalInterestThisMonth": 12.04
+            "totalBalance": 324.94,
+            "totalInterestThisMonth": 3.01
           },
           {
             "month": 46,
             "date": "2029-11",
             "debts": [
               {
-                "debtId": "a",
-                "name": "A",
-                "balance": 0,
-                "interest": 2.22,
-                "paid": 135.15
-              },
-              {
-                "debtId": "c",
-                "name": "C",
-                "balance": 830.27,
-                "interest": 4.54,
-                "paid": 264.85
-              }
-            ],
-            "totalBalance": 830.27,
-            "totalInterestThisMonth": 6.76
-          },
-          {
-            "month": 47,
-            "date": "2029-12",
-            "debts": [
-              {
-                "debtId": "c",
-                "name": "C",
-                "balance": 433.73,
-                "interest": 3.46,
-                "paid": 400
-              }
-            ],
-            "totalBalance": 433.73,
-            "totalInterestThisMonth": 3.46
-          },
-          {
-            "month": 48,
-            "date": "2030-01",
-            "debts": [
-              {
-                "debtId": "c",
-                "name": "C",
-                "balance": 35.54,
-                "interest": 1.81,
-                "paid": 400
-              }
-            ],
-            "totalBalance": 35.54,
-            "totalInterestThisMonth": 1.81
-          },
-          {
-            "month": 49,
-            "date": "2030-02",
-            "debts": [
-              {
                 "debtId": "c",
                 "name": "C",
                 "balance": 0,
-                "interest": 0.15,
-                "paid": 35.69
+                "interest": 1.35,
+                "paid": 326.29
               }
             ],
             "totalBalance": 0,
-            "totalInterestThisMonth": 0.15
+            "totalInterestThisMonth": 1.35
           }
         ],
-        "debtFreeMonths": 49,
-        "totalInterestPaid": 4165.91,
-        "totalAmountPaid": 19165.91,
-        "interestSavedVsMinimum": 2655.57,
+        "debtFreeMonths": 46,
+        "totalInterestPaid": 3326.29,
+        "totalAmountPaid": 18326.29,
+        "interestSavedVsMinimum": 3480.16,
         "payoffOrder": [
-          {
-            "debtId": "b",
-            "name": "B",
-            "month": 29,
-            "date": "2028-06"
-          },
           {
             "debtId": "a",
             "name": "A",
-            "month": 46,
-            "date": "2029-11"
+            "month": 33,
+            "date": "2028-10"
+          },
+          {
+            "debtId": "b",
+            "name": "B",
+            "month": 43,
+            "date": "2029-08"
           },
           {
             "debtId": "c",
             "name": "C",
-            "month": 49,
-            "date": "2030-02"
+            "month": 46,
+            "date": "2029-11"
           }
         ],
-        "debtFreeDate": "2030-02",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "debtFreeDate": "2029-11",
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -7047,7 +7009,7 @@
           }
         ],
         "debtFreeDate": "2029-11",
-        "priorityReason": "Highest interest rate first — saves the most money overall."
+        "priorityReason": "Highest interest rate first (ties: smaller balance) — saves the most money overall."
       }
     },
     {
@@ -7061,24 +7023,24 @@
             "date": "2026-02",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 7816.67,
-                "interest": 66.67,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 1866.67,
+                "balance": 1766.67,
                 "interest": 16.67,
-                "paid": 150
+                "paid": 250
               },
               {
                 "debtId": "z",
                 "name": "Z",
                 "balance": 4891.67,
                 "interest": 41.67,
+                "paid": 150
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7916.67,
+                "interest": 66.67,
                 "paid": 150
               }
             ],
@@ -7090,18 +7052,11 @@
             "date": "2026-03",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 7631.81,
-                "interest": 65.14,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 1732.23,
-                "interest": 15.56,
-                "paid": 150
+                "balance": 1531.39,
+                "interest": 14.72,
+                "paid": 250
               },
               {
                 "debtId": "z",
@@ -7109,28 +7064,28 @@
                 "balance": 4782.43,
                 "interest": 40.76,
                 "paid": 150
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7832.64,
+                "interest": 65.97,
+                "paid": 150
               }
             ],
-            "totalBalance": 14146.47,
-            "totalInterestThisMonth": 121.46
+            "totalBalance": 14146.46,
+            "totalInterestThisMonth": 121.45
           },
           {
             "month": 3,
             "date": "2026-04",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 7445.41,
-                "interest": 63.6,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 1596.67,
-                "interest": 14.44,
-                "paid": 150
+                "balance": 1294.15,
+                "interest": 12.76,
+                "paid": 250
               },
               {
                 "debtId": "z",
@@ -7138,28 +7093,28 @@
                 "balance": 4672.28,
                 "interest": 39.85,
                 "paid": 150
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7747.91,
+                "interest": 65.27,
+                "paid": 150
               }
             ],
-            "totalBalance": 13714.36,
-            "totalInterestThisMonth": 117.89
+            "totalBalance": 13714.34,
+            "totalInterestThisMonth": 117.88
           },
           {
             "month": 4,
             "date": "2026-05",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 7257.46,
-                "interest": 62.05,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 1459.98,
-                "interest": 13.31,
-                "paid": 150
+                "balance": 1054.93,
+                "interest": 10.78,
+                "paid": 250
               },
               {
                 "debtId": "z",
@@ -7167,28 +7122,28 @@
                 "balance": 4561.22,
                 "interest": 38.94,
                 "paid": 150
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7662.48,
+                "interest": 64.57,
+                "paid": 150
               }
             ],
-            "totalBalance": 13278.66,
-            "totalInterestThisMonth": 114.3
+            "totalBalance": 13278.63,
+            "totalInterestThisMonth": 114.29
           },
           {
             "month": 5,
             "date": "2026-06",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 7067.94,
-                "interest": 60.48,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 1322.15,
-                "interest": 12.17,
-                "paid": 150
+                "balance": 813.72,
+                "interest": 8.79,
+                "paid": 250
               },
               {
                 "debtId": "z",
@@ -7196,28 +7151,28 @@
                 "balance": 4449.23,
                 "interest": 38.01,
                 "paid": 150
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7576.33,
+                "interest": 63.85,
+                "paid": 150
               }
             ],
-            "totalBalance": 12839.32,
-            "totalInterestThisMonth": 110.66
+            "totalBalance": 12839.28,
+            "totalInterestThisMonth": 110.65
           },
           {
             "month": 6,
             "date": "2026-07",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 6876.84,
-                "interest": 58.9,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 1183.17,
-                "interest": 11.02,
-                "paid": 150
+                "balance": 570.5,
+                "interest": 6.78,
+                "paid": 250
               },
               {
                 "debtId": "z",
@@ -7225,9 +7180,16 @@
                 "balance": 4336.31,
                 "interest": 37.08,
                 "paid": 150
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7489.47,
+                "interest": 63.14,
+                "paid": 150
               }
             ],
-            "totalBalance": 12396.32,
+            "totalBalance": 12396.28,
             "totalInterestThisMonth": 107
           },
           {
@@ -7235,18 +7197,11 @@
             "date": "2026-08",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 6684.15,
-                "interest": 57.31,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 1043.03,
-                "interest": 9.86,
-                "paid": 150
+                "balance": 325.25,
+                "interest": 4.75,
+                "paid": 250
               },
               {
                 "debtId": "z",
@@ -7254,28 +7209,28 @@
                 "balance": 4222.45,
                 "interest": 36.14,
                 "paid": 150
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7401.88,
+                "interest": 62.41,
+                "paid": 150
               }
             ],
-            "totalBalance": 11949.63,
-            "totalInterestThisMonth": 103.31
+            "totalBalance": 11949.58,
+            "totalInterestThisMonth": 103.3
           },
           {
             "month": 8,
             "date": "2026-09",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 6489.85,
-                "interest": 55.7,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 901.72,
-                "interest": 8.69,
-                "paid": 150
+                "balance": 77.96,
+                "interest": 2.71,
+                "paid": 250
               },
               {
                 "debtId": "z",
@@ -7283,9 +7238,16 @@
                 "balance": 4107.64,
                 "interest": 35.19,
                 "paid": 150
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7313.56,
+                "interest": 61.68,
+                "paid": 150
               }
             ],
-            "totalBalance": 11499.21,
+            "totalBalance": 11499.16,
             "totalInterestThisMonth": 99.58
           },
           {
@@ -7293,313 +7255,271 @@
             "date": "2026-10",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 6293.93,
-                "interest": 54.08,
-                "paid": 250
-              },
-              {
                 "debtId": "y",
                 "name": "Y",
-                "balance": 759.23,
-                "interest": 7.51,
-                "paid": 150
+                "balance": 0,
+                "interest": 0.65,
+                "paid": 78.61
               },
               {
                 "debtId": "z",
                 "name": "Z",
-                "balance": 3991.87,
+                "balance": 3891.87,
                 "interest": 34.23,
+                "paid": 250
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7224.51,
+                "interest": 60.95,
                 "paid": 150
               }
             ],
-            "totalBalance": 11045.03,
-            "totalInterestThisMonth": 95.82
+            "totalBalance": 11116.38,
+            "totalInterestThisMonth": 95.83
           },
           {
             "month": 10,
             "date": "2026-11",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 6096.38,
-                "interest": 52.45,
-                "paid": 250
-              },
-              {
-                "debtId": "y",
-                "name": "Y",
-                "balance": 615.56,
-                "interest": 6.33,
-                "paid": 150
-              },
-              {
                 "debtId": "z",
                 "name": "Z",
-                "balance": 3875.14,
-                "interest": 33.27,
+                "balance": 3524.3,
+                "interest": 32.43,
+                "paid": 400
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7134.71,
+                "interest": 60.2,
                 "paid": 150
               }
             ],
-            "totalBalance": 10587.08,
-            "totalInterestThisMonth": 92.05
+            "totalBalance": 10659.01,
+            "totalInterestThisMonth": 92.63
           },
           {
             "month": 11,
             "date": "2026-12",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 5897.18,
-                "interest": 50.8,
-                "paid": 250
-              },
-              {
-                "debtId": "y",
-                "name": "Y",
-                "balance": 470.69,
-                "interest": 5.13,
-                "paid": 150
-              },
-              {
                 "debtId": "z",
                 "name": "Z",
-                "balance": 3757.43,
-                "interest": 32.29,
+                "balance": 3153.67,
+                "interest": 29.37,
+                "paid": 400
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 7044.17,
+                "interest": 59.46,
                 "paid": 150
               }
             ],
-            "totalBalance": 10125.3,
-            "totalInterestThisMonth": 88.22
+            "totalBalance": 10197.84,
+            "totalInterestThisMonth": 88.83
           },
           {
             "month": 12,
             "date": "2027-01",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 5696.32,
-                "interest": 49.14,
-                "paid": 250
-              },
-              {
-                "debtId": "y",
-                "name": "Y",
-                "balance": 324.61,
-                "interest": 3.92,
-                "paid": 150
-              },
-              {
                 "debtId": "z",
                 "name": "Z",
-                "balance": 3638.74,
-                "interest": 31.31,
+                "balance": 2779.95,
+                "interest": 26.28,
+                "paid": 400
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 6952.87,
+                "interest": 58.7,
                 "paid": 150
               }
             ],
-            "totalBalance": 9659.67,
-            "totalInterestThisMonth": 84.37
+            "totalBalance": 9732.82,
+            "totalInterestThisMonth": 84.98
           },
           {
             "month": 13,
             "date": "2027-02",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 5493.79,
-                "interest": 47.47,
-                "paid": 250
-              },
-              {
-                "debtId": "y",
-                "name": "Y",
-                "balance": 177.32,
-                "interest": 2.71,
-                "paid": 150
-              },
-              {
                 "debtId": "z",
                 "name": "Z",
-                "balance": 3519.06,
-                "interest": 30.32,
+                "balance": 2403.12,
+                "interest": 23.17,
+                "paid": 400
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 6860.81,
+                "interest": 57.94,
                 "paid": 150
               }
             ],
-            "totalBalance": 9190.17,
-            "totalInterestThisMonth": 80.5
+            "totalBalance": 9263.93,
+            "totalInterestThisMonth": 81.11
           },
           {
             "month": 14,
             "date": "2027-03",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 5289.57,
-                "interest": 45.78,
-                "paid": 250
-              },
-              {
-                "debtId": "y",
-                "name": "Y",
-                "balance": 28.8,
-                "interest": 1.48,
-                "paid": 150
-              },
-              {
                 "debtId": "z",
                 "name": "Z",
-                "balance": 3398.39,
-                "interest": 29.33,
+                "balance": 2023.15,
+                "interest": 20.03,
+                "paid": 400
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 6767.98,
+                "interest": 57.17,
                 "paid": 150
               }
             ],
-            "totalBalance": 8716.76,
-            "totalInterestThisMonth": 76.59
+            "totalBalance": 8791.13,
+            "totalInterestThisMonth": 77.2
           },
           {
             "month": 15,
             "date": "2027-04",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 5083.65,
-                "interest": 44.08,
-                "paid": 250
-              },
-              {
-                "debtId": "y",
-                "name": "Y",
-                "balance": 0,
-                "interest": 0.24,
-                "paid": 29.04
-              },
-              {
                 "debtId": "z",
                 "name": "Z",
-                "balance": 3276.71,
-                "interest": 28.32,
+                "balance": 1640.01,
+                "interest": 16.86,
+                "paid": 400
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 6674.38,
+                "interest": 56.4,
                 "paid": 150
               }
             ],
-            "totalBalance": 8360.36,
-            "totalInterestThisMonth": 72.64
+            "totalBalance": 8314.39,
+            "totalInterestThisMonth": 73.26
           },
           {
             "month": 16,
             "date": "2027-05",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 4726.01,
-                "interest": 42.36,
+                "debtId": "z",
+                "name": "Z",
+                "balance": 1253.68,
+                "interest": 13.67,
                 "paid": 400
               },
               {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 3154.02,
-                "interest": 27.31,
+                "debtId": "x",
+                "name": "X",
+                "balance": 6580,
+                "interest": 55.62,
                 "paid": 150
               }
             ],
-            "totalBalance": 7880.03,
-            "totalInterestThisMonth": 69.67
+            "totalBalance": 7833.68,
+            "totalInterestThisMonth": 69.29
           },
           {
             "month": 17,
             "date": "2027-06",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 4365.39,
-                "interest": 39.38,
+                "debtId": "z",
+                "name": "Z",
+                "balance": 864.13,
+                "interest": 10.45,
                 "paid": 400
               },
               {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 3030.3,
-                "interest": 26.28,
+                "debtId": "x",
+                "name": "X",
+                "balance": 6484.83,
+                "interest": 54.83,
                 "paid": 150
               }
             ],
-            "totalBalance": 7395.69,
-            "totalInterestThisMonth": 65.66
+            "totalBalance": 7348.96,
+            "totalInterestThisMonth": 65.28
           },
           {
             "month": 18,
             "date": "2027-07",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 4001.77,
-                "interest": 36.38,
+                "debtId": "z",
+                "name": "Z",
+                "balance": 471.33,
+                "interest": 7.2,
                 "paid": 400
               },
               {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 2905.55,
-                "interest": 25.25,
+                "debtId": "x",
+                "name": "X",
+                "balance": 6388.87,
+                "interest": 54.04,
                 "paid": 150
               }
             ],
-            "totalBalance": 6907.32,
-            "totalInterestThisMonth": 61.63
+            "totalBalance": 6860.2,
+            "totalInterestThisMonth": 61.24
           },
           {
             "month": 19,
             "date": "2027-08",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 3635.12,
-                "interest": 33.35,
+                "debtId": "z",
+                "name": "Z",
+                "balance": 75.26,
+                "interest": 3.93,
                 "paid": 400
               },
               {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 2779.76,
-                "interest": 24.21,
+                "debtId": "x",
+                "name": "X",
+                "balance": 6292.11,
+                "interest": 53.24,
                 "paid": 150
               }
             ],
-            "totalBalance": 6414.88,
-            "totalInterestThisMonth": 57.56
+            "totalBalance": 6367.37,
+            "totalInterestThisMonth": 57.17
           },
           {
             "month": 20,
             "date": "2027-09",
             "debts": [
               {
-                "debtId": "x",
-                "name": "X",
-                "balance": 3265.41,
-                "interest": 30.29,
-                "paid": 400
-              },
-              {
                 "debtId": "z",
                 "name": "Z",
-                "balance": 2652.92,
-                "interest": 23.16,
-                "paid": 150
+                "balance": 0,
+                "interest": 0.63,
+                "paid": 75.89
+              },
+              {
+                "debtId": "x",
+                "name": "X",
+                "balance": 5944.54,
+                "interest": 52.43,
+                "paid": 400
               }
             ],
-            "totalBalance": 5918.33,
-            "totalInterestThisMonth": 53.45
+            "totalBalance": 5944.54,
+            "totalInterestThisMonth": 53.06
           },
           {
             "month": 21,
@@ -7608,20 +7528,13 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 2892.62,
-                "interest": 27.21,
-                "paid": 400
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 2525.03,
-                "interest": 22.11,
-                "paid": 150
+                "balance": 5444.08,
+                "interest": 49.54,
+                "paid": 550
               }
             ],
-            "totalBalance": 5417.65,
-            "totalInterestThisMonth": 49.32
+            "totalBalance": 5444.08,
+            "totalInterestThisMonth": 49.54
           },
           {
             "month": 22,
@@ -7630,20 +7543,13 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 2516.73,
-                "interest": 24.11,
-                "paid": 400
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 2396.07,
-                "interest": 21.04,
-                "paid": 150
+                "balance": 4939.45,
+                "interest": 45.37,
+                "paid": 550
               }
             ],
-            "totalBalance": 4912.8,
-            "totalInterestThisMonth": 45.15
+            "totalBalance": 4939.45,
+            "totalInterestThisMonth": 45.37
           },
           {
             "month": 23,
@@ -7652,20 +7558,13 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 2137.7,
-                "interest": 20.97,
-                "paid": 400
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 2266.04,
-                "interest": 19.97,
-                "paid": 150
+                "balance": 4430.61,
+                "interest": 41.16,
+                "paid": 550
               }
             ],
-            "totalBalance": 4403.74,
-            "totalInterestThisMonth": 40.94
+            "totalBalance": 4430.61,
+            "totalInterestThisMonth": 41.16
           },
           {
             "month": 24,
@@ -7674,20 +7573,13 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 1755.51,
-                "interest": 17.81,
-                "paid": 400
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 2134.92,
-                "interest": 18.88,
-                "paid": 150
+                "balance": 3917.53,
+                "interest": 36.92,
+                "paid": 550
               }
             ],
-            "totalBalance": 3890.43,
-            "totalInterestThisMonth": 36.69
+            "totalBalance": 3917.53,
+            "totalInterestThisMonth": 36.92
           },
           {
             "month": 25,
@@ -7696,20 +7588,13 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 1370.14,
-                "interest": 14.63,
-                "paid": 400
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 2002.71,
-                "interest": 17.79,
-                "paid": 150
+                "balance": 3400.18,
+                "interest": 32.65,
+                "paid": 550
               }
             ],
-            "totalBalance": 3372.85,
-            "totalInterestThisMonth": 32.42
+            "totalBalance": 3400.18,
+            "totalInterestThisMonth": 32.65
           },
           {
             "month": 26,
@@ -7718,20 +7603,13 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 981.56,
-                "interest": 11.42,
-                "paid": 400
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 1869.4,
-                "interest": 16.69,
-                "paid": 150
+                "balance": 2878.51,
+                "interest": 28.33,
+                "paid": 550
               }
             ],
-            "totalBalance": 2850.96,
-            "totalInterestThisMonth": 28.11
+            "totalBalance": 2878.51,
+            "totalInterestThisMonth": 28.33
           },
           {
             "month": 27,
@@ -7740,20 +7618,13 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 589.74,
-                "interest": 8.18,
-                "paid": 400
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 1734.98,
-                "interest": 15.58,
-                "paid": 150
+                "balance": 2352.5,
+                "interest": 23.99,
+                "paid": 550
               }
             ],
-            "totalBalance": 2324.72,
-            "totalInterestThisMonth": 23.76
+            "totalBalance": 2352.5,
+            "totalInterestThisMonth": 23.99
           },
           {
             "month": 28,
@@ -7762,20 +7633,13 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 194.65,
-                "interest": 4.91,
-                "paid": 400
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 1599.44,
-                "interest": 14.46,
-                "paid": 150
+                "balance": 1822.1,
+                "interest": 19.6,
+                "paid": 550
               }
             ],
-            "totalBalance": 1794.09,
-            "totalInterestThisMonth": 19.37
+            "totalBalance": 1822.1,
+            "totalInterestThisMonth": 19.6
           },
           {
             "month": 29,
@@ -7784,93 +7648,86 @@
               {
                 "debtId": "x",
                 "name": "X",
-                "balance": 0,
-                "interest": 1.62,
-                "paid": 196.27
-              },
-              {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 1259.04,
-                "interest": 13.33,
-                "paid": 353.73
+                "balance": 1287.28,
+                "interest": 15.18,
+                "paid": 550
               }
             ],
-            "totalBalance": 1259.04,
-            "totalInterestThisMonth": 14.95
+            "totalBalance": 1287.28,
+            "totalInterestThisMonth": 15.18
           },
           {
             "month": 30,
             "date": "2028-07",
             "debts": [
               {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 719.53,
-                "interest": 10.49,
+                "debtId": "x",
+                "name": "X",
+                "balance": 748.01,
+                "interest": 10.73,
                 "paid": 550
               }
             ],
-            "totalBalance": 719.53,
-            "totalInterestThisMonth": 10.49
+            "totalBalance": 748.01,
+            "totalInterestThisMonth": 10.73
           },
           {
             "month": 31,
             "date": "2028-08",
             "debts": [
               {
-                "debtId": "z",
-                "name": "Z",
-                "balance": 175.53,
-                "interest": 6,
+                "debtId": "x",
+                "name": "X",
+                "balance": 204.24,
+                "interest": 6.23,
                 "paid": 550
               }
             ],
-            "totalBalance": 175.53,
-            "totalInterestThisMonth": 6
+            "totalBalance": 204.24,
+            "totalInterestThisMonth": 6.23
           },
           {
             "month": 32,
             "date": "2028-09",
             "debts": [
               {
-                "debtId": "z",
-                "name": "Z",
+                "debtId": "x",
+                "name": "X",
                 "balance": 0,
-                "interest": 1.46,
-                "paid": 176.99
+                "interest": 1.7,
+                "paid": 205.94
               }
             ],
             "totalBalance": 0,
-            "totalInterestThisMonth": 1.46
+            "totalInterestThisMonth": 1.7
           }
         ],
         "debtFreeMonths": 32,
-        "totalInterestPaid": 2106.03,
-        "totalAmountPaid": 17106.03,
-        "interestSavedVsMinimum": 568.12,
+        "totalInterestPaid": 2110.44,
+        "totalAmountPaid": 17110.44,
+        "interestSavedVsMinimum": 563.72,
         "payoffOrder": [
           {
             "debtId": "y",
             "name": "Y",
-            "month": 15,
-            "date": "2027-04"
-          },
-          {
-            "debtId": "x",
-            "name": "X",
-            "month": 29,
-            "date": "2028-06"
+            "month": 9,
+            "date": "2026-10"
           },
           {
             "debtId": "z",
             "name": "Z",
+            "month": 20,
+            "date": "2027-09"
+          },
+          {
+            "debtId": "x",
+            "name": "X",
             "month": 32,
             "date": "2028-09"
           }
         ],
         "debtFreeDate": "2028-09",
-        "priorityReason": "Highest interest rate first — saves the most money overall."
+        "priorityReason": "Highest interest rate first (ties: smaller balance) — saves the most money overall."
       }
     },
     {
@@ -8429,7 +8286,7 @@
           }
         ],
         "debtFreeDate": "2028-03",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -8842,7 +8699,7 @@
           }
         ],
         "debtFreeDate": "2028-03",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -9030,7 +8887,7 @@
           }
         ],
         "debtFreeDate": "2026-12",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -18046,7 +17903,7 @@
         "interestSavedVsMinimum": 0,
         "payoffOrder": [],
         "debtFreeDate": null,
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -19016,7 +18873,7 @@
           }
         ],
         "debtFreeDate": "2029-10",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -19127,7 +18984,7 @@
           }
         ],
         "debtFreeDate": "2026-06",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -19390,7 +19247,7 @@
           }
         ],
         "debtFreeDate": "2027-05",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -20466,7 +20323,7 @@
           }
         ],
         "debtFreeDate": "2029-12",
-        "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+        "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
       }
     },
     {
@@ -21543,7 +21400,7 @@
             }
           ],
           "debtFreeDate": "2029-12",
-          "priorityReason": "Smallest balance first — quick wins to keep you motivated."
+          "priorityReason": "Smallest balance first (ties: higher rate, then name) — quick wins to keep you motivated."
         },
         "avalanche": {
           "strategy": "avalanche",
@@ -22615,7 +22472,7 @@
             }
           ],
           "debtFreeDate": "2029-12",
-          "priorityReason": "Highest interest rate first — saves the most money overall."
+          "priorityReason": "Highest interest rate first (ties: smaller balance) — saves the most money overall."
         }
       }
     }

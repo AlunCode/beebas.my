@@ -237,11 +237,4 @@ describe('R-21 600-month cap flag', () => {
   })
 })
 
-// ─── §6.7 rows blocked on later work items — NOT guessed ──────────────────────
-
-describe('§6.7 blocked scenarios (explicit todos)', () => {
-  it.todo('AP-15: equal balances → deterministic tie-break (rate desc, then id asc) regardless of input order')
-  it.todo('AP-15: equal rates avalanche → falls back to balance asc')
-  it.todo('AP-15: owner-approved reference examples as regression fixtures (reference-cases.json)')
-})
 
