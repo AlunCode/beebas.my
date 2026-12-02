@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { safeRedirectPath } from '@/lib/auth/redirect'
 
 export async function login(formData: FormData) {
   const supabase = await createClient()
@@ -16,18 +17,27 @@ export async function login(formData: FormData) {
     redirect(`/login?error=${encodeURIComponent(error.message)}`)
   }
 
-  const redirectTo = formData.get('redirect') as string
-  redirect(redirectTo || '/dashboard')
+  const redirectTo = safeRedirectPath(formData.get('redirect') as string)
+  redirect(redirectTo)
 }
 
 export async function signup(formData: FormData) {
   const supabase = await createClient()
 
+  const redirectTo = safeRedirectPath(formData.get('redirect') as string)
+
   const { data, error } = await supabase.auth.signUp({
     email: formData.get('email') as string,
     password: formData.get('password') as string,
     options: {
+      // Keep the confirm endpoint as the base so no Supabase Redirect URL
+      // allow-list change is required.
       emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/confirm`,
+      // Carry the post-confirmation target (e.g. /invite/CODE) in user_metadata
+      // so the email template's {{ .Data.post_signup_redirect }} can render it
+      // into the link as `next=...`. This survives the email being opened in a
+      // different browser/device, without relying on the browser cookie.
+      data: { post_signup_redirect: redirectTo },
     },
   })
 
@@ -37,13 +47,12 @@ export async function signup(formData: FormData) {
 
   // If email confirmation is disabled, session is returned immediately
   if (data.session) {
-    const redirectTo = formData.get('redirect') as string
-    redirect(redirectTo || '/dashboard')
+    redirect(redirectTo)
   }
 
-  // If email confirmation required, store redirect in cookie and pass via query param
-  const redirectTo = formData.get('redirect') as string
-  if (redirectTo && redirectTo !== '/dashboard') {
+  // If email confirmation required, store redirect in cookie as a same-browser
+  // fallback (besides the {{ .RedirectTo }} in the email link).
+  if (redirectTo !== '/dashboard') {
     const cookieStore = await cookies()
     cookieStore.set('beebas_post_signup_redirect', redirectTo, {
       httpOnly: true,

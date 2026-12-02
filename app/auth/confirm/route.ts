@@ -2,16 +2,22 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
+import { safeRedirectPath } from '@/lib/auth/redirect'
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
-  const next = searchParams.get('next') ?? '/dashboard'
-  
+  const next = searchParams.get('next')
+  const redirectToQuery = searchParams.get('redirect_to')
+
   // Check for stored redirect from signup flow (e.g., invite link)
   const cookieStore = await cookies()
   const storedRedirect = cookieStore.get('beebas_post_signup_redirect')?.value
-  const redirectPath = storedRedirect || next
-  const redirectTo = new URL(redirectPath, origin)
+
+  // Priority: cookie (same browser) > redirect_to (from email {{ .RedirectTo }})
+  // > next (legacy template) > default. Normalise through safeRedirectPath so an
+  // external absolute URL (open-redirect) is dropped back to /dashboard.
+  const target = safeRedirectPath(storedRedirect || redirectToQuery || next)
+  const redirectTo = new URL(target, origin)
   const errorRedirect = new URL('/login', origin)
 
   const supabase = await createClient()

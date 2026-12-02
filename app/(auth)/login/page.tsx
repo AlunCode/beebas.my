@@ -13,6 +13,10 @@ export default async function LoginPage({
 }) {
   const params = await searchParams
   const redirectTo = params.redirect || '/dashboard'
+  const signupHref =
+    redirectTo !== '/dashboard'
+      ? `/signup?redirect=${encodeURIComponent(redirectTo)}`
+      : '/signup'
   return (
     <div className="min-h-screen flex">
       {/* Left panel — brand */}
@@ -88,7 +92,7 @@ export default async function LoginPage({
 
           <p className="text-sm text-center text-muted-foreground mt-6">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="font-semibold text-[#1C1C1C] underline underline-offset-2">
+            <Link href={signupHref} className="font-semibold text-[#1C1C1C] underline underline-offset-2">
               Sign up free
             </Link>
           </p>
