@@ -44,3 +44,9 @@ next-env.d.ts
 # internal docs — not for public repo
 BLUEPRINT.md
 NEXT_STEPS.md
+
+# recon outputs — may contain customer ids; never commit (R-05 / AP-03)
+recon-candidates.json
+recon-stripe-results.json
+scripts/recon/*.json
+
