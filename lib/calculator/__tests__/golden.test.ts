@@ -103,7 +103,7 @@ describe('golden characterisation (R-20/R-21)', () => {
     expect(result.debtFreeMonths).toBe(600)
     expect(result.warnings.map((w) => w.code)).toContain('MAX_MONTHS_REACHED')
     expect(result.warnings.map((w) => w.code)).toContain('NEGATIVE_AMORTISATION')
-    expect(result.calculationVersion).toBe('1.0.0-r21')
+    expect(result.calculationVersion).toBe('1.1.0-r22')
     expect(result.assumptions.length).toBeGreaterThan(0)
     expect(result.inputSnapshot.debts.length).toBe(1)
   })
@@ -114,7 +114,7 @@ describe('golden characterisation (R-20/R-21)', () => {
     expect(result.hitMaxMonths).toBe(false)
     expect(result.debtFreeDate).toBe('2026-11')
     expect(result.warnings.map((w) => w.code)).not.toContain('MAX_MONTHS_REACHED')
-    expect(result.calculationVersion).toBe('1.0.0-r21')
+    expect(result.calculationVersion).toBe('1.1.0-r22')
   })
 
   it('golden captures the H5 known-bug (leftover extra dropped) as current behaviour', () => {

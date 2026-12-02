@@ -10,6 +10,7 @@ import type {
   Strategy,
 } from './types'
 import { CALC_ENGINE_VERSION, CalculationInputError } from './types'
+import { monthlyInterestSen, rateToHundredths, toRM, toSen } from './money'
 
 const MAX_MONTHS = 600 // 50-year safety cap
 
@@ -23,6 +24,15 @@ const DEFAULT_ASSUMPTIONS: string[] = [
   'BeeBas does not make payments and does not provide regulated financial advice.',
 ]
 
+/** Internal debt working set — all money in integer sen, rates in hundredths of %. */
+type SenDebt = {
+  id: string
+  name: string
+  balanceSen: number
+  rateHundredths: number
+  minPaymentSen: number
+}
+
 function formatMonth(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
@@ -33,54 +43,46 @@ function addMonths(date: Date, n: number): Date {
   return d
 }
 
-function round2(n: number): number {
-  return Math.round(n * 100) / 100
+function validateNumber(field: string, value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    throw new CalculationInputError(
+      field,
+      `${field} must be a finite number ≥ 0 (got ${String(value)})`
+    )
+  }
+  return value
 }
 
 /**
- * R-21: validate inputs and drop zero-balance debts (with warning).
- * Throws CalculationInputError naming the offending field.
+ * R-21/R-22: validate RM inputs, drop zero-balance debts (with warning),
+ * convert to integer-sen working set.
  */
 function prepareInput(input: CalculatorInput): {
-  debts: Debt[]
+  senDebts: SenDebt[]
   warnings: CalculationWarning[]
+  snapshotDebts: Debt[]
 } {
-  const { extraPayment, strategy } = input
-
-  if (typeof extraPayment !== 'number' || !Number.isFinite(extraPayment) || extraPayment < 0) {
-    throw new CalculationInputError(
-      'extraPayment',
-      `extraPayment must be a finite number ≥ 0 (got ${String(extraPayment)})`
-    )
-  }
-  if (strategy !== 'snowball' && strategy !== 'avalanche') {
-    throw new CalculationInputError('strategy', `Unknown strategy: ${String(strategy)}`)
+  const extraPayment = validateNumber('extraPayment', input.extraPayment)
+  if (input.strategy !== 'snowball' && input.strategy !== 'avalanche') {
+    throw new CalculationInputError('strategy', `Unknown strategy: ${String(input.strategy)}`)
   }
   if (!Array.isArray(input.debts)) {
     throw new CalculationInputError('debts', 'debts must be an array')
   }
 
   const warnings: CalculationWarning[] = []
-  const debts: Debt[] = []
+  const senDebts: SenDebt[] = []
+  const snapshotDebts: Debt[] = []
 
   input.debts.forEach((d, i) => {
     const where = `debts[${i}]`
     if (!d || typeof d !== 'object') {
       throw new CalculationInputError(where, 'Each debt must be an object')
     }
-    const fields: [string, number][] = [
-      ['balance', d.balance],
-      ['interestRate', d.interestRate],
-      ['minimumPayment', d.minimumPayment],
-    ]
-    for (const [name, value] of fields) {
-      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-        throw new CalculationInputError(
-          `${where}.${name}`,
-          `${where}.${name} must be a finite number ≥ 0 (got ${String(value)})`
-        )
-      }
-    }
+    validateNumber(`${where}.balance`, d.balance)
+    validateNumber(`${where}.interestRate`, d.interestRate)
+    validateNumber(`${where}.minimumPayment`, d.minimumPayment)
+
     if (d.balance === 0) {
       warnings.push({
         code: 'ZERO_BALANCE_IGNORED',
@@ -88,10 +90,19 @@ function prepareInput(input: CalculatorInput): {
       })
       return
     }
-    debts.push({ ...d })
+    senDebts.push({
+      id: d.id,
+      name: d.name,
+      balanceSen: toSen(d.balance),
+      rateHundredths: rateToHundredths(d.interestRate),
+      minPaymentSen: toSen(d.minimumPayment),
+    })
+    snapshotDebts.push({ ...d })
   })
 
-  return { debts, warnings }
+  // extraPayment converted once for the simulation
+  void extraPayment
+  return { senDebts, warnings, snapshotDebts }
 }
 
 function buildInputSnapshot(input: CalculatorInput, debts: Debt[]): InputSnapshot {
@@ -104,70 +115,70 @@ function buildInputSnapshot(input: CalculatorInput, debts: Debt[]): InputSnapsho
   }
 }
 
-function sortDebts(debts: Debt[], strategy: Strategy): Debt[] {
+function sortSenDebts(debts: SenDebt[], strategy: Strategy): SenDebt[] {
   const copy = [...debts]
   if (strategy === 'snowball') {
-    copy.sort((a, b) => a.balance - b.balance)
+    copy.sort((a, b) => a.balanceSen - b.balanceSen)
   } else {
-    copy.sort((a, b) => b.interestRate - a.interestRate)
+    copy.sort((a, b) => b.rateHundredths - a.rateHundredths)
   }
   return copy
 }
 
 function runSimulation(
   input: CalculatorInput,
-  activeDebts: Debt[],
+  activeDebts: SenDebt[],
   prepWarnings: CalculationWarning[],
-  referenceInterest?: number
-): PayoffResult {
-  const { strategy, extraPayment, startDate = new Date() } = input
+  extraPaymentSen: number,
+  referenceInterestSen?: number
+): { payoff: PayoffResult; totalInterestSen: number } {
+  const { strategy, startDate = new Date() } = input
 
-  let remaining = sortDebts(activeDebts, strategy).map(d => ({ ...d, balance: d.balance }))
-  const initialTotalBalance = round2(remaining.reduce((s, d) => s + d.balance, 0))
+  let remaining = sortSenDebts(activeDebts, strategy).map(d => ({ ...d }))
+  const initialTotalBalanceSen = remaining.reduce((s, d) => s + d.balanceSen, 0)
 
   const months: MonthlySnapshot[] = []
   const payoffOrder: DebtPayoffEvent[] = []
-  let extraPool = extraPayment
-  let totalInterestPaid = 0
-  let totalAmountPaid = 0
+  let extraPoolSen = extraPaymentSen
+  let totalInterestSen = 0
+  let totalPaidSen = 0
 
   for (let month = 1; month <= MAX_MONTHS; month++) {
     if (remaining.length === 0) break
 
     const date = formatMonth(addMonths(startDate, month))
     const snapshots: DebtPayoffSnapshot[] = []
-    let totalBalanceThisMonth = 0
-    let totalInterestThisMonth = 0
+    let totalBalanceSen = 0
+    let totalInterestMonthSen = 0
 
-    let extraLeft = extraPool
+    let extraLeftSen = extraPoolSen
 
     for (let i = 0; i < remaining.length; i++) {
       const debt = remaining[i]
-      const monthlyRate = debt.interestRate / 100 / 12
-      const interest = round2(debt.balance * monthlyRate)
-      debt.balance = round2(debt.balance + interest)
+      const interestSen = monthlyInterestSen(debt.balanceSen, debt.rateHundredths)
+      debt.balanceSen += interestSen
 
-      let payment = Math.min(debt.minimumPayment, debt.balance)
+      let paymentSen = Math.min(debt.minPaymentSen, debt.balanceSen)
 
-      if (i === 0 && extraLeft > 0) {
-        const extra = Math.min(extraLeft, debt.balance - payment)
-        payment = round2(payment + Math.max(extra, 0))
-        extraLeft = round2(extraLeft - Math.max(extra, 0))
+      if (i === 0 && extraLeftSen > 0) {
+        const extraSen = Math.min(extraLeftSen, debt.balanceSen - paymentSen)
+        paymentSen += Math.max(extraSen, 0)
+        extraLeftSen -= Math.max(extraSen, 0)
       }
 
-      debt.balance = round2(Math.max(debt.balance - payment, 0))
+      debt.balanceSen = Math.max(debt.balanceSen - paymentSen, 0)
 
-      totalInterestPaid = round2(totalInterestPaid + interest)
-      totalAmountPaid = round2(totalAmountPaid + payment)
-      totalBalanceThisMonth = round2(totalBalanceThisMonth + debt.balance)
-      totalInterestThisMonth = round2(totalInterestThisMonth + interest)
+      totalInterestSen += interestSen
+      totalPaidSen += paymentSen
+      totalBalanceSen += debt.balanceSen
+      totalInterestMonthSen += interestSen
 
       snapshots.push({
         debtId: debt.id,
         name: debt.name,
-        balance: debt.balance,
-        interest,
-        paid: payment,
+        balance: toRM(debt.balanceSen),
+        interest: toRM(interestSen),
+        paid: toRM(paymentSen),
       })
     }
 
@@ -175,16 +186,16 @@ function runSimulation(
       month,
       date,
       debts: snapshots,
-      totalBalance: totalBalanceThisMonth,
-      totalInterestThisMonth,
+      totalBalance: toRM(totalBalanceSen),
+      totalInterestThisMonth: toRM(totalInterestMonthSen),
     })
 
-    const paidOff = remaining.filter(d => d.balance === 0)
+    const paidOff = remaining.filter(d => d.balanceSen === 0)
     for (const d of paidOff) {
       payoffOrder.push({ debtId: d.id, name: d.name, month, date })
-      extraPool = round2(extraPool + d.minimumPayment)
+      extraPoolSen += d.minPaymentSen
     }
-    remaining = remaining.filter(d => d.balance > 0)
+    remaining = remaining.filter(d => d.balanceSen > 0)
   }
 
   const hitMaxMonths = remaining.length > 0
@@ -199,8 +210,8 @@ function runSimulation(
       code: 'MAX_MONTHS_REACHED',
       message: `Simulation stopped at the ${MAX_MONTHS}-month safety cap; debts remain outstanding.`,
     })
-    const finalTotal = months[months.length - 1]?.totalBalance ?? 0
-    if (finalTotal > initialTotalBalance) {
+    const finalBalanceSen = remaining.reduce((s, d) => s + d.balanceSen, 0)
+    if (finalBalanceSen > initialTotalBalanceSen) {
       warnings.push({
         code: 'NEGATIVE_AMORTISATION',
         message:
@@ -209,46 +220,64 @@ function runSimulation(
     }
   }
 
-  return {
+  const totalInterestPaid = toRM(totalInterestSen)
+  const payoff: PayoffResult = {
     strategy,
     months,
     debtFreeDate,
     debtFreeMonths,
     totalInterestPaid,
-    totalAmountPaid,
-    interestSavedVsMinimum: referenceInterest !== undefined
-      ? round2(referenceInterest - totalInterestPaid)
+    totalAmountPaid: toRM(totalPaidSen),
+    interestSavedVsMinimum: referenceInterestSen !== undefined
+      ? toRM(referenceInterestSen - totalInterestSen)
       : 0,
     payoffOrder,
     calculationVersion: CALC_ENGINE_VERSION,
     hitMaxMonths,
     warnings,
-    inputSnapshot: buildInputSnapshot(input, activeDebts),
+    inputSnapshot: buildInputSnapshot(input, input.debts.filter((d) => d.balance > 0)),
     assumptions: [...DEFAULT_ASSUMPTIONS],
   }
+  return { payoff, totalInterestSen }
 }
 
 export function calculate(input: CalculatorInput): PayoffResult {
-  const { debts, warnings } = prepareInput(input)
-  const minimumOnly = runSimulation({ ...input, debts, extraPayment: 0 }, debts, warnings)
-  return runSimulation({ ...input, debts }, debts, warnings, minimumOnly.totalInterestPaid)
+  const { senDebts, warnings } = prepareInput(input)
+  const extraPaymentSen = toSen(input.extraPayment)
+  const baseline = runSimulation({ ...input }, senDebts, warnings, 0)
+  return runSimulation(
+    { ...input },
+    senDebts,
+    warnings,
+    extraPaymentSen,
+    baseline.totalInterestSen
+  ).payoff
 }
 
 export function calculateBoth(input: Omit<CalculatorInput, 'strategy'>): {
   snowball: PayoffResult
   avalanche: PayoffResult
 } {
-  const { debts, warnings } = prepareInput({ ...input, strategy: 'snowball' })
-  const minimumOnly = runSimulation(
-    { ...input, strategy: 'snowball', debts, extraPayment: 0 },
-    debts,
-    warnings
-  )
-  const baseInterest = minimumOnly.totalInterestPaid
+  const { senDebts, warnings } = prepareInput({ ...input, strategy: 'snowball' })
+  const extraPaymentSen = toSen(input.extraPayment)
+  const baseline = runSimulation({ ...input, strategy: 'snowball' }, senDebts, warnings, 0)
+  const baseInterestSen = baseline.totalInterestSen
 
   return {
-    snowball: runSimulation({ ...input, strategy: 'snowball', debts }, debts, warnings, baseInterest),
-    avalanche: runSimulation({ ...input, strategy: 'avalanche', debts }, debts, warnings, baseInterest),
+    snowball: runSimulation(
+      { ...input, strategy: 'snowball' },
+      senDebts,
+      warnings,
+      extraPaymentSen,
+      baseInterestSen
+    ).payoff,
+    avalanche: runSimulation(
+      { ...input, strategy: 'avalanche' },
+      senDebts,
+      warnings,
+      extraPaymentSen,
+      baseInterestSen
+    ).payoff,
   }
 }
 

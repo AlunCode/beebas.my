@@ -1,7 +1,7 @@
 export type Strategy = 'snowball' | 'avalanche'
 
-/** Bump when calculation behaviour changes (R-22/R-23 must increment). */
-export const CALC_ENGINE_VERSION = '1.0.0-r21'
+/** Bump when calculation behaviour changes (R-22 = integer-sen maths; R-23 = cascade). */
+export const CALC_ENGINE_VERSION = '1.1.0-r22'
 
 export type WarningCode =
   | 'NEGATIVE_AMORTISATION'

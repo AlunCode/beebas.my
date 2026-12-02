@@ -188,7 +188,7 @@
             "date": "2026-11"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -400,7 +400,7 @@
             "date": "2026-11"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -807,7 +807,7 @@
             "date": "2027-12"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -1958,7 +1958,7 @@
             "date": "2030-01"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -3123,7 +3123,7 @@
             "date": "2030-01"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -4836,7 +4836,7 @@
             "date": "2031-05"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -6177,7 +6177,7 @@
         "debtFreeMonths": 49,
         "totalInterestPaid": 4200.42,
         "totalAmountPaid": 19200.42,
-        "interestSavedVsMinimum": 2625.39,
+        "interestSavedVsMinimum": 2625.41,
         "payoffOrder": [
           {
             "debtId": "b",
@@ -6198,7 +6198,7 @@
             "date": "2030-02"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -7516,7 +7516,7 @@
         "debtFreeMonths": 47,
         "totalInterestPaid": 3335.45,
         "totalAmountPaid": 18335.45,
-        "interestSavedVsMinimum": 3470.99,
+        "interestSavedVsMinimum": 3471,
         "payoffOrder": [
           {
             "debtId": "a",
@@ -7537,7 +7537,7 @@
             "date": "2029-12"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -8427,7 +8427,7 @@
             "date": "2028-09"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -9046,7 +9046,7 @@
             "date": "2028-03"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -9505,7 +9505,7 @@
             "date": "2028-03"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -9739,7 +9739,7 @@
             "date": "2026-12"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [
           {
@@ -18799,7 +18799,7 @@
         "totalAmountPaid": 30000,
         "interestSavedVsMinimum": 0,
         "payoffOrder": [],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": true,
         "warnings": [
           {
@@ -19824,7 +19824,7 @@
             "date": "2029-10"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -20003,7 +20003,7 @@
             "date": "2026-07"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -20312,7 +20312,7 @@
             "date": "2027-05"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -21463,7 +21463,7 @@
             "date": "2030-01"
           }
         ],
-        "calculationVersion": "1.0.0-r21",
+        "calculationVersion": "1.1.0-r22",
         "hitMaxMonths": false,
         "warnings": [],
         "inputSnapshot": {
@@ -22629,7 +22629,7 @@
               "date": "2030-01"
             }
           ],
-          "calculationVersion": "1.0.0-r21",
+          "calculationVersion": "1.1.0-r22",
           "hitMaxMonths": false,
           "warnings": [],
           "inputSnapshot": {
@@ -23761,7 +23761,7 @@
               "date": "2030-01"
             }
           ],
-          "calculationVersion": "1.0.0-r21",
+          "calculationVersion": "1.1.0-r22",
           "hitMaxMonths": false,
           "warnings": [],
           "inputSnapshot": {

@@ -1,5 +1,5 @@
 {
-  "note": "Calculation-core fingerprint extracted from golden-current.json BEFORE R-21 schema change. R-22/R-23 must keep these numbers identical (or document diffs). zero-balance scenario is EXPECTED to differ (R-21 ignores zero-balance debts).",
+  "note": "Calculation-core fingerprint after R-22 integer-sen engine (AP-16 half-up). Pre-R-21 float baseline verified separately at commit e0d6f6f; R-22 changed interestSavedVsMinimum by ≤0.02 on 2 equal-balance scenarios only (documented). R-23 must keep these numbers except for intentional H5 cascade diffs.",
   "scenarios": [
     {
       "id": "single-0pct-no-extra-snowball",
@@ -5821,7 +5821,7 @@
         "debtFreeMonths": 49,
         "totalInterestPaid": 4200.42,
         "totalAmountPaid": 19200.42,
-        "interestSavedVsMinimum": 2625.39,
+        "interestSavedVsMinimum": 2625.41,
         "payoffOrder": [
           {
             "debtId": "b",
@@ -7092,7 +7092,7 @@
         "debtFreeMonths": 47,
         "totalInterestPaid": 3335.45,
         "totalAmountPaid": 18335.45,
-        "interestSavedVsMinimum": 3470.99,
+        "interestSavedVsMinimum": 3471,
         "payoffOrder": [
           {
             "debtId": "a",
@@ -8919,13 +8919,6 @@
             "date": "2026-02",
             "debts": [
               {
-                "debtId": "z",
-                "name": "Empty",
-                "balance": 0,
-                "interest": 0,
-                "paid": 0
-              },
-              {
                 "debtId": "n",
                 "name": "Normal",
                 "balance": 908.33,
@@ -8943,12 +8936,12 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 765.9,
+                "balance": 815.9,
                 "interest": 7.57,
-                "paid": 150
+                "paid": 100
               }
             ],
-            "totalBalance": 765.9,
+            "totalBalance": 815.9,
             "totalInterestThisMonth": 7.57
           },
           {
@@ -8958,13 +8951,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 622.28,
-                "interest": 6.38,
-                "paid": 150
+                "balance": 722.7,
+                "interest": 6.8,
+                "paid": 100
               }
             ],
-            "totalBalance": 622.28,
-            "totalInterestThisMonth": 6.38
+            "totalBalance": 722.7,
+            "totalInterestThisMonth": 6.8
           },
           {
             "month": 4,
@@ -8973,13 +8966,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 477.47,
-                "interest": 5.19,
-                "paid": 150
+                "balance": 628.72,
+                "interest": 6.02,
+                "paid": 100
               }
             ],
-            "totalBalance": 477.47,
-            "totalInterestThisMonth": 5.19
+            "totalBalance": 628.72,
+            "totalInterestThisMonth": 6.02
           },
           {
             "month": 5,
@@ -8988,13 +8981,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 331.45,
-                "interest": 3.98,
-                "paid": 150
+                "balance": 533.96,
+                "interest": 5.24,
+                "paid": 100
               }
             ],
-            "totalBalance": 331.45,
-            "totalInterestThisMonth": 3.98
+            "totalBalance": 533.96,
+            "totalInterestThisMonth": 5.24
           },
           {
             "month": 6,
@@ -9003,13 +8996,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 184.21,
-                "interest": 2.76,
-                "paid": 150
+                "balance": 438.41,
+                "interest": 4.45,
+                "paid": 100
               }
             ],
-            "totalBalance": 184.21,
-            "totalInterestThisMonth": 2.76
+            "totalBalance": 438.41,
+            "totalInterestThisMonth": 4.45
           },
           {
             "month": 7,
@@ -9018,13 +9011,13 @@
               {
                 "debtId": "n",
                 "name": "Normal",
-                "balance": 35.75,
-                "interest": 1.54,
-                "paid": 150
+                "balance": 342.06,
+                "interest": 3.65,
+                "paid": 100
               }
             ],
-            "totalBalance": 35.75,
-            "totalInterestThisMonth": 1.54
+            "totalBalance": 342.06,
+            "totalInterestThisMonth": 3.65
           },
           {
             "month": 8,
@@ -9033,34 +9026,73 @@
               {
                 "debtId": "n",
                 "name": "Normal",
+                "balance": 244.91,
+                "interest": 2.85,
+                "paid": 100
+              }
+            ],
+            "totalBalance": 244.91,
+            "totalInterestThisMonth": 2.85
+          },
+          {
+            "month": 9,
+            "date": "2026-10",
+            "debts": [
+              {
+                "debtId": "n",
+                "name": "Normal",
+                "balance": 146.95,
+                "interest": 2.04,
+                "paid": 100
+              }
+            ],
+            "totalBalance": 146.95,
+            "totalInterestThisMonth": 2.04
+          },
+          {
+            "month": 10,
+            "date": "2026-11",
+            "debts": [
+              {
+                "debtId": "n",
+                "name": "Normal",
+                "balance": 48.17,
+                "interest": 1.22,
+                "paid": 100
+              }
+            ],
+            "totalBalance": 48.17,
+            "totalInterestThisMonth": 1.22
+          },
+          {
+            "month": 11,
+            "date": "2026-12",
+            "debts": [
+              {
+                "debtId": "n",
+                "name": "Normal",
                 "balance": 0,
-                "interest": 0.3,
-                "paid": 36.05
+                "interest": 0.4,
+                "paid": 48.57
               }
             ],
             "totalBalance": 0,
-            "totalInterestThisMonth": 0.3
+            "totalInterestThisMonth": 0.4
           }
         ],
-        "debtFreeMonths": 8,
-        "totalInterestPaid": 36.05,
-        "totalAmountPaid": 1036.05,
+        "debtFreeMonths": 11,
+        "totalInterestPaid": 48.57,
+        "totalAmountPaid": 1048.57,
         "interestSavedVsMinimum": 0,
         "payoffOrder": [
           {
-            "debtId": "z",
-            "name": "Empty",
-            "month": 1,
-            "date": "2026-02"
-          },
-          {
             "debtId": "n",
             "name": "Normal",
-            "month": 8,
-            "date": "2026-09"
+            "month": 11,
+            "date": "2026-12"
           }
         ],
-        "debtFreeDate": "2026-09"
+        "debtFreeDate": "2026-12"
       }
     },
     {
@@ -18075,7 +18107,7 @@
         "totalAmountPaid": 30000,
         "interestSavedVsMinimum": 0,
         "payoffOrder": [],
-        "debtFreeDate": "2076-01"
+        "debtFreeDate": null
       }
     },
     {
