@@ -1,0 +1,70 @@
+{
+  "_comment": "R-20 / AP-15 — PROPOSED reference examples for regression fixtures. Owner must approve before these become active golden assertions. Hand-verifiable: 0% cases have exact arithmetic; 12% single-debt can be checked with a loan calculator.",
+  "status": "PROPOSED_PENDING_AP-15",
+  "proposedBy": "executor",
+  "proposedDate": "2026-12-02",
+  "cases": [
+    {
+      "id": "ref-zero-single",
+      "title": "Zero-interest single debt, no extra",
+      "why": "Exact integer arithmetic — no rounding ambiguity",
+      "input": {
+        "debts": [{ "id": "d1", "name": "PTPTN-style", "balance": 6000, "interestRate": 0, "minimumPayment": 150 }],
+        "extraPayment": 0,
+        "strategy": "snowball",
+        "startDateISO": "2026-01-01"
+      },
+      "expected": {
+        "debtFreeMonths": 40,
+        "totalInterestPaid": 0,
+        "totalAmountPaid": 6000
+      },
+      "handCheck": "6000 / 150 = 40 exactly"
+    },
+    {
+      "id": "ref-zero-two-debt-rollover",
+      "title": "Two zero-interest debts with extra — rollover arithmetic",
+      "why": "Verifies extra + minimum rollover without interest noise",
+      "input": {
+        "debts": [
+          { "id": "a", "name": "A", balance": 500, "interestRate": 0, "minimumPayment": 100 },
+          { "id": "b", "name": "B", balance": 1200, "interestRate": 0, "minimumPayment": 100 }
+        ],
+        "extraPayment": 100,
+        "strategy": "snowball",
+        "startDateISO": "2026-01-01"
+      },
+      "expectedNote": "Owner/executor to compute exact months under CURRENT engine then freeze after approval; after R-23 expected months may DROP (leftover extra no longer dropped)",
+      "expected": null
+    },
+    {
+      "id": "ref-single-12pct",
+      "title": "Single debt 12% with RM300 min, no extra",
+      "why": "Standard amortisation — cross-check with any loan calculator",
+      "input": {
+        "debts": [{ "id": "d", "name": "Loan", "balance": 10000, "interestRate": 12, "minimumPayment": 300 }],
+        "extraPayment": 0,
+        "strategy": "snowball",
+        "startDateISO": "2026-01-01"
+      },
+      "expectedNote": "Freeze current-engine totals after AP-15 approval; monthly rate = 1% simple on declining balance per engine formula",
+      "expected": null
+    },
+    {
+      "id": "ref-avalanche-vs-snowball-same-total",
+      "title": "Identical rate on all debts → both strategies equal",
+      "why": "Strategy comparison sanity without ordering ambiguity",
+      "input": {
+        "debts": [
+          { "id": "x", "name": "X", "balance": 3000, "interestRate": 10, "minimumPayment": 100 },
+          { "id": "y", "name": "Y", "balance": 8000, "interestRate": 10, "minimumPayment": 200 }
+        ],
+        "extraPayment": 50,
+        "strategy": "snowball",
+        "startDateISO": "2026-01-01"
+      },
+      "expectedNote": "snowball.totalInterestPaid === avalanche.totalInterestPaid when all rates equal",
+      "expected": null
+    }
+  ]
+}

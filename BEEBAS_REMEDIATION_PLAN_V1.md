@@ -128,7 +128,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 
 | ID | Work item | Source | Sev | Pri | Size | Approvals / decisions | Status |
 |---|---|---|---|---|---|---|---|
-| R-20 | Characterisation (golden) tests + §6.7 scenarios + reference examples | §1.5 test coverage | High | P1 | M | AP-15 | ☐ |
+| R-20 | Characterisation (golden) tests + §6.7 scenarios + reference examples | §1.5 test coverage | High | P1 | M | AP-15 | ◐ |
 | R-21 | Result schema (cap flag, version, warnings) + input validation | §1.5 | Medium | P1 | M | — | ☐ |
 | R-22 | Decimal-safe money in engine | **H6** | High | P1 | M | AP-16 | ☐ |
 | R-23 | Excess-fund rollover + budget-below-minimums rule | **H5**, D-07 | High | P1 | M | AP-17, D-07 | ☐ |
