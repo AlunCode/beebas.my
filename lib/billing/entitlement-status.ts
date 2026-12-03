@@ -29,6 +29,16 @@ export function isPaidStatus(status: string): status is SubscriptionStatus {
   return (PAID_STATUSES as readonly string[]).includes(status)
 }
 
+/**
+ * R-10 / AP-07 (2): a Stripe event that PROPOSES a paid status proves the
+ * user has their own purchase — the webhook must clear couple_invitee in
+ * the same write (or a flag-only write when the status is unchanged) so
+ * unlink_couple() can never revoke a purchased entitlement.
+ */
+export function clearsCoupleFlag(proposed: SubscriptionStatus | null): boolean {
+  return proposed !== null && isPaidStatus(proposed)
+}
+
 /** Minimal structural view of a Stripe subscription (keeps this module pure). */
 export interface SubscriptionLike {
   status: string

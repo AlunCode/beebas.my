@@ -8,6 +8,7 @@ import {
   statusFromSubscription,
   statusFromCheckoutSession,
   resolveStatusChange,
+  clearsCoupleFlag,
   type SubscriptionStatus,
 } from '@/lib/billing/entitlement-status'
 
@@ -78,8 +79,25 @@ async function applyStatusChange(
   }
 
   const resolved = resolveStatusChange(current, proposed, ctx)
+  // R-10 / AP-07 (2): a paid event proves the user's own purchase — clear
+  // the couple-grant flag so unlink_couple() can never revoke it.
+  const clearFlag = clearsCoupleFlag(proposed)
+
   if (resolved === null) {
-    if (proposed !== null && proposed !== current) {
+    if (clearFlag) {
+      // Status unchanged (already paid) but the flag may still be set from a
+      // couple grant — clear it with a flag-only write.
+      const { error } = await supabase
+        .from('users')
+        .update({ couple_invitee: false })
+        .eq('id', userId)
+        .eq('couple_invitee', true)
+      if (error) {
+        console.error(`[webhook] Failed to clear couple flag for ${userId}:`, error)
+        throw new Error('Database update failed')
+      }
+      console.log(`[webhook] Cleared couple_invitee for ${userId} (paid event, status already ${current})`)
+    } else if (proposed !== null && proposed !== current) {
       console.log(
         `[webhook] Suppressed status change for ${userId}: ${current} → ${proposed} (protected)`
       )
@@ -94,7 +112,11 @@ async function applyStatusChange(
 
   const { error } = await supabase
     .from('users')
-    .update({ subscription_status: resolved, ...roleUpdate })
+    .update({
+      subscription_status: resolved,
+      ...roleUpdate,
+      ...(clearFlag ? { couple_invitee: false } : {}),
+    })
     .eq('id', userId)
 
   if (error) {

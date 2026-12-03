@@ -5,6 +5,7 @@ import {
   statusFromSubscription,
   statusFromCheckoutSession,
   resolveStatusChange,
+  clearsCoupleFlag,
 } from '../entitlement-status'
 
 /**
@@ -151,5 +152,20 @@ describe('resolveStatusChange', () => {
 
   it('free → cancelled allowed (subscription deleted without ever active)', () => {
     expect(resolveStatusChange('free', 'cancelled')).toBe('cancelled')
+  })
+})
+
+describe('clearsCoupleFlag (R-10 / AP-07 (2))', () => {
+  it('paid proposals clear the couple-grant flag', () => {
+    expect(clearsCoupleFlag('pro')).toBe(true)
+    expect(clearsCoupleFlag('pro_lifetime')).toBe(true)
+    expect(clearsCoupleFlag('planner_monthly')).toBe(true)
+    expect(clearsCoupleFlag('planner_annual')).toBe(true)
+  })
+
+  it('non-paid / null proposals never clear the flag', () => {
+    expect(clearsCoupleFlag('free')).toBe(false)
+    expect(clearsCoupleFlag('cancelled')).toBe(false)
+    expect(clearsCoupleFlag(null)).toBe(false)
   })
 })
