@@ -104,7 +104,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 
 | ID | Work item | Source | Sev | Pri | Size | Approvals / decisions | Status |
 |---|---|---|---|---|---|---|---|
-| R-06 | Shared billing-status mapping module | H1, H2, §1.4 (lifetime `pro` vs `pro_lifetime`) | High | P0 | S | — | ☐ |
+| R-06 | Shared billing-status mapping module | H1, H2, §1.4 (lifetime `pro` vs `pro_lifetime`) | High | P0 | S | — | ☑ |
 | R-07 | Checkout success page: never write `free`, verify ownership | **H1** | **Critical** | P0 | M | AP-04 | ☐ |
 | R-08 | `/api/stripe/sync`: remove or fix | **H2** | High | P0 | S | AP-05 | ☐ |
 | R-09 | Debt-limit trigger must cover `cancelled` | **H4** | High | P0 | M | AP-06, D-03 | ☐ |

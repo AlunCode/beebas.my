@@ -4,6 +4,12 @@ import { createClient } from '@supabase/supabase-js'
 import { getResend, buildPaymentConfirmationHtml } from '@/lib/email'
 import type { Database } from '@/types/database'
 import type Stripe from 'stripe'
+import {
+  statusFromSubscription,
+  statusFromCheckoutSession,
+  resolveStatusChange,
+  type SubscriptionStatus,
+} from '@/lib/billing/entitlement-status'
 
 // Use service role to bypass RLS in webhook context
 function getAdminClient() {
@@ -42,6 +48,64 @@ async function resolveUserId(
   return data?.id ?? null
 }
 
+/** Read the user's current subscription_status (R-06: needed by resolveStatusChange). */
+async function getCurrentStatus(
+  supabase: ReturnType<typeof getAdminClient>,
+  userId: string
+): Promise<SubscriptionStatus | null> {
+  const { data } = await supabase
+    .from('users')
+    .select('subscription_status')
+    .eq('id', userId)
+    .single<{ subscription_status: SubscriptionStatus }>()
+  return data?.subscription_status ?? null
+}
+
+/**
+ * R-06: single write path for webhook status changes.
+ * Returns false if the write was suppressed (resolveStatusChange → null).
+ */
+async function applyStatusChange(
+  supabase: ReturnType<typeof getAdminClient>,
+  userId: string,
+  proposed: SubscriptionStatus | null,
+  ctx?: { planType?: string | null; authoritativeDowngrade?: boolean }
+): Promise<{ applied: boolean; status: SubscriptionStatus | null }> {
+  const current = await getCurrentStatus(supabase, userId)
+  if (!current) {
+    console.warn(`[webhook] No status found for user ${userId}`)
+    return { applied: false, status: null }
+  }
+
+  const resolved = resolveStatusChange(current, proposed, ctx)
+  if (resolved === null) {
+    if (proposed !== null && proposed !== current) {
+      console.log(
+        `[webhook] Suppressed status change for ${userId}: ${current} → ${proposed} (protected)`
+      )
+    }
+    return { applied: false, status: current }
+  }
+
+  const roleUpdate =
+    resolved === 'planner_monthly' || resolved === 'planner_annual'
+      ? { role: 'planner' as const }
+      : {}
+
+  const { error } = await supabase
+    .from('users')
+    .update({ subscription_status: resolved, ...roleUpdate })
+    .eq('id', userId)
+
+  if (error) {
+    console.error(`[webhook] Failed to update user ${userId}:`, error)
+    throw new Error('Database update failed')
+  }
+
+  console.log(`[webhook] User ${userId}: ${current} → ${resolved}`)
+  return { applied: true, status: resolved }
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.text()
   const signature = request.headers.get('stripe-signature')
@@ -75,38 +139,21 @@ export async function POST(request: NextRequest) {
         break
       }
 
-      const isActive = ['active', 'trialing'].includes(subscription.status)
+      // R-06: mapping + protection live in lib/billing/entitlement-status
+      const planType = subscription.metadata?.plan_type ?? null
+      const proposed = statusFromSubscription(subscription)
 
-      // Determine if this is a planner subscription from metadata
-      const planType = subscription.metadata?.plan_type
-      let status: Database['public']['Enums']['subscription_status']
-      let roleUpdate: { role?: Database['public']['Enums']['user_role'] } = {}
-
-      if (isActive) {
-        if (planType === 'planner_annual' || planType === 'planner_monthly') {
-          status = planType as Database['public']['Enums']['subscription_status']
-          roleUpdate = { role: 'planner' }
-        } else {
-          status = 'pro'
-        }
-      } else {
-        status = 'free'
-      }
-
-      console.log(`[webhook] User ${userId} → subscription_status: ${status}, role: ${roleUpdate.role ?? 'unchanged'} (Stripe status: ${subscription.status})`)
-
-      const { error: updateError } = await supabase
-        .from('users')
-        .update({ subscription_status: status, ...roleUpdate })
-        .eq('id', userId)
-
-      if (updateError) {
-        console.error(`[webhook] Failed to update user ${userId}:`, updateError)
+      let result: { applied: boolean; status: SubscriptionStatus | null }
+      try {
+        result = await applyStatusChange(supabase, userId, proposed, { planType })
+      } catch {
         return NextResponse.json({ error: 'Database update failed' }, { status: 500 })
       }
 
       // Send payment confirmation email when subscription becomes active
-      if (isActive && subscription.status === 'active') {
+      // (only when the status write actually applied — avoids duplicate emails
+      //  on protected/no-op transitions; full idempotency lands in R-11)
+      if (result.applied && subscription.status === 'active') {
         try {
           const { data: userData } = await supabase
             .from('users')
@@ -164,47 +211,51 @@ export async function POST(request: NextRequest) {
 
       // Only handle one-time payments; subscriptions are handled by customer.subscription.* events
       if (session.mode === 'payment') {
-        console.log(`[webhook] One-time payment completed for user ${userId} → subscription_status: pro_lifetime`)
-        const { error: paymentError } = await supabase
-          .from('users')
-          .update({ subscription_status: 'pro_lifetime' })
-          .eq('id', userId)
-
-        if (paymentError) {
-          console.error(`[webhook] Failed to update user ${userId} after payment:`, paymentError)
+        // R-06: only paid sessions map to pro_lifetime; blocked transitions suppressed
+        const proposed = statusFromCheckoutSession(session)
+        let result: { applied: boolean; status: SubscriptionStatus | null }
+        try {
+          result = await applyStatusChange(supabase, userId, proposed)
+        } catch {
           return NextResponse.json({ error: 'Database update failed' }, { status: 500 })
         }
 
-        // Send payment confirmation email
-        try {
-          const { data: userData } = await supabase
-            .from('users')
-            .select('email')
-            .eq('id', userId)
-            .single()
+        if (result.applied) {
+          console.log(`[webhook] One-time payment completed for user ${userId} → ${result.status}`)
+        }
 
-          if (userData?.email) {
-            const amount = session.amount_total ? session.amount_total / 100 : 0
-            const planName = 'Lifetime Pro'
+        // Send payment confirmation email (only on first successful write)
+        if (result.applied) {
+          try {
+            const { data: userData } = await supabase
+              .from('users')
+              .select('email')
+              .eq('id', userId)
+              .single()
 
-            const resend = getResend()
-            await resend.emails.send({
-              from: 'Beebas <noreply@beebas.my>',
-              to: userData.email,
-              subject: 'Payment Confirmation — Welcome to Beebas Pro!',
-              html: buildPaymentConfirmationHtml({
-                email: userData.email,
-                amount,
-                planName,
-                planType: 'lifetime',
-                nextBillingDate: 'Lifetime access'
+            if (userData?.email) {
+              const amount = session.amount_total ? session.amount_total / 100 : 0
+              const planName = 'Lifetime Pro'
+
+              const resend = getResend()
+              await resend.emails.send({
+                from: 'Beebas <noreply@beebas.my>',
+                to: userData.email,
+                subject: 'Payment Confirmation — Welcome to Beebas Pro!',
+                html: buildPaymentConfirmationHtml({
+                  email: userData.email,
+                  amount,
+                  planName,
+                  planType: 'lifetime',
+                  nextBillingDate: 'Lifetime access'
+                })
               })
-            })
-            console.log(`[webhook] Sent payment confirmation email to ${userData.email}`)
+              console.log(`[webhook] Sent payment confirmation email to ${userData.email}`)
+            }
+          } catch (emailError) {
+            console.error(`[webhook] Failed to send email for user ${userId}:`, emailError)
+            // Don't fail the webhook if email fails
           }
-        } catch (emailError) {
-          console.error(`[webhook] Failed to send email for user ${userId}:`, emailError)
-          // Don't fail the webhook if email fails
         }
       }
       break
@@ -219,14 +270,12 @@ export async function POST(request: NextRequest) {
         break
       }
 
-      console.log(`[webhook] User ${userId} → subscription_status: cancelled`)
-      const { error: deleteError } = await supabase
-        .from('users')
-        .update({ subscription_status: 'cancelled' })
-        .eq('id', userId)
-
-      if (deleteError) {
-        console.error(`[webhook] Failed to update user ${userId}:`, deleteError)
+      // R-06: deleted → cancelled via shared mapping; protected statuses suppressed
+      const proposed = statusFromSubscription(subscription)
+      const planType = subscription.metadata?.plan_type ?? null
+      try {
+        await applyStatusChange(supabase, userId, proposed ?? 'cancelled', { planType })
+      } catch {
         return NextResponse.json({ error: 'Database update failed' }, { status: 500 })
       }
       break
