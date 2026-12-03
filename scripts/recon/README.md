@@ -10,20 +10,20 @@
 
 ## Steps
 
-### 1. DB-side counts (Supabase SQL editor)
+### 1. Generate candidate list (easiest path)
 
-Run each file in order and copy the result counts into `docs/ops/reports/2026-12-recon.md`:
+```powershell
+$env:SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co'
+$env:SUPABASE_SERVICE_ROLE_KEY = 'eyJ...'   # service role — read only usage; never commit
+node scripts/recon/extract-candidates.mjs
+# → writes recon-candidates.json (gitignored)
+```
 
-| File | Answers |
-|---|---|
-| `01_h1_h2_candidates.sql` | H1/H2: users with `stripe_customer_id` whose DB status may not match Stripe (`free` / suspicious) |
-| `02_h3_couple_entitlement.sql` | H3: `couple_invitee = true` + has Stripe customer; plus invitees reverted to `free` |
-| `03_h4_debt_limit.sql` | H4: `cancelled` users with > 3 debts; debt counts and max `created_at` |
-| `04_planner_and_invites.sql` | V-09 planner `client_id` rows + unexpired invite codes (feeds R-13 / R-15) |
+Alternatively run `01_h1_h2_candidates.sql` / `02_h3_couple_entitlement.sql` in the
+Supabase SQL editor and save the **last result set** (JSON array) as
+`recon-candidates.json`.
 
-Each script also emits a **candidate JSON array** (customer ids + DB status only — no emails, no names) as the last result set. Save that to a local file, e.g. `recon-candidates.json` (do **not** commit).
-
-### 2. Stripe-side check
+### 2. Audit Stripe side
 
 ```powershell
 $env:STRIPE_SECRET_KEY = 'sk_live_...'   # your key, not committed
