@@ -30,6 +30,32 @@ npm run build
 supabase test db
 ```
 
+## Docker / Podman lifecycle (RAM hygiene — owner rule 2026-12-02)
+
+Docker/Podman is **heavy on RAM**. The owner's machine lags if it stays up.
+
+**Rule: start only for the test that needs it; stop immediately after.**
+
+Before any DB test (`supabase start` / `supabase test db` / `supabase db reset`):
+
+```powershell
+podman machine start                          # or start Docker Desktop
+$env:DOCKER_HOST='npipe:////./pipe/docker_engine'   # Podman only
+```
+
+Immediately after the test finishes (success **or** failure):
+
+```powershell
+npx supabase stop      # stops containers, data kept in volume
+podman machine stop    # releases the RAM
+```
+
+- **Never** leave Podman/Docker running "in case we need it again".
+- Do not run `supabase start` speculatively before writing the test files — write tests first, start the stack only when actually executing them.
+- If a command fails mid-test, still stop the stack before ending the turn.
+- Exception: the owner may ask to keep it up for an interactive debugging session — only then, and remind them to stop it when done.
+
+
 ## Never do
 
 - Never write to production data or apply migrations to production from this repo without owner approval (AP-28).

@@ -13,6 +13,24 @@
 - Supabase CLI (`npx supabase` — also a devDependency, `npm run test:db`)
 - Node 24 (same as CI)
 
+### RAM hygiene (owner rule) — start late, stop early
+
+Docker/Podman eats RAM and lags the owner's PC. Lifecycle:
+
+1. **Start only when about to execute** the test (after test files are written):
+   ```powershell
+   podman machine start
+   $env:DOCKER_HOST='npipe:////./pipe/docker_engine'
+   ```
+2. Run `supabase start` (first time / after stop) + `npm run test:db`.
+3. **Stop immediately after**, success or failure:
+   ```powershell
+   npx supabase stop
+   podman machine stop
+   ```
+
+Do not leave the stack running between work items. Data survives `supabase stop` (kept in a Docker volume).
+
 ## Layout
 
 | Path | Purpose |
