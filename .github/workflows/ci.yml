@@ -38,6 +38,10 @@ jobs:
       - name: Unit tests
         run: npx vitest run
 
+      # R-07: subscription_status may only be written by the webhook
+      - name: Entitlement write guard
+        run: node scripts/check-entitlement-writes.mjs
+
       # Dummy, non-secret env values — required because lib modules read
       # process.env at import/build time. No real keys in CI (R-03).
       - name: Build

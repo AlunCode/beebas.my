@@ -27,7 +27,7 @@ export async function updateSession(request: NextRequest) {
   // Refresh session — required for Server Components to read auth state
   const { data: { user } } = await supabase.auth.getUser()
 
-  const protectedPaths = ['/dashboard', '/onboarding']
+  const protectedPaths = ['/dashboard', '/onboarding', '/checkout/success']
   const isProtected = protectedPaths.some(p => request.nextUrl.pathname.startsWith(p))
 
   if (!user && isProtected) {
