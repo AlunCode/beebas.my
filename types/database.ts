@@ -6,10 +6,47 @@ export type debt_type = "personal_loan" | "credit_card" | "ptptn" | "car_loan" |
 export type milestone_type = "first_debt_paid" | "halfway_point" | "streak_3_months" | "streak_6_months" | "streak_12_months" | "all_debts_paid"
 export type subscription_status = "free" | "pro" | "cancelled" | "pro_lifetime" | "planner_monthly" | "planner_annual"
 export type user_role = "individual" | "planner"
+export type billing_event_status = "received" | "processed" | "failed" | "ignored"
 
 export interface Database {
   public: {
     Tables: {
+      billing_events: {
+        Row: {
+          stripe_event_id: string
+          type: string
+          livemode: boolean
+          object_id: string | null
+          received_at: string
+          processed_at: string | null
+          status: billing_event_status
+          error: string | null
+          email_sent: boolean
+        }
+        Insert: {
+          stripe_event_id: string
+          type: string
+          livemode?: boolean
+          object_id?: string | null
+          received_at?: string
+          processed_at?: string | null
+          status?: billing_event_status
+          error?: string | null
+          email_sent?: boolean
+        }
+        Update: {
+          stripe_event_id?: string
+          type?: string
+          livemode?: boolean
+          object_id?: string | null
+          received_at?: string
+          processed_at?: string | null
+          status?: billing_event_status
+          error?: string | null
+          email_sent?: boolean
+        }
+        Relationships: []
+      }
       debts: {
         Row: {
           id: string
@@ -223,6 +260,10 @@ export interface Database {
       couple_invite_blocked_for_email: {
         Args: { target_email: string }
         Returns: boolean
+      }
+      purge_billing_events: {
+        Args: { p_retention?: string }
+        Returns: number
       }
     }
     CompositeTypes: Record<string, never>

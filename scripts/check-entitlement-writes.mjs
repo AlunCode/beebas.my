@@ -18,6 +18,7 @@ const ROOT = process.cwd()
 const ALLOW = new Set([
   'app/api/stripe/webhook/route.ts', // R-06 single trusted writer
   'app/api/stripe/webhook/route.tsx',
+  'lib/billing/process-event.ts', // R-11 extracted webhook handler (same writer)
 ])
 
 const SKIP_DIRS = new Set(['node_modules', '.next', '.git', 'coverage', '.turbo'])

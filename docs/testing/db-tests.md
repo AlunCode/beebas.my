@@ -62,7 +62,7 @@ npm run test:db
 
 Stop the stack when done: `npx -y supabase@3.5.0 stop`.
 
-## Conventions for new test files (R-09, R-10, R-13, R-14, R-15, R-16, R-19)
+## Conventions for new test files (R-09, R-10, R-11, R-13, R-14, R-15, R-16, R-19)
 
 1. Name: `supabase/tests/<topic>.test.sql`.
 2. Wrap in `begin;` … `rollback;`.

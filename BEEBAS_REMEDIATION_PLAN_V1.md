@@ -109,7 +109,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 | R-08 | `/api/stripe/sync`: remove or fix | **H2** | High | P0 | S | AP-05 | ☑ |
 | R-09 | Debt-limit trigger must cover `cancelled` | **H4** | High | P0 | M | AP-06, D-03 | ☑ |
 | R-10 | Couple Mode must not overwrite paid entitlement (interim fix) | **H3** | High | P0 | M | AP-07, D-08 | ☑ |
-| R-11 | Webhook idempotency, event log, single email sender | **H10**, duplicate-email row | Medium | P1 | M | AP-08 | ☐ |
+| R-11 | Webhook idempotency, event log, single email sender | **H10**, duplicate-email row | Medium | P1 | M | AP-08 | ☑ |
 | R-12 | Webhook lifecycle events (refund, dispute, payment failed, trial ending) | H10, §1.4 | Medium | P1 | M | AP-09, D-01 | ☐ |
 
 ### Phase 2 — Data isolation and application security
