@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { LinkButton } from '@/components/ui/link-button'
 import { createClient } from '@/lib/supabase/server'
 import { rateLimit, getClientIp } from '@/lib/security/rate-limit'
+import { isInviteToken, hashInviteToken, hashInviteEmail } from '@/lib/security/invite-token'
 import { AcceptButton } from './_components/accept-button'
 
 export default async function InvitePage({
@@ -24,11 +25,21 @@ export default async function InvitePage({
   // blocked lookup renders the same generic "invalid" card as a bad code.
   const lookupOk = (await rateLimit('lookupInvite', [getClientIp(await headers())])).ok
 
+  // R-15: new tokens take the token RPC (email binding checked inside —
+  // wrong recipient gets the same empty response as an invalid code);
+  // legacy 8-char codes keep the old RPC as a cut-over safety net.
+  const inviterLookup = !lookupOk
+    ? Promise.resolve({ data: null, error: null })
+    : isInviteToken(code)
+      ? supabase.rpc('lookup_inviter_by_token', {
+          p_token_hash: hashInviteToken(code),
+          p_caller_email_hash: hashInviteEmail(authUser.email ?? ''),
+        })
+      : supabase.rpc('lookup_inviter', { invite_code: code })
+
   const [{ data: dbUser }, { data: inviterRows }] = await Promise.all([
     supabase.from('users').select('id, email, partner_id').eq('id', authUser.id).single(),
-    lookupOk
-      ? supabase.rpc('lookup_inviter', { invite_code: code })
-      : Promise.resolve({ data: null, error: null }),
+    inviterLookup,
   ])
 
   const inviter = inviterRows?.[0] ?? null

@@ -6,41 +6,33 @@ import { createClient } from '@/lib/supabase/server'
 import { getAuthUser, isPro } from '@/lib/auth/get-user'
 import { getResend, buildCoupleInviteHtml } from '@/lib/email'
 import { rateLimit, getClientIp, rateLimitMessage } from '@/lib/security/rate-limit'
+import {
+  generateInviteToken,
+  hashInviteToken,
+  hashInviteEmail,
+  isInviteToken,
+} from '@/lib/security/invite-token'
 
-function randomCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let code = ''
-  for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)]
-  return code
-}
-
-// Issue a fresh, unique invite code for a user, clearing any previous pending one.
-async function issueInviteCodeForUser(
+// R-15 (AP-12): create a hashed, expiring, single-use invite. The plaintext
+// token exists only in this response — the DB stores sha256(token). Creating
+// revokes any previous unconsumed invite (one active per inviter). Email
+// invites pass inviteeEmail → bound to the recipient (owner decision
+// 2026-12-04); copy-link invites have no recipient and stay unbound. If an
+// email send later fails, the undelivered token simply expires (or is
+// revoked by the next create) — 256-bit tokens are unguessable.
+async function createInviteForUser(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  userId: string
+  userId: string,
+  inviteeEmail?: string
 ): Promise<string | null> {
-  // If there's an existing code (pending or partially used), clear it first.
-  const { data: existingUser } = await supabase
-    .from('users')
-    .select('couple_invite_code')
-    .eq('id', userId)
-    .single()
-
-  if (existingUser?.couple_invite_code) {
-    await supabase.from('users').update({ couple_invite_code: null }).eq('id', userId)
-  }
-
-  // Find a unique code (collision rate is negligible, but guard anyway)
-  let code = randomCode()
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const { data } = await supabase.from('users').select('id').eq('couple_invite_code', code).maybeSingle()
-    if (!data) break
-    code = randomCode()
-  }
-
-  const { error } = await supabase.from('users').update({ couple_invite_code: code }).eq('id', userId)
+  const token = generateInviteToken()
+  const { error } = await supabase.rpc('create_couple_invite', {
+    p_inviter: userId,
+    p_token_hash: hashInviteToken(token),
+    p_invitee_email_hash: inviteeEmail ? hashInviteEmail(inviteeEmail) : undefined,
+  })
   if (error) return null
-  return code
+  return token
 }
 
 export async function generateInviteCode() {
@@ -53,10 +45,11 @@ export async function generateInviteCode() {
   if (!rl.ok) return { error: rateLimitMessage(rl.retryAfter) }
 
   const supabase = await createClient()
-  const code = await issueInviteCodeForUser(supabase, user.id)
+  const code = await createInviteForUser(supabase, user.id)
   if (!code) return { error: 'Failed to generate an invite code' }
 
   revalidatePath('/dashboard')
+  // Shown ONCE — never persisted in plaintext anywhere (R-15).
   return { code }
 }
 
@@ -89,13 +82,13 @@ export async function sendCoupleInvite(email: string) {
     return { error: 'This person is already linked with a partner.' }
   }
 
-  const code = await issueInviteCodeForUser(supabase, user.id)
-  if (!code) return { error: 'Failed to generate an invite code' }
+  const token = await createInviteForUser(supabase, user.id, to)
+  if (!token) return { error: 'Failed to generate an invite code' }
 
   // Build an absolute public URL for the email recipient.
   const headersList = await headers()
   const origin = `${headersList.get('x-forwarded-proto') ?? 'https'}://${headersList.get('host') ?? 'beebas.my'}`
-  const inviteUrl = `${origin}/invite/${code}`
+  const inviteUrl = `${origin}/invite/${token}`
 
   try {
     const res = await getResend().emails.send({
@@ -117,8 +110,9 @@ export async function sendCoupleInvite(email: string) {
     })
   } catch (err) {
     console.error('[email] sendCoupleInvite failed', err)
-    // If sending failed, clear the just-issued code so we don't leave a dangling invite.
-    await supabase.from('users').update({ couple_invite_code: null }).eq('id', user.id)
+    // R-15: the undelivered token expires in 7 days (or is revoked by the
+    // next create) — 256-bit tokens are unguessable; there is no plaintext
+    // column left to clear.
     return { error: 'Failed to send the invite. Please try again.' }
   }
 
@@ -135,6 +129,21 @@ export async function acceptInvite(code: string) {
 
   const supabase = await createClient()
 
+  // R-15: new tokens go through the atomic token RPC — it performs every
+  // check (expiry / consumed / revoked / email binding / link state) and
+  // marks the invite consumed in one transaction. Generic errors only.
+  if (isInviteToken(code)) {
+    const { data: partnerEmail, error } = await supabase.rpc('link_couple', {
+      p_token_hash: hashInviteToken(code),
+      p_caller_email_hash: hashInviteEmail(user.email ?? ''),
+    })
+    if (error) return { error: error.message }
+    revalidatePath('/dashboard')
+    return { success: true, partnerEmail }
+  }
+
+  // Legacy 8-char path — safety net during cut-over (AP-12 already
+  // invalidated stored codes; this branch dies with the contract migration).
   // Resolve the inviter by code (SECURITY DEFINER function).
   const { data: inviterRows } = await supabase
     .rpc('lookup_inviter', { invite_code: code })

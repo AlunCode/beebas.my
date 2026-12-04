@@ -47,6 +47,57 @@ export interface Database {
         }
         Relationships: []
       }
+      couple_invites: {
+        Row: {
+          id: string
+          inviter_id: string
+          token_hash: string
+          invitee_email_hash: string | null
+          created_at: string
+          expires_at: string
+          consumed_at: string | null
+          consumed_by: string | null
+          revoked_at: string | null
+        }
+        Insert: {
+          id?: string
+          inviter_id: string
+          token_hash: string
+          invitee_email_hash?: string | null
+          created_at?: string
+          expires_at: string
+          consumed_at?: string | null
+          consumed_by?: string | null
+          revoked_at?: string | null
+        }
+        Update: {
+          id?: string
+          inviter_id?: string
+          token_hash?: string
+          invitee_email_hash?: string | null
+          created_at?: string
+          expires_at?: string
+          consumed_at?: string | null
+          consumed_by?: string | null
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'couple_invites_inviter_id_fkey'
+            columns: ['inviter_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'couple_invites_consumed_by_fkey'
+            columns: ['consumed_by']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       rate_limits: {
         Row: {
           key: string
@@ -259,7 +310,35 @@ export interface Database {
         ]
       }
     }
-    Views: Record<string, never>
+    Views: {
+      couple_invites_public: {
+        Row: {
+          id: string
+          inviter_id: string
+          created_at: string
+          expires_at: string
+          consumed_at: string | null
+          consumed_by: string | null
+          revoked_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'couple_invites_inviter_id_fkey'
+            columns: ['inviter_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'couple_invites_consumed_by_fkey'
+            columns: ['consumed_by']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+    }
     Functions: {
       lookup_inviter: {
         Args: { invite_code: string }
@@ -271,8 +350,16 @@ export interface Database {
         }[]
       }
       link_couple: {
-        Args: { inviter_id: string }
+        Args: { inviter_id: string } | { p_token_hash: string; p_caller_email_hash: string }
         Returns: string
+      }
+      create_couple_invite: {
+        Args: { p_inviter: string; p_token_hash: string; p_invitee_email_hash?: string }
+        Returns: string
+      }
+      lookup_inviter_by_token: {
+        Args: { p_token_hash: string; p_caller_email_hash: string }
+        Returns: { id: string; email: string }[]
       }
       unlink_couple: {
         Args: Record<string, never>
