@@ -14,6 +14,7 @@ import {
   type UserStore,
   type ProcessDeps,
   type PaymentConfirmationInput,
+  type AdminAlertInput,
 } from '../process-event'
 import type { SubscriptionStatus } from '../entitlement-status'
 
@@ -130,9 +131,19 @@ function activeSubscription(overrides: Partial<Stripe.Subscription> = {}): Strip
   } as unknown as Stripe.Subscription
 }
 
-function makeStripe(sub: Stripe.Subscription) {
+function makeStripe(
+  sub: Stripe.Subscription = activeSubscription(),
+  extra: { sessions?: Stripe.Checkout.Session[]; charge?: Stripe.Charge } = {}
+) {
   const retrieve = vi.fn(async () => sub)
-  return { stripe: { subscriptions: { retrieve } }, retrieve }
+  const listSessions = vi.fn(async () => ({ data: extra.sessions ?? [] }))
+  const retrieveCharge = vi.fn(async () => extra.charge ?? ({ id: 'ch_default' } as Stripe.Charge))
+  const stripe = {
+    subscriptions: { retrieve },
+    checkout: { sessions: { list: listSessions } },
+    charges: { retrieve: retrieveCharge },
+  }
+  return { stripe, retrieve, listSessions, retrieveCharge }
 }
 
 function depsOf(args: {
@@ -140,19 +151,31 @@ function depsOf(args: {
   userStore: UserStore
   stripe?: ProcessDeps['stripe']
   send?: ProcessDeps['sendPaymentConfirmation']
+  alert?: ProcessDeps['sendAdminAlert']
 }) {
   const sent: PaymentConfirmationInput[] = []
+  const alerts: AdminAlertInput[] = []
   const deps: ProcessDeps = {
     store: args.store,
     userStore: args.userStore,
-    stripe: args.stripe ?? { subscriptions: { retrieve: async () => activeSubscription() } },
+    stripe:
+      args.stripe ?? {
+        subscriptions: { retrieve: async () => activeSubscription() },
+        checkout: { sessions: { list: async () => ({ data: [] }) } },
+        charges: { retrieve: async () => ({ id: 'ch_default' } as Stripe.Charge) },
+      },
     sendPaymentConfirmation:
       args.send ??
       (async (input) => {
         sent.push(input)
       }),
+    sendAdminAlert:
+      args.alert ??
+      (async (input) => {
+        alerts.push(input)
+      }),
   }
-  return { deps, sent }
+  return { deps, sent, alerts }
 }
 
 function subEvent(partial: { eventId?: string; object?: Partial<Stripe.Subscription> } = {}): Stripe.Event {
@@ -190,6 +213,78 @@ function checkoutEvent(partial: { eventId?: string; session?: Partial<Stripe.Che
         amount_total: 8000,
         metadata: { supabase_user_id: 'user_1' },
         ...partial.session,
+      },
+    },
+  } as unknown as Stripe.Event
+}
+
+// ── R-12 (AP-09) fixtures ────────────────────────────────────────────────
+
+const lifetimeSession = {
+  id: 'cs_life',
+  mode: 'payment',
+  metadata: { supabase_user_id: 'user_1' },
+} as unknown as Stripe.Checkout.Session
+
+const lifeCharge = {
+  id: 'ch_1',
+  payment_intent: 'pi_1',
+  customer: 'cus_1',
+} as unknown as Stripe.Charge
+
+function chargeRefundEvent(charge: Partial<Stripe.Charge> = {}): Stripe.Event {
+  return {
+    id: 'evt_refund_1',
+    object: 'event',
+    type: 'charge.refunded',
+    livemode: false,
+    data: {
+      object: { id: 'ch_1', refunded: true, payment_intent: 'pi_1', customer: 'cus_1', ...charge },
+    },
+  } as unknown as Stripe.Event
+}
+
+function disputeEvent(
+  type: 'charge.dispute.created' | 'charge.dispute.closed',
+  opts: { eventId?: string; status?: string } = {}
+): Stripe.Event {
+  return {
+    id: opts.eventId ?? (type === 'charge.dispute.created' ? 'evt_disp_created' : 'evt_disp_closed'),
+    object: 'event',
+    type,
+    livemode: false,
+    data: {
+      object: {
+        id: 'dp_1',
+        charge: 'ch_1',
+        status: opts.status ?? (type === 'charge.dispute.created' ? 'warning_needs_response' : 'lost'),
+      },
+    },
+  } as unknown as Stripe.Event
+}
+
+function invoiceFailedEvent(): Stripe.Event {
+  return {
+    id: 'evt_inv_fail',
+    object: 'event',
+    type: 'invoice.payment_failed',
+    livemode: false,
+    data: { object: { id: 'in_1', customer: 'cus_1' } },
+  } as unknown as Stripe.Event
+}
+
+function trialEndingEvent(): Stripe.Event {
+  return {
+    id: 'evt_trial_end',
+    object: 'event',
+    type: 'customer.subscription.trial_will_end',
+    livemode: false,
+    data: {
+      object: {
+        id: 'sub_trial',
+        status: 'trialing',
+        metadata: { supabase_user_id: 'user_1' },
+        customer: 'cus_1',
       },
     },
   } as unknown as Stripe.Event
@@ -380,5 +475,150 @@ describe('processStripeEvent (R-11)', () => {
     expect(rows.get(event.id)?.status).toBe('processed')
     expect(user.calls.statusWrites).toBe(0)
     expect(sent).toHaveLength(0)
+  })
+})
+
+describe('lifecycle events (R-12 / AP-09)', () => {
+  it('1: full refund of a lifetime purchase → revoked to cancelled + one alert (dup = one)', async () => {
+    const { store, rows } = makeEventStore()
+    const user = makeUserStore({ status: 'pro_lifetime', email: 'buyer@example.com' })
+    const { stripe } = makeStripe(activeSubscription(), { sessions: [lifetimeSession] })
+    const { deps, alerts } = depsOf({ store, userStore: user.store, stripe })
+
+    const event = chargeRefundEvent()
+    const first = await processStripeEvent(event, deps)
+    expect(first).toEqual({ httpStatus: 200, outcome: 'processed' })
+    expect(user.state.status).toBe('cancelled') // AP-09 B: revoke status = cancelled
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].action).toBe('revoked')
+    expect(alerts[0].userEmail).toBe('buyer@example.com')
+
+    const second = await processStripeEvent(event, deps)
+    expect(second.outcome).toBe('duplicate')
+    expect(alerts).toHaveLength(1) // duplicate delivery → still exactly one alert
+    expect(rows.get('evt_refund_1')?.status).toBe('processed')
+  })
+
+  it('2: full refund of a subscription charge → alert only, status unchanged', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'pro', email: 'sub@example.com', customerId: 'cus_1' })
+    const { stripe } = makeStripe(activeSubscription(), { sessions: [] })
+    const { deps, alerts } = depsOf({ store, userStore: user.store, stripe })
+
+    const result = await processStripeEvent(chargeRefundEvent(), deps)
+    expect(result.outcome).toBe('processed')
+    expect(user.state.status).toBe('pro') // AP-09 B: lifetime purchases only
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].action).toBe('alert_only')
+  })
+
+  it('3: refund of an unrelated charge → ignored, no alert', async () => {
+    const { store, rows } = makeEventStore()
+    const user = makeUserStore({ status: 'free' }) // no customerId → unmapped
+    const { stripe } = makeStripe(activeSubscription(), { sessions: [] })
+    const { deps, alerts } = depsOf({ store, userStore: user.store, stripe })
+
+    const result = await processStripeEvent(chargeRefundEvent(), deps)
+    expect(result).toEqual({ httpStatus: 200, outcome: 'ignored' })
+    expect(alerts).toHaveLength(0)
+    expect(rows.get('evt_refund_1')?.status).toBe('ignored')
+    expect(user.calls.statusWrites).toBe(0)
+  })
+
+  it('4: dispute created on a lifetime charge → revoke immediately + alert', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'pro_lifetime', email: 'buyer@example.com' })
+    const { stripe, retrieveCharge } = makeStripe(activeSubscription(), {
+      sessions: [lifetimeSession],
+      charge: lifeCharge,
+    })
+    const { deps, alerts } = depsOf({ store, userStore: user.store, stripe })
+
+    const result = await processStripeEvent(disputeEvent('charge.dispute.created'), deps)
+    expect(result.outcome).toBe('processed')
+    expect(user.state.status).toBe('cancelled') // AP-09 B: immediate revoke
+    expect(retrieveCharge).toHaveBeenCalledWith('ch_1')
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].action).toBe('revoked')
+  })
+
+  it('5: dispute closed WON on a lifetime charge → restore pro_lifetime', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'cancelled', email: 'buyer@example.com' })
+    const { stripe } = makeStripe(activeSubscription(), {
+      sessions: [lifetimeSession],
+      charge: lifeCharge,
+    })
+    const { deps, alerts } = depsOf({ store, userStore: user.store, stripe })
+
+    const result = await processStripeEvent(
+      disputeEvent('charge.dispute.closed', { status: 'won' }),
+      deps
+    )
+    expect(result.outcome).toBe('processed')
+    expect(user.state.status).toBe('pro_lifetime') // AP-09 B: won → restored
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].action).toBe('restored')
+  })
+
+  it('6: dispute closed LOST on a lifetime charge → stays cancelled, alert only', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'cancelled', email: 'buyer@example.com' })
+    const { stripe } = makeStripe(activeSubscription(), {
+      sessions: [lifetimeSession],
+      charge: lifeCharge,
+    })
+    const { deps, alerts } = depsOf({ store, userStore: user.store, stripe })
+
+    const result = await processStripeEvent(
+      disputeEvent('charge.dispute.closed', { status: 'lost' }),
+      deps
+    )
+    expect(result.outcome).toBe('processed')
+    expect(user.state.status).toBe('cancelled') // stays revoked
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].action).toBe('alert_only')
+  })
+
+  it('7: invoice.payment_failed → alert only, no entitlement change', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'pro', email: 'sub@example.com', customerId: 'cus_1' })
+    const { deps, alerts } = depsOf({ store, userStore: user.store })
+
+    const result = await processStripeEvent(invoiceFailedEvent(), deps)
+    expect(result.outcome).toBe('processed')
+    expect(user.state.status).toBe('pro')
+    expect(user.calls.statusWrites).toBe(0)
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].action).toBe('alert_only')
+    expect(alerts[0].eventType).toBe('invoice.payment_failed')
+  })
+
+  it('8: trial_will_end → log + alert only, no status change', async () => {
+    const { store, rows } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'trial@example.com' })
+    const { deps, alerts } = depsOf({ store, userStore: user.store })
+
+    const result = await processStripeEvent(trialEndingEvent(), deps)
+    expect(result.outcome).toBe('processed')
+    expect(user.state.status).toBe('free')
+    expect(user.calls.statusWrites).toBe(0)
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].action).toBe('alert_only')
+    expect(rows.get('evt_trial_end')?.status).toBe('processed')
+  })
+
+  it('9: refund cannot downgrade a planner status (resolver protection holds)', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'planner_monthly', email: 'planner@example.com' })
+    const { stripe } = makeStripe(activeSubscription(), { sessions: [lifetimeSession] })
+    const { deps, alerts } = depsOf({ store, userStore: user.store, stripe })
+
+    const result = await processStripeEvent(chargeRefundEvent(), deps)
+    expect(result.outcome).toBe('processed')
+    expect(user.state.status).toBe('planner_monthly') // protected — no write
+    expect(user.calls.statusWrites).toBe(0)
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].action).toBe('alert_only') // suppressed → reported as alert only
   })
 })

@@ -20,7 +20,7 @@
 import type Stripe from 'stripe'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
-import { getResend, buildPaymentConfirmationHtml } from '@/lib/email'
+import { getResend, buildPaymentConfirmationHtml, buildAdminAlertHtml } from '@/lib/email'
 import {
   statusFromSubscription,
   statusFromCheckoutSession,
@@ -105,13 +105,46 @@ export const defaultSendPaymentConfirmation: SendPaymentConfirmation = async (in
   })
 }
 
+// ---------- admin alerts (AP-09 lifecycle events) ----------
+
+export type AdminAlertInput = {
+  eventType: string
+  objectId: string | null
+  action: 'revoked' | 'restored' | 'alert_only'
+  summary: string
+  userEmail?: string | null
+}
+
+export type SendAdminAlert = (input: AdminAlertInput) => Promise<void>
+
+/** Internal alert recipient (AP-09) — never a customer address. */
+const ADMIN_EMAIL = 'admin@beebas.my'
+
+export const defaultSendAdminAlert: SendAdminAlert = async (input) => {
+  await getResend().emails.send({
+    from: 'Beebas <noreply@beebas.my>',
+    to: ADMIN_EMAIL,
+    subject: `[Beebas billing] ${input.eventType} → ${input.action}`,
+    html: buildAdminAlertHtml(input),
+  })
+}
+
 // ---------- deps ----------
 
 export type ProcessDeps = {
   store: BillingEventStore
   userStore: UserStore
-  stripe: { subscriptions: { retrieve(id: string): Promise<Stripe.Subscription> } }
+  stripe: {
+    subscriptions: { retrieve(id: string): Promise<Stripe.Subscription> }
+    checkout: {
+      sessions: {
+        list(params: { payment_intent: string; limit: number }): Promise<{ data: Stripe.Checkout.Session[] }>
+      }
+    }
+    charges: { retrieve(id: string): Promise<Stripe.Charge> }
+  }
   sendPaymentConfirmation?: SendPaymentConfirmation
+  sendAdminAlert?: SendAdminAlert
 }
 
 export type ProcessOutcome = {
@@ -182,6 +215,57 @@ async function resolveUserId(
   const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer?.id
   if (!customerId) return null
   return userStore.findByCustomerId(customerId)
+}
+
+/** How a Stripe charge maps back to a Beebas user (AP-09 scope decisions). */
+type MappedChargeUser = { userId: string; kind: 'lifetime' | 'subscription' }
+
+/**
+ * Resolve which Beebas user a charge belongs to (R-12 / AP-09):
+ * 1. one-time purchase → Checkout session by payment_intent (mode=payment)
+ * 2. subscription invoice charge → Stripe customer → users table
+ * Returns null for unrelated charges (→ row `ignored`, no alert).
+ */
+async function resolveChargeUser(
+  charge: Stripe.Charge,
+  deps: ProcessDeps
+): Promise<MappedChargeUser | null> {
+  const pi =
+    typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id
+  if (pi) {
+    const { data } = await deps.stripe.checkout.sessions.list({ payment_intent: pi, limit: 1 })
+    const session = data?.[0]
+    if (session?.mode === 'payment' && session.metadata?.supabase_user_id) {
+      return { userId: session.metadata.supabase_user_id, kind: 'lifetime' }
+    }
+  }
+  const customerId = typeof charge.customer === 'string' ? charge.customer : charge.customer?.id
+  if (customerId) {
+    const userId = await deps.userStore.findByCustomerId(customerId)
+    if (userId) return { userId, kind: 'subscription' }
+  }
+  return null
+}
+
+/** Send the AP-09 admin alert (injectable in tests via deps.sendAdminAlert). */
+async function sendLifecycleAlert(
+  deps: ProcessDeps,
+  event: Stripe.Event,
+  input: {
+    action: AdminAlertInput['action']
+    objectId: string | null
+    summary: string
+    userId?: string | null
+  }
+): Promise<void> {
+  const send = deps.sendAdminAlert ?? defaultSendAdminAlert
+  await send({
+    eventType: event.type,
+    objectId: input.objectId,
+    action: input.action,
+    summary: input.summary,
+    userEmail: input.userId ? await deps.userStore.getEmail(input.userId) : null,
+  })
 }
 
 // ---------- email payload helpers ----------
@@ -452,6 +536,145 @@ async function handleEvent(
           nextBillingDate: 'Lifetime access',
         }
       }
+      break
+    }
+
+    case 'charge.refunded': {
+      // AP-09 package B: full refund of a LIFETIME purchase → revoke to
+      // 'cancelled'; partial refunds and subscription charges → alert only.
+      const charge = event.data.object as Stripe.Charge
+      const mapped = await resolveChargeUser(charge, deps)
+      if (!mapped) {
+        console.log(`[webhook] Refund for unrelated charge ${charge.id} — ignored`)
+        await store.markIgnored(event.id)
+        return { httpStatus: 200, outcome: 'ignored' }
+      }
+      const fullRefund = charge.refunded === true
+      let action: AdminAlertInput['action'] = 'alert_only'
+      if (mapped.kind === 'lifetime' && fullRefund) {
+        const result = await applyStatusChange(deps.userStore, mapped.userId, 'cancelled', {
+          authoritativeDowngrade: true,
+        })
+        action = result.applied ? 'revoked' : 'alert_only'
+      }
+      await sendLifecycleAlert(deps, event, {
+        action,
+        objectId: charge.id,
+        userId: mapped.userId,
+        summary:
+          action === 'revoked'
+            ? 'Full refund of a lifetime purchase → status set to cancelled (AP-09).'
+            : mapped.kind === 'lifetime'
+              ? 'Partial refund — no entitlement change (AP-09 revokes full refunds only).'
+              : 'Subscription-charge refund — alert only (AP-09: lifetime purchases only).',
+      })
+      break
+    }
+
+    case 'charge.dispute.created': {
+      // AP-09 package B: dispute on a lifetime charge → revoke IMMEDIATELY.
+      const dispute = event.data.object as Stripe.Dispute
+      const chargeRef = typeof dispute.charge === 'string' ? dispute.charge : dispute.charge?.id
+      if (!chargeRef) {
+        await store.markIgnored(event.id)
+        return { httpStatus: 200, outcome: 'ignored' }
+      }
+      const charge = await deps.stripe.charges.retrieve(chargeRef)
+      const mapped = await resolveChargeUser(charge, deps)
+      if (!mapped) {
+        console.log(`[webhook] Dispute for unrelated charge ${chargeRef} — ignored`)
+        await store.markIgnored(event.id)
+        return { httpStatus: 200, outcome: 'ignored' }
+      }
+      let action: AdminAlertInput['action'] = 'alert_only'
+      if (mapped.kind === 'lifetime') {
+        const result = await applyStatusChange(deps.userStore, mapped.userId, 'cancelled', {
+          authoritativeDowngrade: true,
+        })
+        action = result.applied ? 'revoked' : 'alert_only'
+      }
+      await sendLifecycleAlert(deps, event, {
+        action,
+        objectId: dispute.id,
+        userId: mapped.userId,
+        summary:
+          action === 'revoked'
+            ? 'Dispute opened on a lifetime charge → access revoked to cancelled (AP-09).'
+            : 'Dispute on a subscription charge — alert only, no entitlement change (AP-09).',
+      })
+      break
+    }
+
+    case 'charge.dispute.closed': {
+      // AP-09 package B: closed WON on a lifetime charge → restore pro_lifetime;
+      // lost/expired → stays revoked. Resolver keeps planner statuses protected.
+      const dispute = event.data.object as Stripe.Dispute
+      const chargeRef = typeof dispute.charge === 'string' ? dispute.charge : dispute.charge?.id
+      if (!chargeRef) {
+        await store.markIgnored(event.id)
+        return { httpStatus: 200, outcome: 'ignored' }
+      }
+      const charge = await deps.stripe.charges.retrieve(chargeRef)
+      const mapped = await resolveChargeUser(charge, deps)
+      if (!mapped) {
+        await store.markIgnored(event.id)
+        return { httpStatus: 200, outcome: 'ignored' }
+      }
+      const won = dispute.status === 'won'
+      let action: AdminAlertInput['action'] = 'alert_only'
+      let summary: string
+      if (mapped.kind === 'lifetime' && won) {
+        const result = await applyStatusChange(deps.userStore, mapped.userId, 'pro_lifetime')
+        action = result.applied ? 'restored' : 'alert_only'
+        summary = result.applied
+          ? 'Dispute won → lifetime access restored (pro_lifetime) (AP-09).'
+          : 'Dispute won but status unchanged (already paid / protected) (AP-09).'
+      } else if (mapped.kind === 'lifetime') {
+        summary = 'Dispute lost/expired → access stays revoked (cancelled) (AP-09).'
+      } else {
+        summary = 'Subscription dispute closed — alert only, no entitlement change (AP-09).'
+      }
+      await sendLifecycleAlert(deps, event, {
+        action,
+        objectId: dispute.id,
+        userId: mapped.userId,
+        summary,
+      })
+      break
+    }
+
+    case 'invoice.payment_failed': {
+      // AP-09 package B: alert only — customer.subscription.* events own status.
+      const invoice = event.data.object as Stripe.Invoice
+      const customerId = typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id
+      const userId = customerId ? await deps.userStore.findByCustomerId(customerId) : null
+      if (!userId) {
+        await store.markIgnored(event.id)
+        return { httpStatus: 200, outcome: 'ignored' }
+      }
+      await sendLifecycleAlert(deps, event, {
+        action: 'alert_only',
+        objectId: invoice.id,
+        userId,
+        summary: 'Invoice payment failed — alert only, no entitlement change (AP-09).',
+      })
+      break
+    }
+
+    case 'customer.subscription.trial_will_end': {
+      // AP-09 / D-01: log + alert only; no customer email (R-44 if wanted).
+      const sub = event.data.object as Stripe.Subscription
+      const userId = await resolveUserId(sub, deps.userStore)
+      if (!userId) {
+        await store.markIgnored(event.id)
+        return { httpStatus: 200, outcome: 'ignored' }
+      }
+      await sendLifecycleAlert(deps, event, {
+        action: 'alert_only',
+        objectId: sub.id,
+        userId,
+        summary: 'Trial ending soon — logged only, no customer email (AP-09 / R-44).',
+      })
       break
     }
 

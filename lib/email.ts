@@ -401,3 +401,57 @@ export function buildCoupleInviteHtml(data: {
 </body>
 </html>`
 }
+
+
+/**
+ * R-12 / AP-09: admin alert for Stripe lifecycle events (refund, dispute,
+ * payment failed, trial ending). Internal only — goes to the admin address;
+ * no customer ever receives this template.
+ */
+export function buildAdminAlertHtml(data: {
+  eventType: string
+  objectId: string | null
+  action: string
+  summary: string
+  userEmail?: string | null
+}): string {
+  const row = (label: string, value: string) => `
+            <tr>
+              <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:13px;color:#888;width:150px;">${label}</td>
+              <td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:14px;color:#1C1C1C;font-weight:600;">${value}</td>
+            </tr>`
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Beebas billing alert</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:32px 16px;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;">
+        <tr>
+          <td style="background:#1C1C1C;border-radius:16px 16px 0 0;padding:20px 28px;">
+            <span style="color:#FFD000;font-weight:800;font-size:18px;">🐝 Beebas billing alert</span>
+            <p style="color:rgba(255,255,255,0.4);font-size:12px;margin:6px 0 0 0;text-transform:uppercase;letter-spacing:0.08em;">${data.action}</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#fff;padding:24px 28px;border-radius:0 0 16px 16px;">
+            ${row('Event type', data.eventType)}
+            ${row('Stripe object', data.objectId ?? '—')}
+            ${row('Action taken', data.action)}
+            ${row('User', data.userEmail ?? 'unmapped')}
+            <p style="font-size:14px;color:#1C1C1C;line-height:1.6;margin:16px 0 0 0;">${data.summary}</p>
+            <p style="font-size:12px;color:#ccc;margin:24px 0 0 0;text-align:center;">
+              Beebas · internal alert (AP-09) · <a href="https://beebas.my" style="color:#ccc;text-decoration:none;">beebas.my</a>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`
+}
