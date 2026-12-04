@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthUser, isPro } from '@/lib/auth/get-user'
 import { getResend, buildCoupleInviteHtml } from '@/lib/email'
+import { rateLimit, getClientIp, rateLimitMessage } from '@/lib/security/rate-limit'
 
 function randomCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -47,6 +48,10 @@ export async function generateInviteCode() {
   if (!isPro(user)) return { error: 'Couple mode requires a Pro plan' }
   if (user.partner_id) return { error: 'You are already linked with a partner' }
 
+  // R-17 (AP-13): create invite, user key, 10 / day (shared with sendCoupleInvite).
+  const rl = await rateLimit('createInvite', [user.id])
+  if (!rl.ok) return { error: rateLimitMessage(rl.retryAfter) }
+
   const supabase = await createClient()
   const code = await issueInviteCodeForUser(supabase, user.id)
   if (!code) return { error: 'Failed to generate an invite code' }
@@ -60,6 +65,10 @@ export async function sendCoupleInvite(email: string) {
   const user = await getAuthUser()
   if (!isPro(user)) return { error: 'Couple mode requires a Pro plan' }
   if (user.partner_id) return { error: 'You are already linked with a partner' }
+
+  // R-17 (AP-13): create invite, user key, 10 / day (shared with generateInviteCode).
+  const rl = await rateLimit('createInvite', [user.id])
+  if (!rl.ok) return { error: rateLimitMessage(rl.retryAfter) }
 
   const to = (email ?? '').trim().toLowerCase()
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
@@ -119,6 +128,11 @@ export async function sendCoupleInvite(email: string) {
 
 export async function acceptInvite(code: string) {
   const user = await getAuthUser()
+
+  // R-17 (AP-13): redeem invite, user + IP, 10 / hour, fail-closed.
+  const rl = await rateLimit('redeemInvite', [user.id, getClientIp(await headers())])
+  if (!rl.ok) return { error: rateLimitMessage(rl.retryAfter) }
+
   const supabase = await createClient()
 
   // Resolve the inviter by code (SECURITY DEFINER function).

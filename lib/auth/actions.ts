@@ -1,11 +1,21 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { safeRedirectPath } from '@/lib/auth/redirect'
+import { rateLimit, getClientIp, rateLimitMessage } from '@/lib/security/rate-limit'
 
 export async function login(formData: FormData) {
+  // R-17 (AP-13): IP + email, 10 / 15 min, fail-closed.
+  const rl = await rateLimit('login', [
+    getClientIp(await headers()),
+    String(formData.get('email') ?? ''),
+  ])
+  if (!rl.ok) {
+    redirect(`/login?error=${encodeURIComponent(rateLimitMessage(rl.retryAfter))}`)
+  }
+
   const supabase = await createClient()
 
   const { error } = await supabase.auth.signInWithPassword({
@@ -22,6 +32,12 @@ export async function login(formData: FormData) {
 }
 
 export async function signup(formData: FormData) {
+  // R-17 (AP-13): IP, 5 / hour, fail-closed.
+  const rl = await rateLimit('signup', [getClientIp(await headers())])
+  if (!rl.ok) {
+    redirect(`/signup?error=${encodeURIComponent(rateLimitMessage(rl.retryAfter))}`)
+  }
+
   const supabase = await createClient()
 
   const redirectTo = safeRedirectPath(formData.get('redirect') as string)

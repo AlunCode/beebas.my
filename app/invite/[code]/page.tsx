@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { headers } from 'next/headers'
 import { LinkButton } from '@/components/ui/link-button'
 import { createClient } from '@/lib/supabase/server'
+import { rateLimit, getClientIp } from '@/lib/security/rate-limit'
 import { AcceptButton } from './_components/accept-button'
 
 export default async function InvitePage({
@@ -18,9 +20,15 @@ export default async function InvitePage({
     redirect(`/login?redirect=/invite/${code}`)
   }
 
+  // R-17 (AP-13): lookup invite token, IP, 20 / 10 min, fail-closed. A
+  // blocked lookup renders the same generic "invalid" card as a bad code.
+  const lookupOk = (await rateLimit('lookupInvite', [getClientIp(await headers())])).ok
+
   const [{ data: dbUser }, { data: inviterRows }] = await Promise.all([
     supabase.from('users').select('id, email, partner_id').eq('id', authUser.id).single(),
-    supabase.rpc('lookup_inviter', { invite_code: code }),
+    lookupOk
+      ? supabase.rpc('lookup_inviter', { invite_code: code })
+      : Promise.resolve({ data: null, error: null }),
   ])
 
   const inviter = inviterRows?.[0] ?? null

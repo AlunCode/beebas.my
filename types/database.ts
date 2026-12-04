@@ -47,6 +47,27 @@ export interface Database {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          key: string
+          window_started_at: string
+          count: number
+          expires_at: string
+        }
+        Insert: {
+          key: string
+          window_started_at?: string
+          count?: number
+          expires_at: string
+        }
+        Update: {
+          key?: string
+          window_started_at?: string
+          count?: number
+          expires_at?: string
+        }
+        Relationships: []
+      }
       debts: {
         Row: {
           id: string
@@ -268,6 +289,10 @@ export interface Database {
       get_partner_profile: {
         Args: Record<string, never>
         Returns: { id: string; email: string }[]
+      }
+      rate_limit_hit: {
+        Args: { p_key: string; p_limit: number; p_window_sec: number }
+        Returns: { allowed: boolean; retry_after_sec: number }[]
       }
     }
     CompositeTypes: Record<string, never>

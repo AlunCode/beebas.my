@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe } from '@/lib/stripe'
+import { rateLimit } from '@/lib/security/rate-limit'
 import Stripe from 'stripe'
 
 export async function POST(request: NextRequest) {
@@ -26,6 +27,16 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+    }
+
+    // R-17 (AP-13): create checkout session, user key, 20 / hour,
+    // fail-closed. Generic error + Retry-After (plan R-17).
+    const rl = await rateLimit('createCheckout', [user.id])
+    if (!rl.ok) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfter) } }
+      )
     }
 
     // --- Parse body ---
