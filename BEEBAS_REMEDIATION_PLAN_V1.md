@@ -116,7 +116,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 
 | ID | Work item | Source | Sev | Pri | Size | Approvals / decisions | Status |
 |---|---|---|---|---|---|---|---|
-| R-13 | Planner / `client_id` RLS: add `WITH CHECK`, close injection | **H7** | High | P1 | M | AP-10, D-11 | ☐ |
+| R-13 | Planner / `client_id` RLS: add `WITH CHECK`, close injection | **H7** | High | P1 | M | AP-10, D-11 | ☑ |
 | R-14 | Narrow partner access to `users` row | §1.3 (partner read exposure) | Medium | P1 | S | AP-11 | ☐ |
 | R-15 | Couple invite token redesign (hash, expiry, single-use) | **H8** | Medium | P1 | L | AP-12, AP-13 | ☐ |
 | R-16 | Sharing audit trail + sharing-scope decision | **H9** | Medium | P1 | M | D-14, D-08 | ☐ |
