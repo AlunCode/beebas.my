@@ -32,15 +32,12 @@ export default async function DashboardPage({
 
   const supabase = await createClient()
 
-  // Fetch partner email when in couple mode
+  // Fetch partner email when in couple mode (R-14/AP-11: id+email only,
+  // via the get_partner_profile() RPC — the partner users-row policy is gone)
   let partnerEmail: string | null = null
   if (user.partner_id) {
-    const { data: partner } = await supabase
-      .from('users')
-      .select('email')
-      .eq('id', user.partner_id)
-      .single()
-    partnerEmail = partner?.email ?? null
+    const { data: partnerRows } = await supabase.rpc('get_partner_profile')
+    partnerEmail = partnerRows?.[0]?.email ?? null
   }
 
   // Fetch debts for current user + partner (if linked) and earned milestones in parallel

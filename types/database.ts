@@ -265,6 +265,10 @@ export interface Database {
         Args: { p_retention?: string }
         Returns: number
       }
+      get_partner_profile: {
+        Args: Record<string, never>
+        Returns: { id: string; email: string }[]
+      }
     }
     CompositeTypes: Record<string, never>
     Enums: {
