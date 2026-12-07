@@ -42,6 +42,11 @@ jobs:
       - name: Entitlement write guard
         run: node scripts/check-entitlement-writes.mjs
 
+      # R-32: unverified marketing claims (advisory per plan — non-blocking)
+      - name: Banned claims guard (non-blocking)
+        continue-on-error: true
+        run: npm run check:claims
+
       # Dummy, non-secret env values — required because lib modules read
       # process.env at import/build time. No real keys in CI (R-03).
       - name: Build

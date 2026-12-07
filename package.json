@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:db": "supabase test db"
+    "test:db": "supabase test db",
+    "check:claims": "node scripts/check-banned-claims.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

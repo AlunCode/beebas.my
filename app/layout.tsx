@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     default: 'Beebas — Get Out of Debt Faster',
     template: '%s | Beebas',
   },
-  description: "Malaysia's #1 debt snowball and avalanche tracker. See exactly when you'll be debt-free. Track credit cards, car loans, PTPTN and more. Free to start.",
+  description: 'Debt snowball and avalanche tracker for Malaysia. See exactly when you\'ll be debt-free. Track credit cards, car loans, PTPTN and more. Free to start.',
   keywords: ['debt tracker Malaysia', 'debt snowball Malaysia', 'debt avalanche', 'PTPTN payoff', 'credit card debt Malaysia', 'debt free Malaysia', 'debt repayment calculator', 'hutang Malaysia'],
   authors: [{ name: 'Beebas' }],
   creator: 'Beebas',
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     url: BASE_URL,
     siteName: 'Beebas',
     title: 'Beebas — Get Out of Debt Faster',
-    description: "Malaysia's #1 debt tracker. See your exact debt-free date in 3 minutes. Free.",
+    description: 'Debt tracker for Malaysia. See your exact debt-free date in 3 minutes. Free.',
     images: [
       {
         url: '/og-image.png',
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Beebas — Get Out of Debt Faster',
-    description: "Malaysia's #1 debt tracker. See your exact debt-free date in 3 minutes. Free.",
+    description: 'Debt tracker for Malaysia. See your exact debt-free date in 3 minutes. Free.',
     images: ['/og-image.png'],
   },
   robots: {

@@ -3,11 +3,13 @@ import { LinkButton } from '@/components/ui/link-button'
 import { InterestCalculator } from './_components/interest-calculator'
 import { PublicAdBanner } from './_components/public-ad-banner'
 
+// R-32 (AP-23): honest product facts only — no fabricated statistics
+// (Blueprint §15.3; claims log: docs/research/claims.md).
 const STATS = [
-  { value: '200+', label: 'Malaysians tracking debt' },
-  { value: 'RM 847', label: 'avg monthly interest saved' },
-  { value: '14 mo', label: 'faster debt-free on average' },
+  { value: '2 strategies', label: 'snowball & avalanche compared' },
+  { value: 'RM only', label: 'built for Malaysian debts' },
   { value: '3 min', label: 'to see your payoff plan' },
+  { value: 'Free', label: 'to start — no credit card' },
 ]
 
 const FEATURES = [
@@ -53,27 +55,6 @@ const COMPARISON = [
   { feature: 'Free tier available', beebas: true, spreadsheet: true, others: false },
 ]
 
-const TESTIMONIALS = [
-  {
-    quote: 'Finally understood why my minimum payments were going nowhere. Beebas showed me I was paying RM 4,200 in interest on a RM 8,000 card debt.',
-    name: 'Azri M.',
-    location: 'Kuala Lumpur',
-    savings: 'Saving RM 1,100/yr',
-  },
-  {
-    quote: 'Used to track 4 debts in Excel. Now I just open Beebas, move the slider, and instantly see my debt-free date move closer.',
-    name: 'Priya S.',
-    location: 'Petaling Jaya',
-    savings: 'Paid off 1 card already',
-  },
-  {
-    quote: 'Me and my wife use couple mode to track our car loan and PTPTN together. Game changer.',
-    name: 'Hafizuddin R.',
-    location: 'Shah Alam',
-    savings: 'RM 2,400 saved',
-  },
-]
-
 const FAQ_ITEMS = [
   {
     q: 'Is Beebas really free?',
@@ -115,7 +96,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Beebas',
-  description: "Malaysia's #1 debt snowball and avalanche tracker. See exactly when you'll be debt-free.",
+  description: 'Debt snowball and avalanche tracker for Malaysia. See exactly when you\'ll be debt-free.',
   url: 'https://beebas.my',
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
@@ -165,7 +146,7 @@ export default function LandingPage() {
       <section className="bg-[#1C1C1C] px-6 py-20 sm:py-28 text-center">
         <div className="max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 bg-[#FFD000]/10 border border-[#FFD000]/30 text-[#FFD000] text-xs font-bold px-3 py-1.5 rounded-full mb-6 uppercase tracking-widest">
-            🐝 Malaysia's #1 Debt Tracker
+            🐝 Built for Malaysian debts
           </div>
           <h1 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-tight mb-6">
             Stop guessing.<br />
@@ -182,7 +163,7 @@ export default function LandingPage() {
                 Try the free calculator
               </LinkButton>
           </div>
-          <p className="text-white/30 text-xs mt-4">👥 Join 200+ Malaysians already tracking their debt · No credit card required</p>
+          <p className="text-white/30 text-xs mt-4">A growing community of Malaysians getting debt-free · No credit card required</p>
         </div>
       </section>
 
@@ -262,32 +243,6 @@ export default function LandingPage() {
                 <div className="w-14 h-14 rounded-full bg-[#FFD000] flex items-center justify-center text-2xl font-extrabold text-[#1C1C1C] mx-auto mb-4">{s.step}</div>
                 <h3 className="font-bold text-[#1C1C1C] text-lg mb-2">{s.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="bg-[#1C1C1C] px-6 py-20">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
-              Malaysians are taking control
-            </h2>
-            <p className="text-white/50 text-lg">Real stories from real users.</p>
-          </div>
-          <div className="grid sm:grid-cols-3 gap-6">
-            {TESTIMONIALS.map(t => (
-              <div key={t.name} className="rounded-2xl bg-white/5 border border-white/10 p-6">
-                <p className="text-white/80 text-sm leading-relaxed mb-5">"{t.quote}"</p>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-white font-bold text-sm">{t.name}</p>
-                    <p className="text-white/40 text-xs">{t.location}</p>
-                  </div>
-                  <span className="text-xs bg-[#FFD000]/10 text-[#FFD000] font-bold px-2.5 py-1 rounded-full">{t.savings}</span>
-                </div>
               </div>
             ))}
           </div>

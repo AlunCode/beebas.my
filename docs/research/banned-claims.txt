@@ -1,0 +1,10 @@
+# R-32 — banned unverified claims (docs/research/claims.md; AP-23).
+# One phrase per line, case-insensitive; lines starting with # are ignored.
+# Enforced advisoryly against app/ by scripts/check-banned-claims.mjs.
+Malaysia's #1
+Join 200+
+200+ Malaysians
+200+ users
+avg monthly interest saved
+faster debt-free on average
+Real stories from real users
