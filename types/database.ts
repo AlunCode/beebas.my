@@ -167,6 +167,44 @@ export interface Database {
         }
         Relationships: []
       }
+      digest_sends: {
+        Row: {
+          user_id: string
+          period: string
+          status: string
+          attempts: number
+          last_error: string | null
+          sent_at: string | null
+          created_at: string
+        }
+        Insert: {
+          user_id: string
+          period: string
+          status?: string
+          attempts?: number
+          last_error?: string | null
+          sent_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          user_id?: string
+          period?: string
+          status?: string
+          attempts?: number
+          last_error?: string | null
+          sent_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'digest_sends_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       debts: {
         Row: {
           id: string

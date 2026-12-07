@@ -27,6 +27,7 @@ Every user-data table has its own matrix file. The matrix (plan §11 R-19):
 | `sharing_audit_events` | `rls_matrix_sharing_audit.test.sql` | actor **or** subject — and it **survives unlink by design** (see below) |
 | `billing_events` | `rls_matrix_billing_events.test.sql` | n/a (service-role only, no `user_id`) |
 | `rate_limits` | `rls_matrix_rate_limits.test.sql` | n/a (service-role only, no `user_id`) |
+| `digest_sends` | `rls_matrix_digest_sends.test.sql` | n/a (cron writes via service role; **default deny** for every client actor — R-30) |
 
 Extra plan cases covered: INSERT with someone else's `user_id`
 (debts/payments/milestones/clients), UPDATE changing `user_id` /
