@@ -42,7 +42,7 @@ export default function PrivacyPage() {
         {/* Header */}
         <div className="mb-12">
           <h1 className="text-4xl font-extrabold tracking-tight text-[#1C1C1C] mb-3">Privacy Policy</h1>
-          <p className="text-sm text-muted-foreground">Last updated: 24 April 2026</p>
+          <p className="text-sm text-muted-foreground">Last updated: 4 December 2026</p>
           <p className="text-muted-foreground mt-4 leading-relaxed">
             This policy explains what personal data Beebas collects, why we collect it, how we use it, and your rights under Malaysia's <strong>Personal Data Protection Act 2010 (PDPA)</strong>. We have written it in plain English — not legalese.
           </p>
@@ -114,7 +114,9 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="6. Data retention">
-            <p>We keep your data for as long as your account is active. If you delete your account, we delete your personal data and all debt entries within 30 days. Anonymised usage analytics may be retained indefinitely. Payment records are retained for 7 years as required by Malaysian financial regulations.</p>
+            <p>We keep your data for as long as your account is active.</p>
+            <p><strong className="text-[#1C1C1C]">Deleting your account</strong> — Email <a href="mailto:hello@beebas.my" className="text-[#1C1C1C] underline hover:text-[#FFD000]">hello@beebas.my</a> from your registered address with the subject &quot;Delete my account&quot;. We verify the request comes from you, offer you a data export first (dashboard → Your data), then delete your account and all associated records — debts, payments, milestones and profile — <strong>within 30 days</strong> of the verified request. If you share a Couple Mode plan, we unlink it first so your partner keeps their own account.</p>
+            <p><strong className="text-[#1C1C1C]">What we keep after deletion</strong> — Stripe invoice and payment records for accounting (7 years); encrypted database backups until the next backup rotation replaces them; and anonymised usage analytics that can no longer be linked to you. Nothing else is retained.</p>
           </Section>
 
           <Section title="7. Your rights under Malaysia's PDPA">
@@ -125,7 +127,7 @@ export default function PrivacyPage() {
               <li><strong className="text-[#1C1C1C]">Withdraw consent</strong> — Withdraw consent for direct marketing communications at any time</li>
               <li><strong className="text-[#1C1C1C]">Deletion</strong> — Request deletion of your account and associated data</li>
             </ul>
-            <p>To exercise any of these rights, email us at <a href="mailto:hello@beebas.my" className="text-[#1C1C1C] underline hover:text-[#FFD000]">hello@beebas.my</a>. We will respond within 21 days.</p>
+            <p>To exercise any of these rights, email us at <a href="mailto:hello@beebas.my" className="text-[#1C1C1C] underline hover:text-[#FFD000]">hello@beebas.my</a>. We respond to access and correction requests within 21 days, and complete deletion requests within 30 days (see section 6).</p>
           </Section>
 
           <Section title="8. Children's privacy">

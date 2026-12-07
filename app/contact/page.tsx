@@ -61,6 +61,11 @@ export default function ContactPage() {
           </div>
         </div>
 
+        <p className="text-xs text-muted-foreground text-center mb-10 -mt-4">
+          To delete your account or request your data, email us from your registered address —
+          see the <Link href="/privacy" className="underline hover:text-[#1C1C1C]">Privacy Policy</Link>.
+        </p>
+
         <PublicAdBanner className="mb-6" />
 
         <ContactForm />
