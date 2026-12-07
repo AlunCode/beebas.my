@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { LinkButton } from '@/components/ui/link-button'
 import { Button } from '@/components/ui/button'
-import { generateInviteCode, leaveCouple, sendCoupleInvite } from '@/app/actions/couple'
+import { generateInviteCode, leaveCouple, sendCoupleInvite, revokeInvite } from '@/app/actions/couple'
 import { useToast } from './toast-provider'
 import { Input } from '@/components/ui/input'
 
@@ -13,10 +13,11 @@ interface Props {
   partnerId: string | null
   partnerEmail: string | null
   existingCode: string | null
+  hasPendingInvite: boolean
   origin: string
 }
 
-export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, origin }: Props) {
+export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, hasPendingInvite, origin }: Props) {
   const linked = !!partnerId
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -71,6 +72,20 @@ export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, o
       } else {
         setConfirmLeave(false)
         toast('Left couple mode')
+      }
+    })
+  }
+
+  // R-16 (Blueprint §8.1): revoke the pending invite link.
+  function handleRevoke() {
+    setError(null)
+    startTransition(async () => {
+      const result = await revokeInvite()
+      if (result.error) {
+        setError(result.error)
+      } else {
+        router.refresh()
+        toast('Pending invite revoked')
       }
     })
   }
@@ -211,6 +226,21 @@ export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, o
       ) : (
         /* INITIAL / NO INVITE STATE */
         <div className="space-y-4">
+          {hasPendingInvite && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+              <p className="text-xs font-medium text-amber-800">
+                You have a pending invite link.
+              </p>
+              <Button
+                variant="outline"
+                onClick={handleRevoke}
+                disabled={pending}
+                className="shrink-0 rounded-lg border-amber-300 text-amber-700 hover:bg-amber-100 hover:text-amber-800 font-semibold h-8 text-xs px-3"
+              >
+                {pending ? 'Revoking…' : 'Revoke'}
+              </Button>
+            </div>
+          )}
           <div className="rounded-2xl bg-[#FFF8DC]/40 border border-[#FFD000]/20 p-4">
             <p className="text-sm text-[#8B6000] leading-relaxed">
               Invite your partner or family member to share your debt plan.

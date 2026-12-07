@@ -119,7 +119,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 | R-13 | Planner / `client_id` RLS: add `WITH CHECK`, close injection | **H7** | High | P1 | M | AP-10, D-11 | ☑ |
 | R-14 | Narrow partner access to `users` row | §1.3 (partner read exposure) | Medium | P1 | S | AP-11 | ☑ |
 | R-15 | Couple invite token redesign (hash, expiry, single-use) | **H8** | Medium | P1 | L | AP-12, AP-13 | ☑ |
-| R-16 | Sharing audit trail + sharing-scope decision | **H9** | Medium | P1 | M | D-14, D-08 | ☐ |
+| R-16 | Sharing audit trail + sharing-scope decision | **H9** | Medium | P1 | M | D-14, D-08 | ☑ |
 | R-17 | Rate limiting (auth, invites, contact, export, checkout) | H8, §1.2, §1.9 | Medium | P1 | M | AP-13 | ☑ |
 | R-18 | Server-side input validation for debt actions | §1.1 (validation library missing) | Medium | P1 | M | AP-14 | ☐ |
 | R-19 | RLS coverage completion (full cross-user matrix) | §1.3, Blueprint §11.2 | High | P1 | M | — | ☐ |

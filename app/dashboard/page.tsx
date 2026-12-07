@@ -40,11 +40,26 @@ export default async function DashboardPage({
     partnerEmail = partnerRows?.[0]?.email ?? null
   }
 
-  // Fetch debts for current user + partner (if linked) and earned milestones in parallel
+  // R-16: is there a pending invite to revoke? (inviter's own rows only —
+  // RLS on the view restricts to auth.uid() = inviter_id.)
+  let hasPendingInvite = false
+  if (!user.partner_id) {
+    const { data: pending } = await supabase
+      .from('couple_invites_public')
+      .select('id')
+      .is('consumed_at', null)
+      .is('revoked_at', null)
+      .gt('expires_at', new Date().toISOString())
+      .limit(1)
+    hasPendingInvite = (pending?.length ?? 0) > 0
+  }
+
+  // Fetch debts for current user + partner (if linked) and earned milestones in parallel.
+  // R-16 (owner 2026-12-04): milestones are shared with the partner too.
   const userIds = user.partner_id ? [user.id, user.partner_id] : [user.id]
   const [{ data: debts }, { data: milestones }] = await Promise.all([
     supabase.from('debts').select('*').in('user_id', userIds).order('created_at', { ascending: true }),
-    supabase.from('milestones').select('type').eq('user_id', user.id),
+    supabase.from('milestones').select('type').in('user_id', userIds),
   ])
 
   const debtList = debts ?? []
@@ -183,6 +198,7 @@ export default async function DashboardPage({
           partnerId={user.partner_id}
           partnerEmail={partnerEmail}
           existingCode={user.couple_invite_code}
+          hasPendingInvite={hasPendingInvite}
           origin={origin}
         />
 

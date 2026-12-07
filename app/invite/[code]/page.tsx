@@ -82,16 +82,13 @@ export default async function InvitePage({
               <div className="rounded-2xl bg-[#FFF8DC] border border-[#FFD000]/30 px-5 py-4 mb-6">
                 <p className="text-sm text-[#8B6000]">
                   <strong className="text-[#1C1C1C]">{inviter.email}</strong> wants to share their Beebas debt plan with you.
-                  Once linked, you will both see and manage each other's debts together.
+                  Once linked, you&apos;ll both see and manage the same plan together — all debt records, payment records, and milestone badges. Either of you can leave Couple Mode at any time.
                 </p>
               </div>
               <p className="text-xs text-muted-foreground mb-4 text-center">
                 You are logged in as <strong>{dbUser.email}</strong>
               </p>
               <AcceptButton code={code} />
-              <p className="text-xs text-center text-muted-foreground mt-4">
-                You can leave couple mode at any time from the dashboard.
-              </p>
             </div>
           )}
         </div>

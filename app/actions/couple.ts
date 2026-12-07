@@ -177,3 +177,14 @@ export async function leaveCouple() {
   revalidatePath('/dashboard')
   return { success: true }
 }
+
+// R-16 (Blueprint §8.1): the inviter can revoke their pending invite. Writes
+// an invite_revoked audit row inside the SECURITY DEFINER RPC.
+export async function revokeInvite() {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('revoke_couple_invite')
+  if (error) return { error: error.message }
+
+  revalidatePath('/dashboard')
+  return { success: true, revoked: data === true }
+}

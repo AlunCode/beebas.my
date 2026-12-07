@@ -7,6 +7,12 @@ export type milestone_type = "first_debt_paid" | "halfway_point" | "streak_3_mon
 export type subscription_status = "free" | "pro" | "cancelled" | "pro_lifetime" | "planner_monthly" | "planner_annual"
 export type user_role = "individual" | "planner"
 export type billing_event_status = "received" | "processed" | "failed" | "ignored"
+export type sharing_audit_event_type =
+  | "invite_created"
+  | "invite_accepted"
+  | "invite_revoked"
+  | "invite_expired"
+  | "unlinked"
 
 export interface Database {
   public: {
@@ -92,6 +98,48 @@ export interface Database {
           {
             foreignKeyName: 'couple_invites_consumed_by_fkey'
             columns: ['consumed_by']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      sharing_audit_events: {
+        Row: {
+          id: string
+          event_type: sharing_audit_event_type
+          actor_id: string
+          subject_id: string | null
+          created_at: string
+          metadata: Json
+        }
+        Insert: {
+          id?: string
+          event_type: sharing_audit_event_type
+          actor_id: string
+          subject_id?: string | null
+          created_at?: string
+          metadata?: Json
+        }
+        Update: {
+          id?: string
+          event_type?: sharing_audit_event_type
+          actor_id?: string
+          subject_id?: string | null
+          created_at?: string
+          metadata?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'sharing_audit_events_actor_id_fkey'
+            columns: ['actor_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'sharing_audit_events_subject_id_fkey'
+            columns: ['subject_id']
             isOneToOne: false
             referencedRelation: 'users'
             referencedColumns: ['id']
@@ -360,6 +408,10 @@ export interface Database {
       lookup_inviter_by_token: {
         Args: { p_token_hash: string; p_caller_email_hash: string }
         Returns: { id: string; email: string }[]
+      }
+      revoke_couple_invite: {
+        Args: Record<string, never>
+        Returns: boolean
       }
       unlink_couple: {
         Args: Record<string, never>
