@@ -16,6 +16,7 @@
 
 - Tests added (names):
 - Results: `tsc` · `lint` · `vitest` · `build` · (`supabase test db` if DB item)
+- [ ] New/changed user-data table has an RLS matrix file (`docs/testing/rls-matrix.md`) — required by R-19
 
 ## Before / after behaviour
 
