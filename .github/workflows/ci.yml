@@ -61,6 +61,10 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://localhost:3000
           NEXT_PUBLIC_SITE_URL: https://example.com
 
+      # R-37: server secrets must never ship to the browser — fail CI on match
+      - name: Bundle secret guard (post-build)
+        run: npm run check:bundle
+
       # Non-blocking security report (plan R-03): fails only the step's
       # own status annotation is visible; job continues. Promote to
       # blocking later once the baseline is clean.

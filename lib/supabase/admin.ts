@@ -1,3 +1,5 @@
+import 'server-only' // R-37: client-side imports of this module fail at build
+
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
 

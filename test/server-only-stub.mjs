@@ -1,0 +1,1 @@
+export {} // R-37: stub of the `server-only` package for vitest (see vitest.config.ts)

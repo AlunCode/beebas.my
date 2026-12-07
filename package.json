@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:db": "supabase test db",
-    "check:claims": "node scripts/check-banned-claims.mjs"
+    "check:claims": "node scripts/check-banned-claims.mjs",
+    "check:bundle": "node scripts/check-bundle-secrets.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
@@ -27,6 +28,7 @@
     "react-dom": "19.2.4",
     "recharts": "^3.8.1",
     "resend": "^6.12.2",
+    "server-only": "^0.0.1",
     "shadcn": "^4.4.0",
     "stripe": "^22.0.2",
     "tailwind-merge": "^3.5.0",
