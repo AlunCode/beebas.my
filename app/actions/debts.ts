@@ -2,31 +2,40 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-import type { debt_type, milestone_type } from '@/types/database'
+import type { milestone_type } from '@/types/database'
+import { debtInputSchema, fieldErrors } from '@/lib/validation/debt'
 
 export async function addDebt(formData: FormData) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const balance = parseFloat(formData.get('balance') as string)
-
-  const customCategory = (formData.get('custom_category') as string | null)?.trim() || null
+  // R-18 (AP-14): schema-parsed money fields — never parseFloat here.
+  // Extra FormData keys (e.g. a client-supplied user_id) are stripped by
+  // the schema; the owner always comes from the session (Blueprint §12.5).
+  const parsed = debtInputSchema.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) {
+    const errors = fieldErrors(parsed.error)
+    return { ok: false as const, errors, error: Object.values(errors)[0] ?? 'Invalid input' }
+  }
+  const { name, balance, interest_rate, minimum_payment, debt_type, custom_category } = parsed.data
 
   const { error } = await supabase.from('debts').insert({
     user_id: user.id,
-    name: formData.get('name') as string,
+    name,
     balance,
     original_balance: balance,
-    interest_rate: parseFloat(formData.get('interest_rate') as string),
-    minimum_payment: parseFloat(formData.get('minimum_payment') as string),
-    debt_type: (formData.get('debt_type') as debt_type) ?? 'other',
-    custom_category: customCategory,
+    interest_rate,
+    minimum_payment,
+    debt_type,
+    custom_category,
   })
 
+  // R-09's trigger raises here for Free users beyond the 3-debt limit —
+  // server-side enforcement even when the UI is bypassed.
   if (error) return { error: error.message }
   revalidatePath('/dashboard')
-  return { success: true }
+  return { ok: true as const, success: true }
 }
 
 type UserRow = {
@@ -56,12 +65,18 @@ export async function markDebtPaid(debtId: string) {
 
   if (!allDebts) return { error: 'Could not fetch debts', milestones: [] as milestone_type[] }
 
-  const { error: delError } = await supabase
+  const { data: deleted, error: delError } = await supabase
     .from('debts')
     .delete()
     .eq('id', debtId)
     .eq('user_id', user.id)
+    .select('id')
   if (delError) return { error: delError.message, milestones: [] as milestone_type[] }
+  // R-18: another user's debt id (RLS filters the row) or already gone →
+  // safe error, and no milestone credit for a debt this user does not own.
+  if (!deleted || deleted.length === 0) {
+    return { error: 'Debt not found', milestones: [] as milestone_type[] }
+  }
 
   revalidatePath('/dashboard')
 
@@ -105,24 +120,27 @@ export async function updateDebt(debtId: string, formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const customCategory = (formData.get('custom_category') as string | null)?.trim() || null
+  // R-18 (AP-14): schema-parsed; client-supplied owner ids are stripped.
+  const parsed = debtInputSchema.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) {
+    const errors = fieldErrors(parsed.error)
+    return { ok: false as const, errors, error: Object.values(errors)[0] ?? 'Invalid input' }
+  }
+  const { name, balance, interest_rate, minimum_payment, debt_type, custom_category } = parsed.data
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from('debts')
-    .update({
-      name: formData.get('name') as string,
-      balance: parseFloat(formData.get('balance') as string),
-      interest_rate: parseFloat(formData.get('interest_rate') as string),
-      minimum_payment: parseFloat(formData.get('minimum_payment') as string),
-      debt_type: (formData.get('debt_type') as debt_type) ?? 'other',
-      custom_category: customCategory,
-    })
+    .update({ name, balance, interest_rate, minimum_payment, debt_type, custom_category })
     .eq('id', debtId)
     .eq('user_id', user.id)
+    .select('id')
 
   if (error) return { error: error.message }
+  // Another user's debt id (RLS filters the row) → safe error, no effect.
+  if (!updated || updated.length === 0) return { error: 'Debt not found' }
+
   revalidatePath('/dashboard')
-  return { success: true }
+  return { ok: true as const, success: true }
 }
 
 export async function deleteDebt(debtId: string) {
@@ -130,13 +148,17 @@ export async function deleteDebt(debtId: string) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const { error } = await supabase
+  const { data: deleted, error } = await supabase
     .from('debts')
     .delete()
     .eq('id', debtId)
     .eq('user_id', user.id)
+    .select('id')
 
   if (error) return { error: error.message }
+  // Another user's debt id (RLS filters the row) → safe error, no effect.
+  if (!deleted || deleted.length === 0) return { error: 'Debt not found' }
+
   revalidatePath('/dashboard')
-  return { success: true }
+  return { ok: true as const, success: true }
 }
