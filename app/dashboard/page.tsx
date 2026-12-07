@@ -14,6 +14,7 @@ import { CoupleModeCard } from './_components/couple-mode'
 import { DigestSettings } from './_components/digest-settings'
 import { MilestoneBadges } from './_components/milestone-badges'
 import { OnboardingSteps } from './_components/onboarding-steps'
+import { balanceFreshness } from '@/lib/dashboard/freshness'
 
 export default async function DashboardPage({
   searchParams,
@@ -65,6 +66,16 @@ export default async function DashboardPage({
   const debtList = debts ?? []
   const visibleDebts = pro ? debtList : debtList.slice(0, 3)
   const earnedMilestones = (milestones ?? []).map(m => m.type)
+
+  // R-29 (Blueprint §5.3): most recent balance change across the shared
+  // ACTIVE debt list (the debts_updated_at trigger bumps this on every
+  // edit/archive). Payments never change balances (D-05 manual model),
+  // so they are deliberately not counted.
+  const lastBalanceChange = debtList.reduce<string | null>(
+    (latest, d) => (latest === null || d.updated_at > latest ? d.updated_at : latest),
+    null
+  )
+  const freshness = balanceFreshness(lastBalanceChange, new Date())
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -148,6 +159,11 @@ export default async function DashboardPage({
                         : 'Pro plan · unlimited'
                   }`}
             </p>
+            {freshness && (
+              <p className={`text-xs mt-1 ${freshness.stale ? 'text-amber-600 font-semibold' : 'text-muted-foreground'}`}>
+                {freshness.text}
+              </p>
+            )}
           </div>
           <div className="shrink-0">
             <DebtForm debtCount={debtList.length} isPro={pro} />
