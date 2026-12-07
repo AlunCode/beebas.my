@@ -144,7 +144,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 | R-28 | Payment/balance semantics; stop destructive `markDebtPaid` | §1.6, D-05 | Medium | P2 | M–L | AP-27, D-05 | ☑ |
 | R-29 | "Data last updated" indicator | §1.6 progress dashboard | Low | P2 | S | — | ☑ |
 | R-30 | Monthly digest corrections | §1.4, §1.9 | Medium | P1 | M | AP-22 | ☑ |
-| R-31 | Milestone streak values: decide, don't mislead | §1.4 | Low | P3 | S | — | ☐ |
+| R-31 | Milestone streak values: decide, don't mislead | §1.4 | Low | P3 | S | D-15 | ☑ |
 | R-32 | Unverified market claims | §1.10 | Medium | P1 | S | AP-23 | ☐ |
 | R-33 | Ads placement (D-04) | §1.10 | Low | P2 | S | D-04 | ☐ |
 | R-34 | Entitlement architecture — design record only | §1.3, Blueprint §7.4 | Medium | P2 | M | AP-26 | ☐ |

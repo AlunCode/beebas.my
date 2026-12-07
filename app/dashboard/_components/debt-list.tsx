@@ -7,17 +7,8 @@ import { deleteDebt, markDebtPaid } from '@/app/actions/debts'
 import { useToast } from './toast-provider'
 import { EditDebtDialog } from './edit-debt-dialog'
 import { RecordPaymentForm } from './record-payment-form'
-import type { milestone_type } from '@/types/database'
-
-const MILESTONE_TOASTS: Record<milestone_type, string> = {
-  first_debt_paid:  '🎯 Badge: First Victory!',
-  halfway_point:    '⚡ Badge: Halfway There!',
-  all_debts_paid:   '🏆 Badge: Debt Free!',
-  streak_3_months:  '🔥 Badge: Hot Streak!',
-  streak_6_months:  '🌟 Badge: On a Roll!',
-  streak_12_months: '👑 Badge: Unstoppable!',
-}
 import type { Database } from '@/types/database'
+import { MILESTONE_TOASTS } from './milestone-toasts'
 
 type DebtRow = Database['public']['Tables']['debts']['Row']
 

@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { recordPayment } from '@/app/actions/debts'
 import { useToast } from './toast-provider'
+import { MILESTONE_TOASTS } from './milestone-toasts'
 
 /**
  * R-28 (AP-27): minimal "record payment" — HISTORY ONLY (D-05 manual
@@ -35,6 +36,10 @@ export function RecordPaymentForm({
         return
       }
       toast(`Payment recorded for "${debtName}"`)
+      // D-15 / R-31: streak badges may have been earned by this payment.
+      result.milestones?.forEach((type, i) => {
+        setTimeout(() => toast(MILESTONE_TOASTS[type]), (i + 1) * 700)
+      })
       setAmount('')
       setNote('')
       onCancel()

@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import type { milestone_type } from '@/types/database'
 import { debtInputSchema, fieldErrors, paymentInputSchema } from '@/lib/validation/debt'
 import { computeMilestoneAwards } from '@/lib/debts/milestones'
+import { computeStreak, streakAwardsFor } from '@/lib/debts/streaks'
 
 export async function addDebt(formData: FormData) {
   const supabase = await createClient()
@@ -195,6 +196,21 @@ export async function recordPayment(debtId: string, input: { amount: string; not
   })
   if (error) return { error: 'Could not record the payment' }
 
+  // D-15 / R-31: streak milestones — 3/6/12 consecutive months with a
+  // payment (own rows only; evaluated on the only path that writes history).
+  const [{ data: dates }, { data: earnedRows }] = await Promise.all([
+    supabase.from('payments').select('payment_date').eq('user_id', user.id),
+    supabase.from('milestones').select('type').eq('user_id', user.id),
+  ])
+  const earned = (earnedRows ?? []).map(m => m.type)
+  const streak = computeStreak((dates ?? []).map(d => d.payment_date), new Date())
+  const awards = streakAwardsFor(streak, earned)
+  if (awards.length > 0) {
+    await supabase.from('milestones').insert(
+      awards.map(type => ({ user_id: user.id, type }))
+    )
+  }
+
   revalidatePath('/dashboard')
-  return { ok: true as const, success: true }
+  return { ok: true as const, success: true, milestones: awards }
 }
