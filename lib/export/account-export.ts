@@ -43,6 +43,7 @@ export type AccountExport = {
     minimumPayment: number
     debtType: string
     customCategory: string | null
+    archivedAt: string | null
     createdAt: string
     updatedAt: string
   }>
@@ -80,6 +81,7 @@ export const EXPORT_ALLOWED_KEYS: ReadonlySet<string> = new Set([
   'minimumPayment',
   'debtType',
   'customCategory',
+  'archivedAt',
   'updatedAt',
   'payments',
   'debtName',
@@ -130,6 +132,7 @@ export function buildAccountExport(input: {
       minimumPayment: d.minimum_payment,
       debtType: d.debt_type,
       customCategory: d.custom_category,
+      archivedAt: d.archived_at, // R-28: paid-off history stays in the export
       createdAt: d.created_at,
       updatedAt: d.updated_at,
     })),

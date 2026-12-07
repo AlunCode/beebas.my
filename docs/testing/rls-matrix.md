@@ -53,6 +53,11 @@ ending immediately after `unlink_couple()` in the same session**
 `sharing_audit.test.sql` (R-16), `billing_events.test.sql` / `rate_limits.test.sql`
 (schema + RPC depth), `debt_limit.test.sql` (R-09 trigger).
 
+**R-28 extension:** `debts.archived_at` keeps the same predicates — the
+owner sees own archived rows, other users still see 0, the partner follows
+D-14. Covered by `debt_archive.test.sql` T9–T11 (plan R-28: "RLS matrix
+extended to the new column").
+
 ## PR checklist
 
 A new user-data table without a matrix file above fails the PR template

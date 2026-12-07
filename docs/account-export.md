@@ -21,7 +21,7 @@ absent. Bump `exportVersion` on any change to this table.
 | `profile` | `email`, `createdAt`, `subscriptionStatus` |
 | `couple` | `linked`, `partnerEmail` (only what the couple UI already shows — **never the partner's debts**) |
 | `preferences` | `digestOptedOut` |
-| `debts[]` | `name`, `balance`, `originalBalance`, `interestRate`, `minimumPayment`, `debtType`, `customCategory`, `createdAt`, `updatedAt` |
+| `debts[]` | `name`, `balance`, `originalBalance`, `interestRate`, `minimumPayment`, `debtType`, `customCategory`, `archivedAt` (null = active; set when marked paid — R-28), `createdAt`, `updatedAt` |
 | `payments[]` | `debtName` (resolved from your own debts — no ids), `amount`, `paymentDate`, `notes`, `createdAt` |
 | `milestones[]` | `type`, `achievedAt` |
 

@@ -58,7 +58,7 @@ export default async function DashboardPage({
   // R-16 (owner 2026-12-04): milestones are shared with the partner too.
   const userIds = user.partner_id ? [user.id, user.partner_id] : [user.id]
   const [{ data: debts }, { data: milestones }] = await Promise.all([
-    supabase.from('debts').select('*').in('user_id', userIds).order('created_at', { ascending: true }),
+    supabase.from('debts').select('*').in('user_id', userIds).is('archived_at', null).order('created_at', { ascending: true }),
     supabase.from('milestones').select('type').in('user_id', userIds),
   ])
 

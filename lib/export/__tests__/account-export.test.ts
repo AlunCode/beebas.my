@@ -42,6 +42,7 @@ const debtA: BuildInput['debts'][number] = {
   original_balance: 6000,
   custom_category: null,
   client_id: null,
+  archived_at: null,
   created_at: '2026-01-06T00:00:00.000Z',
   updated_at: '2026-01-07T00:00:00.000Z',
 }
@@ -152,6 +153,26 @@ describe('buildAccountExport (plan R-26)', () => {
     const doc = fullDoc()
     expect(doc.couple.linked).toBe(true)
     expect(doc.couple.partnerEmail).toBe('partner@example.com')
+  })
+
+  it('includes archived debts (paid-off history) with their marker', () => {
+    const archived: BuildInput['debts'][number] = {
+      ...debtA,
+      id: 'debt-2',
+      name: 'Old Paid Loan',
+      archived_at: '2026-03-01T00:00:00.000Z',
+    }
+    const doc = buildAccountExport({
+      user: profileA,
+      debts: [debtA, archived],
+      payments: [],
+      milestones: [],
+      partnerEmail: null,
+    })
+    expect(doc.debts.map((d) => d.name)).toEqual(['A Credit Card', 'Old Paid Loan'])
+    expect(doc.debts[0].archivedAt).toBeNull()
+    expect(doc.debts[1].archivedAt).toBe('2026-03-01T00:00:00.000Z')
+    expect(EXPORT_ALLOWED_KEYS.has('archivedAt')).toBe(true)
   })
 })
 

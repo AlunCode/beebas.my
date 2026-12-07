@@ -56,6 +56,7 @@ export async function GET(request: NextRequest) {
       .from('debts')
       .select('id, name, balance, interest_rate, minimum_payment')
       .in('user_id', userIds)
+      .is('archived_at', null)
 
     if (!debts || debts.length === 0) { skipped++; continue }
 

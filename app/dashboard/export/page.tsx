@@ -49,6 +49,7 @@ export default async function ExportPage({
     .from('debts')
     .select('*')
     .eq('user_id', user.id)
+    .is('archived_at', null)
     .order('created_at', { ascending: true })
 
   const debtList = debts ?? []

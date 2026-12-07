@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { deleteDebt, markDebtPaid } from '@/app/actions/debts'
 import { useToast } from './toast-provider'
 import { EditDebtDialog } from './edit-debt-dialog'
+import { RecordPaymentForm } from './record-payment-form'
 import type { milestone_type } from '@/types/database'
 
 const MILESTONE_TOASTS: Record<milestone_type, string> = {
@@ -50,6 +51,7 @@ export function DebtList({ debts, totalCount, isPro, currentUserId }: Props) {
   const [deleting, setDeleting] = useState<string | null>(null)
   const [paying, setPaying] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
+  const [recording, setRecording] = useState<string | null>(null)
   const { toast } = useToast()
 
   // Sync local state when server data changes (e.g., after revalidation).
@@ -178,6 +180,16 @@ export function DebtList({ debts, totalCount, isPro, currentUserId }: Props) {
                 </div>
 
                 <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+                  {/* Record payment (R-28: history only) */}
+                  <button
+                    onClick={() => setRecording(debt.id)}
+                    disabled={isBusy}
+                    className="text-muted-foreground hover:text-[#1C1C1C] transition-colors px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-lg hover:bg-gray-100 text-xs font-bold disabled:opacity-40 min-h-[44px] sm:min-h-0"
+                    aria-label="Record a payment"
+                  >
+                    Payment
+                  </button>
+
                   {/* Mark paid */}
                   <button
                     onClick={() => setConfirm({ id: debt.id, name: debt.name, action: 'paid' })}
@@ -224,6 +236,13 @@ export function DebtList({ debts, totalCount, isPro, currentUserId }: Props) {
                   </button>
                 </div>
               </div>
+            )}
+            {recording === debt.id && (
+              <RecordPaymentForm
+                debtId={debt.id}
+                debtName={debt.name}
+                onCancel={() => setRecording(null)}
+              />
             )}
           </div>
         )

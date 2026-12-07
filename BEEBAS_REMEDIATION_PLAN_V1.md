@@ -141,7 +141,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 | R-25 | Password reset flow | **H11** | Medium | P1 | M | AP-19 | ☑ |
 | R-26 | Full account data export | §1.6 | Medium | P1 | M | AP-20 | ☑ |
 | R-27 | Account deletion process + privacy-policy alignment | §1.6 (contradictory) | Medium | P1 | M | AP-21 | ☑ |
-| R-28 | Payment/balance semantics; stop destructive `markDebtPaid` | §1.6, D-05 | Medium | P2 | M–L | AP-27, D-05 | ☐ |
+| R-28 | Payment/balance semantics; stop destructive `markDebtPaid` | §1.6, D-05 | Medium | P2 | M–L | AP-27, D-05 | ☑ |
 | R-29 | "Data last updated" indicator | §1.6 progress dashboard | Low | P2 | S | — | ☐ |
 | R-30 | Monthly digest corrections | §1.4, §1.9 | Medium | P1 | M | AP-22 | ☐ |
 | R-31 | Milestone streak values: decide, don't mislead | §1.4 | Low | P3 | S | — | ☐ |

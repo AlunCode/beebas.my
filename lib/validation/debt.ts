@@ -55,6 +55,26 @@ function plainDecimal(opts: { max: number; maxDp?: number; label: string }) {
     )
 }
 
+/**
+ * R-28 (AP-27): "record payment" — HISTORY ONLY under the D-05 manual
+ * balance model: recording a payment never changes debt.balance; the user
+ * edits the balance separately (the UI says so).
+ */
+export const paymentInputSchema = z.object({
+  amount: plainDecimal({ max: MAX_BALANCE, label: 'Amount' }).refine(
+    (n) => n > 0,
+    'Amount must be greater than 0'
+  ),
+  note: z
+    .string()
+    .trim()
+    .max(200, 'Note must be 200 characters or fewer')
+    .optional()
+    .transform((s) => (s ? s : null)),
+})
+
+export type PaymentInput = z.infer<typeof paymentInputSchema>
+
 export const debtInputSchema = z
   .object({
     name: z
