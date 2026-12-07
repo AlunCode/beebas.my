@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import * as Sentry from '@sentry/nextjs'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { calculate } from '@/lib/calculator/engine'
 import { getResend, buildDigestHtml } from '@/lib/email'
@@ -114,6 +115,12 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     console.error('[digest] fetch users error:', error)
+    // R-35 (AP-24 / H12): tag cron failures for Sentry (unexpected throws
+    // in this handler are captured via instrumentation onRequestError).
+    Sentry.captureMessage(`monthly digest failed: ${error.message}`, {
+      level: 'error',
+      tags: { area: 'cron-monthly-digest' },
+    })
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
 

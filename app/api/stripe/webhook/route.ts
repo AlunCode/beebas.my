@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import * as Sentry from '@sentry/nextjs'
 import { stripe } from '@/lib/stripe'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
@@ -46,6 +47,15 @@ export async function POST(request: NextRequest) {
     userStore: createSupabaseUserStore(supabase),
     stripe,
   })
+
+  // R-35 (AP-24 / H12): tag webhook processing failures for Sentry —
+  // scrubbing in beforeSend keeps the payload free of credentials/PII.
+  if (result.outcome === 'failed') {
+    Sentry.captureMessage(`stripe webhook failed: ${event.type}`, {
+      level: 'error',
+      tags: { area: 'stripe-webhook', event_type: event.type },
+    })
+  }
 
   return NextResponse.json(
     { received: true, outcome: result.outcome },
