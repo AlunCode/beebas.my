@@ -8,24 +8,26 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const next = searchParams.get('next')
   const redirectToQuery = searchParams.get('redirect_to')
+  const token_hash = searchParams.get('token_hash')
+  const type = searchParams.get('type') as EmailOtpType | null
 
   // Check for stored redirect from signup flow (e.g., invite link)
   const cookieStore = await cookies()
   const storedRedirect = cookieStore.get('beebas_post_signup_redirect')?.value
 
   // Priority: cookie (same browser) > redirect_to (from email {{ .RedirectTo }})
-  // > next (legacy template) > default. Normalise through safeRedirectPath so an
-  // external absolute URL (open-redirect) is dropped back to /dashboard.
-  const target = safeRedirectPath(storedRedirect || redirectToQuery || next)
+  // > next (legacy template) > recovery default (R-25: password-reset links
+  // land on /reset-password even if the template carries no target) > default.
+  // Normalise through safeRedirectPath so an external absolute URL
+  // (open-redirect) is dropped back to /dashboard.
+  const recoveryFallback = type === 'recovery' ? '/reset-password' : undefined
+  const target = safeRedirectPath(storedRedirect || redirectToQuery || next || recoveryFallback)
   const redirectTo = new URL(target, origin)
   const errorRedirect = new URL('/login', origin)
 
   const supabase = await createClient()
 
   // Token hash flow (production email template) — no PKCE required
-  const token_hash = searchParams.get('token_hash')
-  const type = searchParams.get('type') as EmailOtpType | null
-
   if (token_hash && type) {
     const { error } = await supabase.auth.verifyOtp({ token_hash, type })
     if (!error) {

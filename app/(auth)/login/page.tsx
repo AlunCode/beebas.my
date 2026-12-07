@@ -85,6 +85,14 @@ export default async function LoginPage({
                 className="h-11 rounded-xl border-gray-200 focus:border-[#FFD000] focus:ring-[#FFD000]/30"
               />
             </div>
+            <div className="flex justify-end -mt-2">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-[#1C1C1C] underline underline-offset-2"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <SubmitButton className="w-full h-11 rounded-xl bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold text-base shadow-none border-0">
               Log in
             </SubmitButton>

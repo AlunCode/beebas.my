@@ -5,6 +5,7 @@ import { cookies, headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { safeRedirectPath } from '@/lib/auth/redirect'
 import { rateLimit, getClientIp, rateLimitMessage } from '@/lib/security/rate-limit'
+import { validatePassword } from '@/lib/auth/password'
 
 export async function login(formData: FormData) {
   // R-17 (AP-13): IP + email, 10 / 15 min, fail-closed.
@@ -87,4 +88,58 @@ export async function logout() {
   const supabase = await createClient()
   await supabase.auth.signOut()
   redirect('/login')
+}
+
+// ── R-25: password reset flow (H11; AP-19 policy = signup) ──────────────
+
+export async function requestPasswordReset(formData: FormData) {
+  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+
+  // R-17 (AP-13): IP + email, 5 / hour, fail-closed.
+  const rl = await rateLimit('forgotPassword', [getClientIp(await headers()), email])
+  if (!rl.ok) {
+    redirect(`/forgot-password?error=${encodeURIComponent(rateLimitMessage(rl.retryAfter))}`)
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+  })
+  // Never reveal whether the account exists (Blueprint §11.1): the response
+  // is identical either way; infrastructure errors are logged, not shown.
+  if (error) console.error('[auth] resetPasswordForEmail failed:', error.message)
+
+  redirect(
+    `/forgot-password?message=${encodeURIComponent(
+      "If an account exists, we've sent a link to reset your password."
+    )}`
+  )
+}
+
+export async function updatePassword(formData: FormData) {
+  const password = String(formData.get('password') ?? '')
+  const confirm = String(formData.get('confirm') ?? '')
+
+  const policyError = validatePassword(password)
+  if (policyError) redirect(`/reset-password?error=${encodeURIComponent(policyError)}`)
+  if (password !== confirm) {
+    redirect(`/reset-password?error=${encodeURIComponent('Passwords do not match')}`)
+  }
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  // No recovery (or any) session → back to the request form (plan R-25).
+  if (!user) redirect('/forgot-password')
+
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) redirect(`/reset-password?error=${encodeURIComponent(error.message)}`)
+
+  // Sign out every OTHER session, keep this one (plan R-25).
+  await supabase.auth.signOut({ scope: 'others' })
+
+  redirect(
+    `/login?message=${encodeURIComponent(
+      'Password updated. Please log in with your new password.'
+    )}`
+  )
 }

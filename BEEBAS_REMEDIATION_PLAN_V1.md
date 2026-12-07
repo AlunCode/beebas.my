@@ -138,7 +138,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 
 | ID | Work item | Source | Sev | Pri | Size | Approvals / decisions | Status |
 |---|---|---|---|---|---|---|---|
-| R-25 | Password reset flow | **H11** | Medium | P1 | M | AP-19 | ☐ |
+| R-25 | Password reset flow | **H11** | Medium | P1 | M | AP-19 | ☑ |
 | R-26 | Full account data export | §1.6 | Medium | P1 | M | AP-20 | ☐ |
 | R-27 | Account deletion process + privacy-policy alignment | §1.6 (contradictory) | Medium | P1 | M | AP-21 | ☐ |
 | R-28 | Payment/balance semantics; stop destructive `markDebtPaid` | §1.6, D-05 | Medium | P2 | M–L | AP-27, D-05 | ☐ |
