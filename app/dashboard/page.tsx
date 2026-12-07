@@ -208,6 +208,22 @@ export default async function DashboardPage({
         {/* Email digest settings — Pro only */}
         {pro && <DigestSettings optedOut={user.digest_opted_out ?? false} />}
 
+        {/* Account data export (R-26: all users, own data only) */}
+        <div className="rounded-2xl bg-white border border-gray-100 p-5 flex items-center justify-between gap-4">
+          <div>
+            <p className="font-bold text-[#1C1C1C] text-sm">Your data</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Download everything Beebas stores about you as JSON.
+            </p>
+          </div>
+          <LinkButton
+            href="/api/account/export"
+            className="shrink-0 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-[#1C1C1C] font-bold shadow-none text-sm h-9 px-4"
+          >
+            Download JSON
+          </LinkButton>
+        </div>
+
         {/* Soft upsell for free users with debts */}
         {!pro && debtList.length > 0 && debtList.length < 3 && (
           <div className="rounded-2xl bg-[#1C1C1C] px-6 py-5 flex items-center justify-between gap-4">
