@@ -39,8 +39,24 @@ function parseArgs(argv: string[]): Args | null {
 const USAGE =
   'Usage: node scripts/admin/delete-user.ts --email <registered email> --ticket <ref> [--execute]'
 
+/**
+ * Minimal structural client for the count queries. Deliberately NOT
+ * `ReturnType<typeof createClient>`: supabase-js overload/generic drift
+ * across versions (e.g. the newer `PostgrestVersion` generic) makes that
+ * resolve to an overload incompatible with the actual call — owner-reported
+ * type error. Structural typing works on any version.
+ */
+type CountClient = {
+  from(table: string): {
+    select(
+      columns: string,
+      options: { count: 'exact'; head: true }
+    ): PromiseLike<{ count: number | null; error: { message: string } | null }>
+  }
+}
+
 async function countRows(
-  supabase: ReturnType<typeof createClient>,
+  supabase: CountClient,
   table: string,
   column: string,
   value: string
