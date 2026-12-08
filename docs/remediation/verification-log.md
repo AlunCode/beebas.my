@@ -22,6 +22,18 @@
 | **V-14** | ✅ No `.nvmrc`; no `engines` field in `package.json`. Local Node at audit: **v24.13.0**. Scripts present: `dev`, `build`, `start`, `lint` (eslint), `test` (`vitest run`), `test:watch`, `test:coverage`. **No** `typecheck` script yet (R-03 adds it). CI must pin a Node version explicitly (recommend ≥ 20; align with Vercel runtime — owner to confirm). | `package.json`; `node --version` |
 | **V-15** | ✅ `PayoffResult` shape (`lib/calculator/types.ts` L34–43): `strategy`, `months: MonthlySnapshot[]`, `debtFreeDate: string`, `debtFreeMonths: number`, `totalInterestPaid`, `totalAmountPaid`, `interestSavedVsMinimum`, `payoffOrder: DebtPayoffEvent[]`. **No** `hitMaxMonths` / `warnings` / `calculationVersion` yet (R-21 adds). **Consumers:** `app/dashboard/_components/payoff-calculator.tsx` (`calculateBoth` ×2: baseline + active), `payoff-chart.tsx` (`PayoffResult` prop), `csv-export-button.tsx` (re-runs engine from props), `app/dashboard/export/page.tsx` (print), `app/api/cron/monthly-digest/route.ts` (`calculate`), `app/_components/interest-calculator.tsx` (`calculate`), tests in `lib/calculator/__tests__/engine.test.ts`. | grep `PayoffResult\|calculateBoth` |
 
+## R-38 addendum — blog automation status (2026-12-08)
+
+**Answer (owner, confirmed in session):** the biweekly GitHub Actions blog
+pipeline **does not exist anywhere** — not in this repo
+(`.github/workflows/` holds only the CI workflow; blog posts are static,
+hand-written pages) and not in another repository. Recorded as
+**not-implemented** (Gap §1.9 → Blueprint §13.3 status annotated).
+
+- **No workflow was added** — plan R-38 explicitly forbids building it here.
+- If it is ever built: it must only open PRs; **never auto-publish**
+  financial content (Blueprint §13.3 — human fact-check mandatory).
+
 ## Open items for the owner
 
 1. **V-05** — confirm no external caller of `/api/stripe/sync` (Vercel cron, scripts) → unblocks AP-05/R-08.

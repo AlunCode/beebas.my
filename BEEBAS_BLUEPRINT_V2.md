@@ -862,6 +862,14 @@ the account.
 
 ### 13.3 Blog automation
 
+**STATUS (2026-12-08, owner-confirmed — R-38): NOT IMPLEMENTED anywhere.**
+The biweekly workflow below does not exist in this repository
+(`.github/workflows/` contains only the CI workflow) nor in any other repo
+the owner is aware of. It was deliberately **not built** by the remediation
+plan (record: `docs/remediation/verification-log.md`, R-38 addendum). If it
+is ever built, it must only open pull requests — human review and approval
+remain mandatory before publication (step 7 and the fact-check list below).
+
 The previous blueprint describes a GitHub Actions workflow every two
 weeks: 1. Select a topic from a JSON topic bank. 2. Generate English
 content. 3. Adapt the content into Bahasa Melayu (not merely literal

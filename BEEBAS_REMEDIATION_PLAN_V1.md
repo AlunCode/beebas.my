@@ -156,7 +156,7 @@ Status column: `☐ not started` · `◐ in progress` · `☑ merged` · `⏸ bl
 | R-35 | Error monitoring (Sentry or equivalent) | H12, §1.11 | Medium | P2 | M | AP-24 | ☑ |
 | R-36 | Backup / restore runbook and restore drill | §1.11 | Medium | P1 | M | AP-25 | ☑ |
 | R-37 | Release checklist, env separation, secret-leak guard, OAuth check | §1.1, §1.2, §1.11 | Low | P2 | S | — | ☑ |
-| R-38 | Blog-automation: locate or mark not-implemented | §1.9 | Low | P3 | S | — | ☐ |
+| R-38 | Blog-automation: locate or mark not-implemented | §1.9 | Low | P3 | S | — | ☑ |
 
 ### Phase 6 — Parked / decision-dependent (no work until unblocked)
 
