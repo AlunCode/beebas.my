@@ -21,10 +21,11 @@ const nextConfig: NextConfig = {
 export default withSentryConfig(nextConfig, {
   org: 'aluncode',
   project: 'beebas',
+  debug: true,
   sourcemaps: {
     upload: true,
     delete: true,
     assets: ['.next/server', '.next/static'],
   },
-  silent: true,
+  silent: false,
 });
