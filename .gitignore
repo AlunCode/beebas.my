@@ -50,3 +50,6 @@ recon-candidates.json
 recon-stripe-results.json
 scripts/recon/*.json
 
+
+.vercel
+.env*

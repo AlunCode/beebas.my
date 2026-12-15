@@ -11,12 +11,20 @@ const nextConfig: NextConfig = {
 // (`delete`). Requires SENTRY_AUTH_TOKEN at build time — set in the Vercel
 // env (Preview + Production), never committed. `org`/`project` are required
 // by the bundler plugin's credential check (no DSN inference; without them
-// the upload is silently skipped — found the hard way). `silent` keeps
-// CI/build clean when the token is absent (CI builds without it skip the
-// upload).
+// the upload is silently skipped — found the hard way).
+//
+// `sourcemaps.assets`: explicit upload targets for BOTH output trees —
+// verified workaround for getsentry/sentry-javascript#21962 (Turbopack
+// upload patterns vs Next 16/Vercel's auto-enabled `static/immutable`
+// layout: maps deleted without ever being uploaded, entirely silently).
+// Observed on our Vercel builds: releases created, 0 files attached.
 export default withSentryConfig(nextConfig, {
   org: 'aluncode',
   project: 'beebas',
-  sourcemaps: { upload: true, delete: true },
+  sourcemaps: {
+    upload: true,
+    delete: true,
+    assets: ['.next/server', '.next/static'],
+  },
   silent: true,
 });
