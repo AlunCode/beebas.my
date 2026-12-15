@@ -5,10 +5,13 @@ const nextConfig: NextConfig = {
   /* config options here */
 };
 
-// R-35 (AP-24): Sentry build integration. Sourcemap upload stays OFF until
-// the owner explicitly accepts it (plan R-35); `silent` keeps CI/build clean
-// when no SENTRY_AUTH_TOKEN is present.
+// R-35 (AP-24): Sentry build integration. Source map upload ACCEPTED by the
+// owner 2026-12-15 (AP-24 follow-up decision): client source maps upload to
+// Sentry during build and are removed from the build output afterwards
+// (`delete`). Requires SENTRY_AUTH_TOKEN at build time — set in the Vercel
+// env (Preview + Production), never committed. `silent` keeps CI/build clean
+// when the token is absent (CI builds without it skip the upload).
 export default withSentryConfig(nextConfig, {
-  sourcemaps: { upload: false },
+  sourcemaps: { upload: true, delete: true },
   silent: true,
 });
