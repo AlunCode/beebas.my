@@ -9,9 +9,14 @@ const nextConfig: NextConfig = {
 // owner 2026-12-15 (AP-24 follow-up decision): client source maps upload to
 // Sentry during build and are removed from the build output afterwards
 // (`delete`). Requires SENTRY_AUTH_TOKEN at build time — set in the Vercel
-// env (Preview + Production), never committed. `silent` keeps CI/build clean
-// when the token is absent (CI builds without it skip the upload).
+// env (Preview + Production), never committed. `org`/`project` are required
+// by the bundler plugin's credential check (no DSN inference; without them
+// the upload is silently skipped — found the hard way). `silent` keeps
+// CI/build clean when the token is absent (CI builds without it skip the
+// upload).
 export default withSentryConfig(nextConfig, {
+  org: 'aluncode',
+  project: 'beebas',
   sourcemaps: { upload: true, delete: true },
   silent: true,
 });
