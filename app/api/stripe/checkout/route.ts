@@ -105,7 +105,8 @@ export async function POST(request: NextRequest) {
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       customer: customerId,
       mode,
-      payment_method_types: ['card'],
+      // payment_method_types intentionally omitted — dynamic payment methods
+      // (stripe-best-practices: hardcoding ['card'] locks out eligible methods).
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/pricing`,
