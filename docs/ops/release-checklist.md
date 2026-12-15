@@ -40,10 +40,28 @@ Run before promoting a build to production. Every box = explicit yes.
 
 ## 6. Owner actions (recorded, one-off)
 
-- [ ] **Google OAuth:** provider enabled in Google Console + redirect URLs
-      include production origin (`https://beebas.my/auth/callback` per auth
-      config) — **status: PENDING owner confirmation (R-37)**
-- [ ] Vercel environment separation confirmed (see `environments.md`) — PENDING
+- [ ] **Google OAuth:** provider enabled + OAuth consent screen status
+      confirmed in Google Console. The client's Authorized redirect URI must be
+      the **Supabase callback** `https://qwhcqfwsjzsamrtyudlq.supabase.co/auth/v1/callback`
+      (fixed per project — never changes per environment; no Google Console
+      change needed when switching domains). Supabase Auth redirect URLs must
+      include the production origin's `/auth/confirm` — per auth config
+      (`social-buttons.tsx` redirectTo), **not** `/auth/callback`. Currently
+      `https://beebas-my.vercel.app/auth/confirm` is listed; add
+      `https://beebas.my/auth/confirm` when the domain switches.
+      — **status: redirect URIs verified 2026-12-15 (Google Console client +
+      Supabase allow-list screenshots); Google sign-in confirmed working —
+      linked Google accounts exist (adminbeebas, munirbahrin). Remaining:
+      consent-screen Publishing status (Testing vs Published) one-glance check
+      (R-37)**
+- [ ] Vercel environment separation confirmed (see `environments.md`) —
+      **verified NOT separated 2026-12-15 (Stripe CLI evidence): preview AND
+      production both run `sk_test`** (owner-confirmed). Live mode
+      (`acct_1TOrs8PnGCmaK6e4`) has **0 webhook endpoints** and all three
+      `STRIPE_PRO_*_PRICE_ID` prices **do not exist in live mode**. Before
+      public launch: recreate products/prices in live mode, reveal live keys,
+      create the live webhook endpoint + `whsec`, and update the Vercel
+      Production env group (`environments.md` matrix) — PENDING
 
 ## Rollback quick-reference
 
