@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BeeMark } from '@/components/bee-mark'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { requestPasswordReset } from '@/lib/auth/actions'
@@ -15,7 +16,7 @@ export default async function ForgotPasswordPage({
       {/* Left panel — brand (same as login) */}
       <div className="hidden lg:flex flex-col justify-between w-105 bg-[#1C1C1C] p-12 shrink-0">
         <Link href="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#FFD000] flex items-center justify-center text-xl">🐝</div>
+          <div className="w-10 h-10 rounded-full bg-[#FFD000] flex items-center justify-center text-xl"><BeeMark className="h-5 w-5" /></div>
           <span className="text-[#FFD000] font-bold text-xl tracking-tight">Beebas</span>
         </Link>
         <div>
@@ -34,7 +35,7 @@ export default async function ForgotPasswordPage({
       <div className="flex-1 flex items-center justify-center bg-white px-6 py-12">
         <div className="w-full max-w-sm">
           <Link href="/" className="flex items-center gap-2 mb-8 lg:hidden">
-            <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base">🐝</div>
+            <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base"><BeeMark className="h-4 w-4" /></div>
             <span className="font-bold text-lg tracking-tight">Beebas</span>
           </Link>
 

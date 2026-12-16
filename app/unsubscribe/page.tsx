@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BeeMark } from '@/components/bee-mark'
 import { LinkButton } from '@/components/ui/link-button'
 import { unsubscribeByUid } from '@/app/actions/digest'
 
@@ -22,7 +23,7 @@ export default async function UnsubscribePage({
       <div className="w-full max-w-md">
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
           <div className="w-14 h-14 rounded-full bg-[#FFF8DC] flex items-center justify-center text-2xl mx-auto mb-5">
-            {success ? '✓' : '🐝'}
+            {success ? '✓' : <BeeMark className="h-6 w-6" />}
           </div>
 
           {invalid ? (

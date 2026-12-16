@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { BeeMark } from '@/components/bee-mark'
 import Link from 'next/link'
 import { LinkButton } from '@/components/ui/link-button'
 import { PublicAdBanner } from '@/app/_components/public-ad-banner'
@@ -23,7 +24,7 @@ export default function PrivacyPage() {
       {/* Navbar */}
       <nav className="bg-[#1C1C1C] px-6 py-4 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base">🐝</div>
+          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base"><BeeMark className="h-4 w-4" /></div>
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </Link>
         <div className="flex items-center gap-3">
@@ -152,7 +153,7 @@ export default function PrivacyPage() {
       <footer className="bg-[#1C1C1C] px-6 py-8 mt-16">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-[#FFD000] flex items-center justify-center text-xs">🐝</div>
+            <div className="w-6 h-6 rounded-full bg-[#FFD000] flex items-center justify-center text-xs"><BeeMark className="h-3 w-3" /></div>
             <span className="text-[#FFD000] font-bold text-sm">Beebas</span>
           </div>
           <div className="flex items-center gap-5 text-xs text-white/40">

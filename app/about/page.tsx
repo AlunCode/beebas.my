@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { BeeMark } from '@/components/bee-mark'
 import Link from 'next/link'
 import { LinkButton } from '@/components/ui/link-button'
 import { PublicAdBanner } from '@/app/_components/public-ad-banner'
@@ -14,7 +15,7 @@ export default function AboutPage() {
       {/* Navbar */}
       <nav className="bg-[#1C1C1C] px-6 py-4 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base">🐝</div>
+          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base"><BeeMark className="h-4 w-4" /></div>
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </Link>
         <div className="flex items-center gap-3">
@@ -99,7 +100,7 @@ export default function AboutPage() {
 
         {/* CTA */}
         <div className="mt-8 rounded-2xl bg-[#1C1C1C] px-6 py-8 text-center">
-          <div className="text-3xl mb-3">🐝</div>
+          <div className="text-3xl mb-3"><BeeMark className="h-8 w-8" /></div>
           <h3 className="text-white font-extrabold text-xl mb-2">Ready to see your debt-free date?</h3>
           <p className="text-white/50 text-sm mb-5">Free to start. Takes 3 minutes.</p>
           <LinkButton href="/signup" className="rounded-xl bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 shadow-none px-8 h-11">
@@ -112,7 +113,7 @@ export default function AboutPage() {
       <footer className="bg-[#1C1C1C] px-6 py-8 mt-16">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-[#FFD000] flex items-center justify-center text-xs">🐝</div>
+            <div className="w-6 h-6 rounded-full bg-[#FFD000] flex items-center justify-center text-xs"><BeeMark className="h-3 w-3" /></div>
             <span className="text-[#FFD000] font-bold text-sm">Beebas</span>
           </div>
           <div className="flex items-center gap-5 text-xs text-white/40">

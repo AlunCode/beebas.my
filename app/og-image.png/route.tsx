@@ -2,7 +2,9 @@ import { ImageResponse } from 'next/og'
 
 export const runtime = 'edge'
 
-export async function GET() {
+export async function GET(request: Request) {
+  // Edge runtime: serve the bee asset from this origin so satori can fetch it.
+  const beeSrc = new URL('/bee.png', request.url).href
   return new ImageResponse(
     (
       <div
@@ -34,7 +36,8 @@ export async function GET() {
             marginBottom: '28px',
           }}
         >
-          🐝
+          {/* eslint-disable-next-line @next/next/no-img-element -- satori in ImageResponse only accepts a raw <img> with width/height */}
+          <img src={beeSrc} width={44} height={42} alt="" style={{ objectFit: 'contain' }} />
         </div>
 
         {/* Brand */}

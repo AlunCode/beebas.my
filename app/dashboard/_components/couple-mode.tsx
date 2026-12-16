@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { BeeMark } from '@/components/bee-mark'
 import { useRouter } from 'next/navigation'
 import { LinkButton } from '@/components/ui/link-button'
 import { Button } from '@/components/ui/button'
@@ -150,7 +151,7 @@ export function CoupleModeCard({ isPro, partnerId, partnerEmail, existingCode, h
               {/* Current user */}
               <div className="flex flex-col items-center gap-2">
                 <div className="w-14 h-14 rounded-full bg-[#1C1C1C] flex items-center justify-center text-xl shadow-sm ring-4 ring-white">
-                  🐝
+                  <BeeMark className="h-5 w-5" />
                 </div>
                 <span className="text-xs font-semibold text-[#1C1C1C]">You</span>
               </div>
