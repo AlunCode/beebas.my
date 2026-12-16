@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { BeeMark } from '@/components/bee-mark'
 import { getAuthUser, isPro } from '@/lib/auth/get-user'
 import { createClient } from '@/lib/supabase/server'
 import { calculate } from '@/lib/calculator/engine'
@@ -86,7 +87,7 @@ export default async function ExportPage({
         <div className="flex items-start justify-between border-b-2 border-[#1C1C1C] pb-5 mb-7">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#FFD000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>🐝</div>
+              <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#FFD000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}><BeeMark className="h-3.5 w-3.5" /></div>
               <span style={{ fontWeight: 800, fontSize: 20 }}>Beebas</span>
             </div>
             <p style={{ fontSize: 13, color: '#666' }}>Debt Payoff Plan</p>

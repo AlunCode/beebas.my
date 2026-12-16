@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BeeMark } from '@/components/bee-mark'
 import { headers } from 'next/headers'
 import { LinkButton } from '@/components/ui/link-button'
 import { getAuthUser, isPro } from '@/lib/auth/get-user'
@@ -82,7 +83,7 @@ export default async function DashboardPage({
       {/* Navbar */}
       <nav className="bg-[#1C1C1C] px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base">🐝</div>
+          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base"><BeeMark className="h-4 w-4" /></div>
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </div>
         <div className="flex items-center gap-3">
@@ -244,7 +245,7 @@ export default async function DashboardPage({
         {!pro && debtList.length > 0 && debtList.length < 3 && (
           <div className="rounded-2xl bg-[#1C1C1C] px-6 py-5 flex items-center justify-between gap-4">
             <div>
-              <p className="font-bold text-white text-sm">Unlock the full hive 🐝</p>
+              <p className="font-bold text-white text-sm">Unlock the full hive <BeeMark className="inline-block h-4 w-4 align-[-0.15em]" /></p>
               <p className="text-xs text-white/50 mt-0.5">PDF exports, couple mode, milestone badges, monthly digest — all in Pro.</p>
             </div>
             <LinkButton href="/pricing" className="shrink-0 rounded-xl bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 shadow-none text-sm h-9">

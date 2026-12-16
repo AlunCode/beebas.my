@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BeeMark } from '@/components/bee-mark'
 import { LinkButton } from '@/components/ui/link-button'
 import { InterestCalculator } from './_components/interest-calculator'
 import { PublicAdBanner } from './_components/public-ad-banner'
@@ -125,7 +126,7 @@ export default function LandingPage() {
       {/* Navbar */}
       <nav className="bg-[#1C1C1C] px-6 py-4 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base">🐝</div>
+          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base"><BeeMark className="h-4 w-4" /></div>
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </div>
         <div className="flex items-center gap-3">
@@ -146,7 +147,7 @@ export default function LandingPage() {
       <section className="bg-[#1C1C1C] px-6 py-20 sm:py-28 text-center">
         <div className="max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 bg-[#FFD000]/10 border border-[#FFD000]/30 text-[#FFD000] text-xs font-bold px-3 py-1.5 rounded-full mb-6 uppercase tracking-widest">
-            🐝 Built for Malaysian debts
+            <BeeMark className="inline-block h-3.5 w-3.5" /> Built for Malaysian debts
           </div>
           <h1 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-tight mb-6">
             Stop guessing.<br />
@@ -263,7 +264,7 @@ export default function LandingPage() {
                 <tr className="bg-gray-50 border-b border-gray-100">
                   <th className="text-left px-4 sm:px-5 py-3.5 font-semibold text-muted-foreground">Feature</th>
                   <th className="px-4 sm:px-5 py-3.5 font-bold text-[#1C1C1C] text-center">
-                    <span className="inline-flex items-center gap-1.5">🐝 Beebas</span>
+                    <span className="inline-flex items-center gap-1.5"><BeeMark className="h-4 w-4" /> Beebas</span>
                   </th>
                   <th className="px-4 sm:px-5 py-3.5 font-semibold text-muted-foreground text-center">Spreadsheet</th>
                   <th className="px-4 sm:px-5 py-3.5 font-semibold text-muted-foreground text-center">Others</th>
@@ -351,7 +352,7 @@ export default function LandingPage() {
       {/* Final CTA */}
       <section className="bg-[#FFD000] px-6 py-20">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="text-5xl mb-4">🐝</div>
+          <div className="text-5xl mb-4"><BeeMark className="h-12 w-12" /></div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1C1C1C] tracking-tight mb-4">
             Your debt-free date is waiting.
           </h2>
@@ -369,7 +370,7 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-full bg-[#FFD000] flex items-center justify-center text-sm">🐝</div>
+              <div className="w-7 h-7 rounded-full bg-[#FFD000] flex items-center justify-center text-sm"><BeeMark className="h-3.5 w-3.5" /></div>
               <span className="text-[#FFD000] font-bold tracking-tight">Beebas</span>
             </div>
             <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-6 gap-y-2 text-sm text-white/40">

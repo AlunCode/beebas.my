@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { BeeMark } from '@/components/bee-mark'
 import { useRouter } from 'next/navigation'
 
 /**
@@ -39,7 +40,7 @@ export function CheckoutTransition({ status }: { status: 'paid' | 'pending' }) {
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="text-center max-w-sm px-4">
         <div className="w-20 h-20 rounded-full bg-[#FFD000] flex items-center justify-center mx-auto mb-6 text-3xl">
-          🐝
+          <BeeMark className="h-8 w-8" />
         </div>
 
         {status === 'paid' ? (

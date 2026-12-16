@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { BeeMark } from '@/components/bee-mark'
 import Link from 'next/link'
 import { LinkButton } from '@/components/ui/link-button'
 import { createClient } from '@/lib/supabase/server'
@@ -140,7 +141,7 @@ export default async function PricingPage() {
       {/* Navbar */}
       <nav className="bg-[#1C1C1C] px-6 py-4 flex items-center justify-between">
         <Link href={user ? '/dashboard' : '/'} className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base">🐝</div>
+          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base"><BeeMark className="h-4 w-4" /></div>
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </Link>
         <div className="flex items-center gap-3">

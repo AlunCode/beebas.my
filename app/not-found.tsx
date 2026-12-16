@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { BeeMark } from '@/components/bee-mark'
 import { LinkButton } from '@/components/ui/link-button'
 
 export default function NotFound() {
@@ -7,7 +8,7 @@ export default function NotFound() {
       {/* Navbar */}
       <nav className="px-6 py-4 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base">🐝</div>
+          <div className="w-8 h-8 rounded-full bg-[#FFD000] flex items-center justify-center text-base"><BeeMark className="h-4 w-4" /></div>
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </Link>
       </nav>
@@ -15,7 +16,7 @@ export default function NotFound() {
       {/* Content */}
       <div className="flex-1 flex items-center justify-center px-6 py-20">
         <div className="text-center max-w-md">
-          <div className="text-8xl mb-6">🐝</div>
+          <div className="text-8xl mb-6"><BeeMark className="h-24 w-24" /></div>
           <p className="text-[#FFD000] font-bold text-sm uppercase tracking-widest mb-4">404 — Page not found</p>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight mb-4">
             This page flew away.

@@ -1,6 +1,7 @@
 'use client'
 
 import { DebtForm } from './debt-form'
+import { BeeMark } from '@/components/bee-mark'
 
 const STEPS = [
   {
@@ -28,7 +29,7 @@ export function OnboardingSteps({ isPro }: Props) {
   return (
     <div className="rounded-2xl bg-white border border-gray-100 shadow-sm overflow-hidden">
       <div className="bg-[#1C1C1C] px-6 py-5">
-        <p className="text-[#FFD000] font-bold text-sm uppercase tracking-widest mb-1">Welcome to Beebas 🐝</p>
+        <p className="text-[#FFD000] font-bold text-sm uppercase tracking-widest mb-1">Welcome to Beebas <BeeMark className="inline-block h-4 w-4 align-[-0.15em]" /></p>
         <p className="text-white/60 text-sm">3 steps to your debt-free date</p>
       </div>
 
