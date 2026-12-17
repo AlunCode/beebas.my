@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { recordPayment } from '@/app/actions/debts'
 import { useToast } from './toast-provider'
 import { MILESTONE_TOASTS } from './milestone-toasts'
+import { useDisplayCurrency } from '@/components/currency-provider'
+import { currencyLabel } from '@/lib/currency/display'
 
 /**
  * R-28 (AP-27): minimal "record payment" — HISTORY ONLY (D-05 manual
@@ -24,6 +26,7 @@ export function RecordPaymentForm({
   const [note, setNote] = useState('')
   const [pending, startTransition] = useTransition()
   const { toast } = useToast()
+  const currency = useDisplayCurrency()
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -59,7 +62,7 @@ export function RecordPaymentForm({
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          placeholder="Amount (RM)"
+          placeholder={`Amount (${currencyLabel(currency)})`}
           aria-label="Payment amount"
           className="h-9 w-32 rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFD000]"
         />

@@ -5,6 +5,8 @@ import {
   ResponsiveContainer, Legend,
 } from 'recharts'
 import type { PayoffResult } from '@/lib/calculator/types'
+import { useDisplayCurrency } from '@/components/currency-provider'
+import { formatMoney } from '@/lib/currency/display'
 
 const COLORS = [
   '#FFD000', '#1C1C1C', '#6366f1', '#10b981',
@@ -26,11 +28,6 @@ function sampleMonths(months: PayoffResult['months'], maxPoints = 60) {
   return sampled
 }
 
-function formatRM(value: number) {
-  if (value >= 1000) return `RM ${(value / 1000).toFixed(0)}k`
-  return `RM ${value.toFixed(0)}`
-}
-
 function formatDate(dateStr: string) {
   const [year, month] = dateStr.split('-')
   const d = new Date(Number(year), Number(month) - 1)
@@ -38,6 +35,11 @@ function formatDate(dateStr: string) {
 }
 
 export function PayoffChart({ result }: Props) {
+  const currency = useDisplayCurrency()
+  const formatRM = (value: number) =>
+    value >= 1000
+      ? `${formatMoney(value / 1000, currency, { decimals: 0 })}k`
+      : formatMoney(value, currency, { decimals: 0 })
   if (!result.months.length) {
     return (
       <div className="h-[280px] flex items-center justify-center text-sm text-muted-foreground">
@@ -93,7 +95,7 @@ export function PayoffChart({ result }: Props) {
         />
         <Tooltip
           formatter={(value, name) => [
-            `RM ${Number(value ?? 0).toLocaleString('en-MY', { minimumFractionDigits: 2 })}`,
+            formatMoney(Number(value ?? 0), currency, { decimals: 2 }),
             debtNames[String(name)] ?? name,
           ]}
           contentStyle={{

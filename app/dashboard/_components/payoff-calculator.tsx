@@ -8,6 +8,8 @@ import { AssumptionsPanel } from './assumptions-panel'
 import { calculateBoth } from '@/lib/calculator/engine'
 import type { Debt, Strategy } from '@/lib/calculator/types'
 import type { Database } from '@/types/database'
+import { useDisplayCurrency } from '@/components/currency-provider'
+import { formatMoney } from '@/lib/currency/display'
 
 type DebtRow = Database['public']['Tables']['debts']['Row']
 
@@ -19,14 +21,6 @@ function toCalcDebt(row: DebtRow): Debt {
     interestRate: Number(row.interest_rate),
     minimumPayment: Number(row.minimum_payment),
   }
-}
-
-function fmt(n: number) {
-  return `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
-}
-
-function fmtExact(n: number) {
-  return `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 function monthsToDate(months: number): string {
@@ -41,6 +35,9 @@ interface Props {
 }
 
 export function PayoffCalculator({ debts, isPro = false }: Props) {
+  const currency = useDisplayCurrency()
+  const fmt = (n: number) => formatMoney(n, currency, { decimals: 0 })
+  const fmtExact = (n: number) => formatMoney(n, currency, { decimals: 2 })
   const [extraPayment, setExtraPayment] = useState(0)
   const [strategy, setStrategy] = useState<Strategy>('snowball')
 
@@ -178,8 +175,8 @@ export function PayoffCalculator({ debts, isPro = false }: Props) {
           className="**:data-[slot=slider-thumb]:bg-[#FFD000] **:data-[slot=slider-thumb]:border-[#FFD000] **:data-[slot=track-range]:bg-[#FFD000]"
         />
         <div className="flex justify-between text-xs text-muted-foreground mt-2">
-          <span>RM 0</span>
-          <span>RM 2,000</span>
+          <span>{formatMoney(0, currency, { decimals: 0 })}</span>
+          <span>{formatMoney(2000, currency, { decimals: 0 })}</span>
         </div>
         {extraPayment > 0 && baseline && (() => {
           const monthsSaved = baseline[strategy].debtFreeMonths - active.debtFreeMonths

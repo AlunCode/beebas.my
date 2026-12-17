@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { BeeMark } from '@/components/bee-mark'
 import Link from 'next/link'
 import { LinkButton } from '@/components/ui/link-button'
@@ -7,10 +8,30 @@ import { Button } from '@/components/ui/button'
 import { UpgradeButton } from './_components/upgrade-button'
 import { BillingPortalButton } from './_components/billing-portal-button'
 import { PublicAdBanner } from '@/app/_components/public-ad-banner'
+import { currencyForLocale, type DisplayCurrency } from '@/lib/currency/display'
 
 export const metadata: Metadata = {
   title: 'Pricing — Beebas',
-  description: 'Start free. Upgrade to Pro for unlimited debts, PDF export, couple mode, and more. RM 19/month or RM 149/year.',
+  description: 'Start free. Upgrade to Pro for unlimited debts, PDF export, couple mode, and more.',
+}
+
+// Display-only price labels per locale currency (base currency: MYR).
+// USD values are display equivalents — keep in sync with the USD
+// currency_options on the Stripe prices if/when they are configured.
+const PRICE_DISPLAY: Record<DisplayCurrency, {
+  free: string; monthly: string; annual: string; lifetime: string
+  monthlyTrial: string; schemaMonthly: string; schemaAnnual: string
+}> = {
+  MYR: {
+    free: 'RM 0', monthly: 'RM 19', annual: 'RM 149', lifetime: 'RM 80',
+    monthlyTrial: '14-day free trial, then RM 19/month',
+    schemaMonthly: '19', schemaAnnual: '149',
+  },
+  USD: {
+    free: '$0', monthly: '$3.99', annual: '$31.99', lifetime: '$16.99',
+    monthlyTrial: '14-day free trial, then $3.99/month',
+    schemaMonthly: '3.99', schemaAnnual: '31.99',
+  },
 }
 
 const PRICING_FAQS = [
@@ -31,12 +52,12 @@ const PRICING_FAQS = [
     a: 'Yes. If you\'re not satisfied with your first payment, contact us within 7 days for a full refund. After that, refunds are at our discretion.',
   },
   {
-    q: 'Do you charge in Malaysian Ringgit?',
-    a: 'Yes. All prices are in MYR (Malaysian Ringgit). Stripe handles payment processing securely.',
+    q: 'What currency will I be charged in?',
+    a: 'Beebas prices are set in Malaysian Ringgit (MYR). Stripe shows and collects your local currency at checkout where available (for example USD), using an exchange rate guaranteed for 24 hours.',
   },
   {
     q: 'What payment methods are accepted?',
-    a: 'Visa, Mastercard, and other major cards via Stripe. FPX bank transfer is not currently supported.',
+    a: 'Visa, Mastercard, and other major cards via Stripe, plus any local methods Stripe offers at your checkout.',
   },
   {
     q: 'Will ads show on Pro?',
@@ -68,37 +89,6 @@ const PRO_FEATURES = [
   'Priority support',
 ]
 
-const pricingJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: 'Beebas Pricing',
-  description: 'Start free. Upgrade to Pro for unlimited debts, PDF export, couple mode, and more. RM 19/month or RM 149/year.',
-  url: 'https://beebas.my/pricing',
-  mainEntity: {
-    '@type': 'Product',
-    name: 'Beebas Pro',
-    description: 'Unlimited debts, PDF export, couple mode, milestone badges, priority support',
-    offers: [
-      {
-        '@type': 'Offer',
-        name: 'Pro Monthly',
-        price: '19',
-        priceCurrency: 'MYR',
-        priceValidUntil: '2027-12-31',
-        availability: 'https://schema.org/InStock',
-      },
-      {
-        '@type': 'Offer',
-        name: 'Pro Annual',
-        price: '149',
-        priceCurrency: 'MYR',
-        priceValidUntil: '2027-12-31',
-        availability: 'https://schema.org/InStock',
-      },
-    ],
-  },
-}
-
 const pricingFaqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -110,6 +100,41 @@ const pricingFaqJsonLd = {
 }
 
 export default async function PricingPage() {
+  const acceptLanguage = (await headers()).get('accept-language')
+  const currency = currencyForLocale(acceptLanguage)
+  const p = PRICE_DISPLAY[currency]
+
+  const pricingJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Beebas Pricing',
+    description: 'Start free. Upgrade to Pro for unlimited debts, PDF export, couple mode, and more.',
+    url: 'https://beebas.my/pricing',
+    mainEntity: {
+      '@type': 'Product',
+      name: 'Beebas Pro',
+      description: 'Unlimited debts, PDF export, couple mode, milestone badges, priority support',
+      offers: [
+        {
+          '@type': 'Offer',
+          name: 'Pro Monthly',
+          price: p.schemaMonthly,
+          priceCurrency: currency,
+          priceValidUntil: '2027-12-31',
+          availability: 'https://schema.org/InStock',
+        },
+        {
+          '@type': 'Offer',
+          name: 'Pro Annual',
+          price: p.schemaAnnual,
+          priceCurrency: currency,
+          priceValidUntil: '2027-12-31',
+          availability: 'https://schema.org/InStock',
+        },
+      ],
+    },
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -188,7 +213,7 @@ export default async function PricingPage() {
           {/* Free */}
           <PlanCard
             name="Free"
-            price="RM 0"
+            price={p.free}
             period="forever"
             description="Enough to get started and see the plan."
             features={FREE_FEATURES}
@@ -206,10 +231,10 @@ export default async function PricingPage() {
           {/* Pro Monthly — featured */}
           <PlanCard
             name="Pro"
-            price="RM 19"
+            price={p.monthly}
             period="per month"
-            description="For Malaysians serious about getting debt-free."
-            trialText="14-day free trial, then RM 19/month"
+            description="For anyone serious about getting debt-free."
+            trialText={p.monthlyTrial}
             features={PRO_FEATURES}
             featured
             badge="Most popular"
@@ -230,7 +255,7 @@ export default async function PricingPage() {
           <PlanCard
             isHidden={!lifetimeSoldOut}
             name="Pro Annual"
-            price="RM 149"
+            price={p.annual}
             period="per year"
             description="Best value — 2+ months free vs monthly."
             features={PRO_FEATURES}
@@ -253,7 +278,7 @@ export default async function PricingPage() {
           <PlanCard
             isHidden={lifetimeSoldOut}
             name="Pro Lifetime"
-            price="RM 80"
+            price={p.lifetime}
             period="one-time"
             description="Pay once, own it forever. No renewals, no surprises — just permanent Pro access."
             features={PRO_FEATURES}
@@ -300,7 +325,7 @@ export default async function PricingPage() {
         <p className="text-center text-xs text-muted-foreground mt-10 max-w-lg mx-auto">
           Beebas is a financial planning tool and does not constitute financial advice.
           Please consult a licensed financial advisor for professional guidance.
-          Prices in Malaysian Ringgit (MYR). Stripe processes all payments securely.
+          Prices set in MYR; Stripe shows your local currency at checkout where available. Stripe processes all payments securely.
         </p>
       </main>
     </div>

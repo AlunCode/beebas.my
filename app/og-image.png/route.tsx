@@ -72,7 +72,7 @@ export async function GET(request: Request) {
             marginBottom: '44px',
           }}
         >
-          Malaysia's debt snowball & avalanche tracker.
+          The debt snowball & avalanche tracker.
           <br />
           Free to start. No spreadsheets needed.
         </div>
@@ -80,7 +80,7 @@ export async function GET(request: Request) {
         {/* Stats row */}
         <div style={{ display: 'flex', gap: '48px' }}>
           {[
-            { v: 'RM 847', l: 'avg interest saved/mo' },
+            { v: '2', l: 'strategies compared' },
             { v: '14 mo', l: 'faster debt-free' },
             { v: '100%', l: 'free to start' },
           ].map(s => (

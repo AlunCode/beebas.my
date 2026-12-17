@@ -133,7 +133,7 @@ export function buildDigestHtml(d: DigestEmailData): string {
               Here's your ${d.month} update
             </h1>
             <p style="color:#888;font-size:14px;margin:0 0 28px 0;line-height:1.5;">
-              You're on the <strong style="color:#1C1C1C;text-transform:capitalize;">${d.strategy}</strong> plan. Keep going — every ringgit counts.
+              You're on the <strong style="color:#1C1C1C;text-transform:capitalize;">${d.strategy}</strong> plan. Keep going — every cent counts.
             </p>
 
             <!-- Key stats -->

@@ -6,6 +6,8 @@ import { calculate } from '@/lib/calculator/engine'
 import type { Strategy } from '@/lib/calculator/types'
 import type { Database } from '@/types/database'
 import { PrintTrigger } from './_components/print-trigger'
+import { headers } from 'next/headers'
+import { currencyForLocale, formatMoney } from '@/lib/currency/display'
 
 type DebtRow = Database['public']['Tables']['debts']['Row']
 
@@ -19,14 +21,6 @@ function toCalcDebt(row: DebtRow) {
   }
 }
 
-function fmt(n: number) {
-  return `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-}
-
-function fmtInt(n: number) {
-  return `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
-}
-
 function monthLabel(yyyyMM: string | null) {
   if (!yyyyMM) return 'Not reached (600-month cap)'
   const [y, m] = yyyyMM.split('-')
@@ -38,6 +32,9 @@ export default async function ExportPage({
 }: {
   searchParams: Promise<{ strategy?: string; extra?: string }>
 }) {
+  const currency = currencyForLocale((await headers()).get('accept-language'))
+  const fmt = (n: number) => formatMoney(n, currency, { decimals: 2 })
+  const fmtInt = (n: number) => formatMoney(n, currency, { decimals: 0 })
   const user = await getAuthUser()
   if (!isPro(user)) redirect('/pricing')
 

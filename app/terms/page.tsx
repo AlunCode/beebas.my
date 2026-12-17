@@ -59,7 +59,7 @@ export default function TermsPage() {
           </Section>
 
           <Section title="2. Eligibility">
-            <p>You must be at least 18 years old and a resident of Malaysia to use the Service. By using Beebas, you confirm that you meet these requirements.</p>
+            <p>You must be at least 18 years old and able to form a legally binding contract to use the Service. By using Beebas, you confirm that you meet these requirements.</p>
           </Section>
 
           <Section title="3. User accounts">
@@ -71,7 +71,7 @@ export default function TermsPage() {
           <Section title="4. Free and paid plans">
             <p>Beebas offers a free tier and paid Pro plans (monthly and annual). The free tier is subject to limits including a maximum of 3 debts. Pro features are available only to subscribers with an active paid subscription.</p>
             <p>
-              <strong className="text-[#1C1C1C]">Payments</strong> — All payments are processed by Stripe. By subscribing, you authorise Stripe to charge your payment method on a recurring basis according to your selected plan. Prices are in Malaysian Ringgit (MYR) and include applicable taxes.
+              <strong className="text-[#1C1C1C]">Payments</strong> — All payments are processed by Stripe. By subscribing, you authorise Stripe to charge your payment method on a recurring basis according to your selected plan. Prices are set in Malaysian Ringgit (MYR) and include applicable taxes; where available, Stripe presents an equivalent amount in your local currency at checkout.
             </p>
             <p>
               <strong className="text-[#1C1C1C]">Cancellation</strong> — You may cancel your subscription at any time via the billing portal. Cancellation takes effect at the end of the current billing period. No partial refunds are issued for unused time in a billing period.
@@ -87,7 +87,7 @@ export default function TermsPage() {
           <Section title="5. Acceptable use">
             <p>You agree not to:</p>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li>Use the Service for any unlawful purpose or in violation of Malaysian law</li>
+              <li>Use the Service for any unlawful purpose or in violation of applicable law</li>
               <li>Attempt to gain unauthorised access to the Service or other users' accounts</li>
               <li>Reverse engineer, decompile, or attempt to extract the source code of the Service</li>
               <li>Use automated tools (bots, scrapers) to access the Service</li>
@@ -127,7 +127,7 @@ export default function TermsPage() {
 
           <Section title="10. Limitation of liability">
             <p>
-              To the fullest extent permitted by Malaysian law, Beebas shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of profits or financial losses, arising from your use of or inability to use the Service.
+              To the fullest extent permitted by applicable law, Beebas shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of profits or financial losses, arising from your use of or inability to use the Service.
             </p>
             <p>
               Our total liability to you for any claims arising from use of the Service shall not exceed the amount you paid us in the 3 months preceding the claim.
@@ -141,7 +141,7 @@ export default function TermsPage() {
 
           <Section title="12. Governing law">
             <p>
-              These Terms are governed by the laws of Malaysia. Any disputes arising from these Terms shall be subject to the exclusive jurisdiction of the courts of Malaysia.
+              These Terms are governed by the laws of the jurisdiction in which you reside. Any disputes arising from these Terms shall be subject to the exclusive jurisdiction of the competent courts in that jurisdiction.
             </p>
           </Section>
 

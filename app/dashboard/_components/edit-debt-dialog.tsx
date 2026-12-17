@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { useDisplayCurrency } from '@/components/currency-provider'
+import { currencyLabel } from '@/lib/currency/display'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -33,6 +35,7 @@ interface Props {
 }
 
 export function EditDebtDialog({ debt, isPro }: Props) {
+  const currency = useDisplayCurrency()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -107,18 +110,18 @@ export function EditDebtDialog({ debt, isPro }: Props) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-sm font-semibold">Balance (RM)</Label>
+              <Label className="text-sm font-semibold">Balance ({currencyLabel(currency)})</Label>
               <Input name="balance" type="number" min="0" step="0.01" defaultValue={debt.balance} required className="rounded-xl h-10" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm font-semibold">Interest rate (%)</Label>
               <Input name="interest_rate" type="number" min="0" max="100" step="0.01" defaultValue={debt.interest_rate} required className="rounded-xl h-10" />
-              <p className="text-xs text-muted-foreground">e.g. credit card ~18%, car loan ~3–5%, PTPTN 1%</p>
+              <p className="text-xs text-muted-foreground">e.g. credit card ~18%, car loan ~3–5%, student loan ~1–5%</p>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold">Minimum monthly payment (RM)</Label>
+            <Label className="text-sm font-semibold">Minimum monthly payment ({currencyLabel(currency)})</Label>
             <Input name="minimum_payment" type="number" min="1" step="0.01" defaultValue={debt.minimum_payment} required className="rounded-xl h-10" />
           </div>
 

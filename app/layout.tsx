@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
 import Script from "next/script"
+import { headers } from "next/headers"
+import { currencyForLocale } from "@/lib/currency/display"
+import { CurrencyProvider } from "@/components/currency-provider"
 import "./globals.css"
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://beebas.my'
@@ -11,30 +14,30 @@ export const metadata: Metadata = {
     default: 'Beebas — Get Out of Debt Faster',
     template: '%s | Beebas',
   },
-  description: 'Debt snowball and avalanche tracker for Malaysia. See exactly when you\'ll be debt-free. Track credit cards, car loans, PTPTN and more. Free to start.',
-  keywords: ['debt tracker Malaysia', 'debt snowball Malaysia', 'debt avalanche', 'PTPTN payoff', 'credit card debt Malaysia', 'debt free Malaysia', 'debt repayment calculator', 'hutang Malaysia'],
+  description: 'Debt snowball and avalanche tracker. See exactly when you\'ll be debt-free. Track credit cards, car loans, and more. Free to start.',
+  keywords: ['debt tracker', 'debt snowball', 'debt avalanche', 'debt payoff calculator', 'credit card debt', 'debt free', 'debt repayment calculator'],
   authors: [{ name: 'Beebas' }],
   creator: 'Beebas',
   openGraph: {
     type: 'website',
-    locale: 'en_MY',
+    locale: 'en_US',
     url: BASE_URL,
     siteName: 'Beebas',
     title: 'Beebas — Get Out of Debt Faster',
-    description: 'Debt tracker for Malaysia. See your exact debt-free date in 3 minutes. Free.',
+    description: 'Debt tracker. See your exact debt-free date in 3 minutes. Free.',
     images: [
       {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Beebas — Malaysia\'s Debt Tracker',
+        alt: 'Beebas — Debt Tracker',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Beebas — Get Out of Debt Faster',
-    description: 'Debt tracker for Malaysia. See your exact debt-free date in 3 minutes. Free.',
+    description: 'Debt tracker. See your exact debt-free date in 3 minutes. Free.',
     images: ['/og-image.png'],
   },
   robots: {
@@ -50,15 +53,18 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // Locale-based display currency (global site): ms/MY → RM, else USD.
+  const acceptLanguage = (await headers()).get("accept-language")
+  const currency = currencyForLocale(acceptLanguage)
   return (
-    <html lang="en-MY" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
-        {children}
+        <CurrencyProvider currency={currency}>{children}</CurrencyProvider>
 
         {/* Google AdSense — loads only when publisher ID is configured */}
         {ADSENSE_ID && (
