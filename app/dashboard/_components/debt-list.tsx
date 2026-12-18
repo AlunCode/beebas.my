@@ -9,6 +9,8 @@ import { EditDebtDialog } from './edit-debt-dialog'
 import { RecordPaymentForm } from './record-payment-form'
 import type { Database } from '@/types/database'
 import { MILESTONE_TOASTS } from './milestone-toasts'
+import { useDisplayCurrency } from '@/components/currency-provider'
+import { formatMoney } from '@/lib/currency/display'
 
 type DebtRow = Database['public']['Tables']['debts']['Row']
 
@@ -21,10 +23,6 @@ const TYPE_LABELS: Record<string, string> = {
   bnpl:          'BNPL',
   aeon_credit:   'AEON Credit',
   other:         'Other',
-}
-
-function fmt(n: number) {
-  return `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 interface Props {
@@ -44,6 +42,8 @@ export function DebtList({ debts, totalCount, isPro, currentUserId }: Props) {
   const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
   const [recording, setRecording] = useState<string | null>(null)
   const { toast } = useToast()
+  const currency = useDisplayCurrency()
+  const fmt = (n: number) => formatMoney(n, currency, { decimals: 2 })
 
   // Sync local state when server data changes (e.g., after revalidation).
   // Using render-time state adjustment per React docs:

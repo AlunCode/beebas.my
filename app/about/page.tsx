@@ -6,7 +6,7 @@ import { PublicAdBanner } from '@/app/_components/public-ad-banner'
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'The story behind Beebas — built by a Malaysian who was drowning in debt and needed a better way out.',
+  description: 'The story behind Beebas — built by someone who was drowning in debt and needed a better way out.',
 }
 
 export default function AboutPage() {
@@ -39,7 +39,7 @@ export default function AboutPage() {
             Built by someone who was drowning in debt.
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Beebas started as a personal spreadsheet. It became a product when I realised thousands of Malaysians were fighting the same battle — alone, in the dark, with no clear picture of when it would end.
+            Beebas started as a personal spreadsheet. It became a product when I realised thousands of people were fighting the same battle — alone, in the dark, with no clear picture of when it would end.
           </p>
         </div>
 
@@ -77,11 +77,11 @@ export default function AboutPage() {
             </li>
             <li className="flex items-start gap-3">
               <span className="text-[#FFD000] font-bold mt-0.5 shrink-0">→</span>
-              <span>Every extra ringgit you throw at debt compounds in your favour — most people just don't know by how much.</span>
+              <span>Every extra payment you throw at debt compounds in your favour — most people just don't know by how much.</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="text-[#FFD000] font-bold mt-0.5 shrink-0">→</span>
-              <span>Financial tools should be built for the country you live in — Malaysian loans, Malaysian rates, Malaysian Ringgit.</span>
+              <span>Financial tools should be built for where you live — local loans, local rates, your own currency.</span>
             </li>
           </ul>
 

@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           <h1 className="text-4xl font-extrabold tracking-tight text-[#1C1C1C] mb-3">Privacy Policy</h1>
           <p className="text-sm text-muted-foreground">Last updated: 4 December 2026</p>
           <p className="text-muted-foreground mt-4 leading-relaxed">
-            This policy explains what personal data Beebas collects, why we collect it, how we use it, and your rights under Malaysia's <strong>Personal Data Protection Act 2010 (PDPA)</strong>. We have written it in plain English — not legalese.
+            This policy explains what personal data Beebas collects, why we collect it, how we use it, and your rights under applicable data-protection laws (including Malaysia's <strong>Personal Data Protection Act 2010</strong> where it applies). We have written it in plain English — not legalese.
           </p>
         </div>
 
@@ -120,8 +120,8 @@ export default function PrivacyPage() {
             <p><strong className="text-[#1C1C1C]">What we keep after deletion</strong> — Stripe invoice and payment records for accounting (7 years); encrypted database backups until the next backup rotation replaces them; and anonymised usage analytics that can no longer be linked to you. Nothing else is retained.</p>
           </Section>
 
-          <Section title="7. Your rights under Malaysia's PDPA">
-            <p>Under the Personal Data Protection Act 2010, you have the right to:</p>
+          <Section title="7. Your data-protection rights">
+            <p>Under applicable data-protection laws (including Malaysia's Personal Data Protection Act 2010), you have the right to:</p>
             <ul className="list-disc pl-5 space-y-1.5">
               <li><strong className="text-[#1C1C1C]">Access</strong> — Request a copy of the personal data we hold about you</li>
               <li><strong className="text-[#1C1C1C]">Correction</strong> — Request correction of inaccurate data</li>

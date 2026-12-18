@@ -49,7 +49,7 @@ export default async function UnsubscribePage({
             </LinkButton>
         </div>
         <p className="text-center text-xs text-muted-foreground mt-4">
-          <Link href="/" className="hover:underline">Beebas</Link> · Malaysia's debt payoff tracker
+          <Link href="/" className="hover:underline">Beebas</Link> · The debt payoff tracker
         </p>
       </div>
     </div>

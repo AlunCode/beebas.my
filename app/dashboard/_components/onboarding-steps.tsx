@@ -7,7 +7,7 @@ const STEPS = [
   {
     number: '1',
     title: 'Add your first debt',
-    desc: 'Enter any debt — credit card, car loan, PTPTN, personal loan. You\'ll need the balance, interest rate, and minimum monthly payment.',
+    desc: 'Enter any debt — credit card, car loan, student loan, personal loan. You\'ll need the balance, interest rate, and minimum monthly payment.',
   },
   {
     number: '2',

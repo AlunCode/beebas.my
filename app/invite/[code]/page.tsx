@@ -94,7 +94,7 @@ export default async function InvitePage({
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-6">
-          <Link href="/" className="hover:underline">Beebas</Link> · Malaysia's debt payoff tracker
+          <Link href="/" className="hover:underline">Beebas</Link> · The debt payoff tracker
         </p>
       </div>
     </div>

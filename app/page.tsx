@@ -8,7 +8,7 @@ import { PublicAdBanner } from './_components/public-ad-banner'
 // (Blueprint §15.3; claims log: docs/research/claims.md).
 const STATS = [
   { value: '2 strategies', label: 'snowball & avalanche compared' },
-  { value: 'RM only', label: 'built for Malaysian debts' },
+  { value: 'Any currency', label: 'your debts, your numbers' },
   { value: '3 min', label: 'to see your payoff plan' },
   { value: 'Free', label: 'to start — no credit card' },
 ]
@@ -27,7 +27,7 @@ const FEATURES = [
   {
     icon: '💸',
     title: 'Extra Payment Simulator',
-    desc: 'Drag a slider to see how much RM 100, RM 300, or RM 500 extra per month accelerates your freedom.',
+    desc: 'Drag a slider to see how much a little extra each month accelerates your freedom.',
   },
   {
     icon: '📊',
@@ -50,7 +50,7 @@ const COMPARISON = [
   { feature: 'Snowball & Avalanche calculator', beebas: true, spreadsheet: false, others: false },
   { feature: 'Visual payoff chart', beebas: true, spreadsheet: false, others: true },
   { feature: 'Extra payment simulator', beebas: true, spreadsheet: false, others: false },
-  { feature: 'Malaysian Ringgit (RM)', beebas: true, spreadsheet: true, others: false },
+  { feature: 'Works with any currency', beebas: true, spreadsheet: true, others: false },
   { feature: 'Couple / family mode', beebas: true, spreadsheet: false, others: false },
   { feature: 'Mobile-friendly', beebas: true, spreadsheet: false, others: true },
   { feature: 'Free tier available', beebas: true, spreadsheet: true, others: false },
@@ -66,8 +66,8 @@ const FAQ_ITEMS = [
     a: 'Snowball pays off your smallest debt first for quick wins and motivation. Avalanche targets the highest interest rate first to save the most money. Beebas calculates both and shows you exactly how much each saves.',
   },
   {
-    q: 'Does Beebas work for Malaysian debts like PTPTN and car loans?',
-    a: 'Yes. You can add any debt type — credit cards, personal loans, PTPTN, car loans, hire purchase. Just enter the balance, interest rate, and minimum payment.',
+    q: 'Does Beebas work for student loans, car loans, and credit cards?',
+    a: 'Yes. You can add any debt type — credit cards, personal loans, student loans, car loans, hire purchase. Just enter the balance, interest rate, and minimum payment.',
   },
   {
     q: 'Is my financial data safe?',
@@ -97,7 +97,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Beebas',
-  description: 'Debt snowball and avalanche tracker for Malaysia. See exactly when you\'ll be debt-free.',
+  description: 'Debt snowball and avalanche tracker. See exactly when you\'ll be debt-free.',
   url: 'https://beebas.my',
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Web',
@@ -147,14 +147,14 @@ export default function LandingPage() {
       <section className="bg-[#1C1C1C] px-6 py-20 sm:py-28 text-center">
         <div className="max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 bg-[#FFD000]/10 border border-[#FFD000]/30 text-[#FFD000] text-xs font-bold px-3 py-1.5 rounded-full mb-6 uppercase tracking-widest">
-            <BeeMark className="inline-block h-3.5 w-3.5" /> Built for Malaysian debts
+            <BeeMark className="inline-block h-3.5 w-3.5" /> Built for your kind of debt
           </div>
           <h1 className="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-tight mb-6">
             Stop guessing.<br />
             <span className="text-[#FFD000]">See your debt-free date.</span>
           </h1>
           <p className="text-lg sm:text-xl text-white/60 max-w-xl mx-auto mb-10 leading-relaxed">
-            Beebas calculates the fastest way to pay off all your debts — credit cards, car loans, PTPTN — and shows you exactly when you'll be free.
+            Beebas calculates the fastest way to pay off all your debts — credit cards, car loans, student loans — and shows you exactly when you'll be free.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <LinkButton href="/signup" className="h-13 px-8 rounded-xl bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold text-base border-0 shadow-none w-full sm:w-auto">
@@ -164,7 +164,7 @@ export default function LandingPage() {
                 Try the free calculator
               </LinkButton>
           </div>
-          <p className="text-white/30 text-xs mt-4">A growing community of Malaysians getting debt-free · No credit card required</p>
+          <p className="text-white/30 text-xs mt-4">A growing community getting debt-free · No credit card required</p>
         </div>
       </section>
 
@@ -211,7 +211,7 @@ export default function LandingPage() {
               Everything you need to get debt-free
             </h2>
             <p className="text-muted-foreground text-lg max-w-lg mx-auto">
-              Built specifically for Malaysians — RM, ringgit, and all the debts Malaysians actually have.
+              Built for every kind of debt — cards, loans, and more, in whatever currency you use.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -236,7 +236,7 @@ export default function LandingPage() {
           </div>
           <div className="grid sm:grid-cols-3 gap-8">
             {[
-              { step: '1', title: 'Add your debts', desc: 'Enter each debt: credit cards, car loan, PTPTN, personal loans. Balance, interest rate, minimum payment.' },
+              { step: '1', title: 'Add your debts', desc: 'Enter each debt: credit cards, car loan, student loans, personal loans. Balance, interest rate, minimum payment.' },
               { step: '2', title: 'Pick your strategy', desc: 'Snowball (smallest balance first) or Avalanche (highest interest first). Beebas shows you the math on both.' },
               { step: '3', title: 'See your date', desc: 'Your exact debt-free date appears instantly. Move the extra payment slider to watch it get closer.' },
             ].map(s => (
@@ -357,7 +357,7 @@ export default function LandingPage() {
             Your debt-free date is waiting.
           </h2>
           <p className="text-[#1C1C1C]/60 text-lg mb-8">
-            Join Malaysians who switched from guessing to knowing exactly when they'll be free.
+            Join people who switched from guessing to knowing exactly when they'll be free.
           </p>
           <LinkButton href="/signup" className="h-13 px-10 rounded-xl bg-[#1C1C1C] hover:bg-black text-white font-bold text-base border-0 shadow-none">
               Start for free — takes 3 minutes

@@ -7,10 +7,8 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { calculate } from '@/lib/calculator/engine'
-
-function fmt(n: number) {
-  return `RM ${Math.round(n).toLocaleString('en-MY')}`
-}
+import { useDisplayCurrency } from '@/components/currency-provider'
+import { formatMoney, currencyLabel } from '@/lib/currency/display'
 
 function months2str(m: number) {
   const y = Math.floor(m / 12)
@@ -21,6 +19,8 @@ function months2str(m: number) {
 }
 
 export function InterestCalculator() {
+  const currency = useDisplayCurrency()
+  const fmt = (n: number) => formatMoney(n, currency, { decimals: 0 })
   const [balance, setBalance] = useState('')
   const [rate, setRate] = useState('')
   const [minPayment, setMinPayment] = useState('')
@@ -63,7 +63,7 @@ export function InterestCalculator() {
         <div className="grid sm:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Current balance (RM)
+              Current balance ({currencyLabel(currency)})
             </Label>
             <Input
               type="number"
@@ -91,7 +91,7 @@ export function InterestCalculator() {
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-              Min. monthly payment (RM)
+              Min. monthly payment ({currencyLabel(currency)})
             </Label>
             <Input
               type="number"
@@ -163,8 +163,8 @@ export function InterestCalculator() {
                 className="**:data-[slot=slider-thumb]:bg-[#FFD000] **:data-[slot=slider-thumb]:border-[#FFD000] **:data-[slot=track-range]:bg-[#FFD000]"
               />
               <div className="flex justify-between text-xs text-muted-foreground mt-1.5">
-                <span>RM 0</span>
-                <span>RM {Math.min(5000, Math.round(parseFloat(balance) / 2) || 2000).toLocaleString()}</span>
+                <span>{formatMoney(0, currency, { decimals: 0 })}</span>
+                <span>{formatMoney(Math.min(5000, Math.round(parseFloat(balance) / 2) || 2000), currency, { decimals: 0 })}</span>
               </div>
             </div>
 

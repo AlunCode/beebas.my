@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { calculate } from '@/lib/calculator/engine'
 import type { Strategy } from '@/lib/calculator/types'
 import type { Database } from '@/types/database'
+import { useDisplayCurrency } from '@/components/currency-provider'
+import { formatMoney, currencyLabel, type DisplayCurrency } from '@/lib/currency/display'
 
 type DebtRow = Database['public']['Tables']['debts']['Row']
 
@@ -53,12 +55,13 @@ function downloadCSV(rows: string[][], filename: string) {
   URL.revokeObjectURL(url)
 }
 
-function generateDebtSummaryCSV(debts: DebtRow[]): string[][] {
+function generateDebtSummaryCSV(debts: DebtRow[], currency: DisplayCurrency): string[][] {
+  const label = currencyLabel(currency)
   const rows: string[][] = []
   rows.push(['Beebas Debt Summary'])
   rows.push(['Generated', today()])
   rows.push([])
-  rows.push(['Name', 'Type', 'Balance (RM)', 'Interest Rate (%)', 'Min Payment (RM)', 'Custom Category'])
+  rows.push(['Name', 'Type', `Balance (${label})`, 'Interest Rate (%)', `Min Payment (${label})`, 'Custom Category'])
   for (const d of debts) {
     rows.push([
       d.name,
@@ -82,24 +85,27 @@ function generatePayoffScheduleCSV(
   debts: DebtRow[],
   strategy: Strategy,
   extraPayment: number,
+  currency: DisplayCurrency,
 ) {
+  const money = (n: number) => formatMoney(n, currency, { decimals: 2 })
+  const label = currencyLabel(currency)
   const result = calculate({ debts: debts.map(toCalcDebt), extraPayment, strategy })
   const rows: string[][] = []
   rows.push(['Beebas Payoff Schedule'])
   rows.push(['Generated', today()])
   rows.push(['Strategy', strategy.charAt(0).toUpperCase() + strategy.slice(1)])
-  if (extraPayment > 0) rows.push(['Extra Payment', `RM ${fmt(extraPayment)}/mo`])
+  if (extraPayment > 0) rows.push(['Extra Payment', `${money(extraPayment)}/mo`])
   rows.push([])
 
   // Summary
   const totalBalance = debts.reduce((s, d) => s + d.balance, 0)
   rows.push(['--- Summary ---'])
-  rows.push(['Total Debt', `RM ${fmt(totalBalance)}`])
+  rows.push(['Total Debt', `${money(totalBalance)}`])
   rows.push(['Debt-Free Date', monthLabel(result.debtFreeDate)])
   rows.push(['Months to Freedom', `${result.debtFreeMonths}`])
-  rows.push(['Total Interest Paid', `RM ${fmt(result.totalInterestPaid)}`])
-  rows.push(['Interest Saved vs Minimum', `RM ${fmt(result.interestSavedVsMinimum)}`])
-  rows.push(['Total Amount Paid', `RM ${fmt(result.totalAmountPaid)}`])
+  rows.push(['Total Interest Paid', `${money(result.totalInterestPaid)}`])
+  rows.push(['Interest Saved vs Minimum', `${money(result.interestSavedVsMinimum)}`])
+  rows.push(['Total Amount Paid', `${money(result.totalAmountPaid)}`])
   rows.push([])
   rows.push(['--- Assumptions ---'])
   for (const a of result.assumptions) rows.push([a])
@@ -108,7 +114,7 @@ function generatePayoffScheduleCSV(
 
   // Monthly schedule
   rows.push(['--- Monthly Schedule ---'])
-  rows.push(['Month', 'Date', 'Total Balance (RM)', 'Interest This Month (RM)', 'Total Payment (RM)'])
+  rows.push(['Month', 'Date', `Total Balance (${label})`, `Interest This Month (${label})`, `Total Payment (${label})`])
   for (const m of result.months) {
     const totalPaid = m.debts.reduce((s, d) => s + d.paid, 0)
     rows.push([
@@ -128,7 +134,10 @@ function generateFullPlanCSV(
   debts: DebtRow[],
   strategy: Strategy,
   extraPayment: number,
+  currency: DisplayCurrency,
 ) {
+  const money = (n: number) => formatMoney(n, currency, { decimals: 2 })
+  const label = currencyLabel(currency)
   const result = calculate({ debts: debts.map(toCalcDebt), extraPayment, strategy })
   const rows: string[][] = []
   const totalBalance = debts.reduce((s, d) => s + d.balance, 0)
@@ -137,17 +146,17 @@ function generateFullPlanCSV(
   rows.push(['Beebas — Debt Payoff Plan'])
   rows.push(['Generated', today()])
   rows.push(['Strategy', strategy.charAt(0).toUpperCase() + strategy.slice(1)])
-  if (extraPayment > 0) rows.push(['Extra Payment', `RM ${fmt(extraPayment)}/mo`])
+  if (extraPayment > 0) rows.push(['Extra Payment', `${money(extraPayment)}/mo`])
   rows.push([])
 
   // Summary
   rows.push(['--- Summary ---'])
-  rows.push(['Total Debt', `RM ${fmt(totalBalance)}`])
+  rows.push(['Total Debt', `${money(totalBalance)}`])
   rows.push(['Debt-Free Date', monthLabel(result.debtFreeDate)])
   rows.push(['Months to Freedom', `${result.debtFreeMonths}`])
-  rows.push(['Total Interest Paid', `RM ${fmt(result.totalInterestPaid)}`])
-  rows.push(['Interest Saved vs Minimum', `RM ${fmt(result.interestSavedVsMinimum)}`])
-  rows.push(['Total Amount Paid', `RM ${fmt(result.totalAmountPaid)}`])
+  rows.push(['Total Interest Paid', `${money(result.totalInterestPaid)}`])
+  rows.push(['Interest Saved vs Minimum', `${money(result.interestSavedVsMinimum)}`])
+  rows.push(['Total Amount Paid', `${money(result.totalAmountPaid)}`])
   rows.push([])
   rows.push(['--- Assumptions ---'])
   for (const a of result.assumptions) rows.push([a])
@@ -156,7 +165,7 @@ function generateFullPlanCSV(
 
   // Debts
   rows.push(['--- Your Debts ---'])
-  rows.push(['#', 'Name', 'Type', 'Balance (RM)', 'Interest Rate (%)', 'Min Payment (RM)', 'Custom Category'])
+  rows.push(['#', 'Name', 'Type', `Balance (${label})`, 'Interest Rate (%)', `Min Payment (${label})`, 'Custom Category'])
   for (let i = 0; i < debts.length; i++) {
     const d = debts[i]
     rows.push([
@@ -182,7 +191,7 @@ function generateFullPlanCSV(
 
   // Monthly schedule
   rows.push(['--- Monthly Schedule ---'])
-  rows.push(['Month', 'Date', 'Total Balance (RM)', 'Interest This Month (RM)', 'Total Payment (RM)'])
+  rows.push(['Month', 'Date', `Total Balance (${label})`, `Interest This Month (${label})`, `Total Payment (${label})`])
   for (const m of result.months) {
     const totalPaid = m.debts.reduce((s, d) => s + d.paid, 0)
     rows.push([
@@ -206,6 +215,7 @@ interface Props {
 }
 
 export function CsvExportButton({ debts, strategy, extraPayment }: Props) {
+  const currency = useDisplayCurrency()
   const [open, setOpen] = useState(false)
 
   function handleExport(type: 'summary' | 'schedule' | 'full') {
@@ -215,15 +225,15 @@ export function CsvExportButton({ debts, strategy, extraPayment }: Props) {
 
     switch (type) {
       case 'summary':
-        rows = generateDebtSummaryCSV(debts)
+        rows = generateDebtSummaryCSV(debts, currency)
         filename = `beebas-debt-summary-${date}.csv`
         break
       case 'schedule':
-        rows = generatePayoffScheduleCSV(debts, strategy, extraPayment)
+        rows = generatePayoffScheduleCSV(debts, strategy, extraPayment, currency)
         filename = `beebas-payoff-schedule-${date}.csv`
         break
       case 'full':
-        rows = generateFullPlanCSV(debts, strategy, extraPayment)
+        rows = generateFullPlanCSV(debts, strategy, extraPayment, currency)
         filename = `beebas-payoff-plan-${date}.csv`
         break
     }

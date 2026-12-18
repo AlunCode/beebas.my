@@ -5,7 +5,7 @@ import type { milestone_type } from '@/types/database'
 const BADGES: { type: milestone_type; emoji: string; name: string; desc: string }[] = [
   { type: 'first_debt_paid',  emoji: '🎯', name: 'First Victory',   desc: 'Paid off your first debt' },
   { type: 'halfway_point',    emoji: '⚡', name: 'Halfway There',   desc: 'Cleared 50% of total debt' },
-  { type: 'all_debts_paid',   emoji: '🏆', name: 'Debt Free!',      desc: 'Paid off every last ringgit' },
+  { type: 'all_debts_paid',   emoji: '🏆', name: 'Debt Free!',      desc: 'Paid off every last cent' },
   { type: 'streak_3_months',  emoji: '🔥', name: 'Hot Streak',      desc: '3 months of payments' },
   { type: 'streak_6_months',  emoji: '🌟', name: 'On a Roll',       desc: '6 months of payments' },
   { type: 'streak_12_months', emoji: '👑', name: 'Unstoppable',     desc: '12 months of payments' },

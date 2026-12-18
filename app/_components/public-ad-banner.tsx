@@ -16,7 +16,7 @@ const SLOTS: Record<string, string | undefined> = {
 
 const PLACEHOLDER = {
   icon: '💳',
-  text: "Balance transfer at 0% for 12 months — compare Malaysia's best offers.",
+  text: "Balance transfer at 0% for 12 months — compare the best offers.",
 }
 
 export function PublicAdBanner({ slot = 'public', className = '' }: PublicAdBannerProps) {

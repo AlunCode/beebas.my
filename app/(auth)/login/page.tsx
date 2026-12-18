@@ -32,7 +32,7 @@ export default async function LoginPage({
             <span className="text-[#FFD000]">Get debt-free.</span>
           </p>
           <p className="text-white/40 text-sm leading-relaxed">
-            Malaysia's first debt snowball tracker — built by someone who's been there.
+            The debt snowball tracker — built by someone who's been there.
           </p>
         </div>
         <p className="text-white/20 text-xs">© 2026 Beebas</p>

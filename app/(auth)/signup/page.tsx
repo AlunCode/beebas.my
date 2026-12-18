@@ -35,7 +35,7 @@ export default async function SignupPage({
             {[
               { icon: '📊', text: 'Snowball & avalanche calculator' },
               { icon: '📅', text: 'See your exact debt-free date' },
-              { icon: '🇲🇾', text: 'Built for Malaysia — PTPTN, AEON & more' },
+              { icon: '🌍', text: 'Works with any currency — cards, loans & more' },
             ].map(({ icon, text }) => (
               <div key={text} className="flex items-center gap-3">
                 <span className="text-lg">{icon}</span>
