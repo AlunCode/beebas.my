@@ -151,13 +151,11 @@ export default async function PricingPage() {
   const proStatuses = ['pro', 'pro_lifetime', 'planner_monthly', 'planner_annual']
   const isPro = proStatuses.includes(subscriptionStatus)
 
-  // Check lifetime plan availability
-  const { count: lifetimeCount } = await supabase
-    .from('users')
-    .select('id', { count: 'exact', head: true })
-    .eq('subscription_status', 'pro_lifetime')
-
-  const lifetimeSoldOut = (lifetimeCount ?? 0) >= 100
+  // R-40 (D-09): lifetime cap state — paid purchasers PLUS in-flight
+  // reservations (see get_lifetime_cap_state). Drives sold-out messaging.
+  const { data: capRows } = await supabase.rpc('get_lifetime_cap_state')
+  const cap = Array.isArray(capRows) ? capRows[0] : capRows
+  const lifetimeSoldOut = cap?.sold_out === true
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -297,6 +295,15 @@ export default async function PricingPage() {
             }
           />
         </div>
+
+        {/* R-40 (D-09): sold-out messaging when the lifetime cap is reached */}
+        {lifetimeSoldOut && (
+          <div className="mt-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              Pro Lifetime has sold out (first 100). Choose the annual plan for Pro access.
+            </p>
+          </div>
+        )}
 
         {/* FAQ */}
         <div className="max-w-3xl mx-auto mt-20">

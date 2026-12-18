@@ -56,14 +56,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Price ID required' }, { status: 400 })
     }
 
-    // Enforce lifetime plan limit (100 users max)
+    // R-40 (D-09): atomically reserve a lifetime slot. Counts paid lifetime
+    // purchasers PLUS in-flight checkout reservations under an advisory lock,
+    // so two concurrent checkouts at count 99 cannot both succeed. Replaces
+    // the racy read-then-check. Returns false when sold out.
     if (mode === 'payment') {
-      const { count } = await supabase
-        .from('users')
-        .select('id', { count: 'exact', head: true })
-        .eq('subscription_status', 'pro_lifetime')
-
-      if (count && count >= 100) {
+      const { data: reserved, error: reserveError } = await supabase.rpc(
+        'reserve_lifetime_slot',
+        { p_ttl_seconds: 86400 }
+      )
+      if (reserveError) {
+        console.error('[checkout] reserve_lifetime_slot failed:', reserveError.message)
+        return NextResponse.json(
+          { error: 'Unable to start checkout. Please try again.' },
+          { status: 500 }
+        )
+      }
+      if (reserved !== true) {
         return NextResponse.json(
           { error: 'Lifetime plan is sold out. Please choose the annual plan instead.' },
           { status: 400 }

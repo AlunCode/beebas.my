@@ -167,6 +167,35 @@ export interface Database {
         }
         Relationships: []
       }
+      lifetime_reservations: {
+        Row: {
+          id: string
+          user_id: string
+          created_at: string
+          expires_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          created_at?: string
+          expires_at: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          created_at?: string
+          expires_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'lifetime_reservations_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'users'
+            referencedColumns: ['id']
+          }
+        ]
+      }
       digest_sends: {
         Row: {
           user_id: string
@@ -473,6 +502,27 @@ export interface Database {
       rate_limit_hit: {
         Args: { p_key: string; p_limit: number; p_window_sec: number }
         Returns: { allowed: boolean; retry_after_sec: number }[]
+      }
+      reserve_lifetime_slot: {
+        Args: { p_ttl_seconds?: number }
+        Returns: boolean
+      }
+      confirm_lifetime_reservation: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      release_lifetime_reservation: {
+        Args: { p_user_id: string }
+        Returns: void
+      }
+      get_lifetime_cap_state: {
+        Args: Record<string, never>
+        Returns: {
+          lifetime_purchasers: number
+          inflight_reservations: number
+          remaining: number
+          sold_out: boolean
+        }[]
       }
     }
     CompositeTypes: Record<string, never>
