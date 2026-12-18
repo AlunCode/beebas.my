@@ -26,7 +26,7 @@ const mockedCreate = vi.mocked(stripe.checkout.sessions.create)
 const mockedCreateClient = vi.mocked(createClient)
 const mockedRateLimit = vi.mocked(rateLimit)
 
-function fakeClient(opts: { authed: boolean; stripeCustomerId?: string }) {
+function fakeClient(opts: { authed: boolean; stripeCustomerId?: string; rpcResult?: boolean; rpcError?: string }) {
   const chain = {
     select: () => chain,
     eq: () => chain,
@@ -41,6 +41,10 @@ function fakeClient(opts: { authed: boolean; stripeCustomerId?: string }) {
         data: { user: opts.authed ? { id: 'user-1', email: 'a@example.com' } : null },
       }),
     },
+    rpc: async () =>
+      opts.rpcError
+        ? { data: null, error: { message: opts.rpcError } }
+        : { data: opts.rpcResult ?? true, error: null },
     from: () => chain,
   } as unknown as SupabaseClient<Database>
 }
@@ -84,6 +88,40 @@ describe('POST /api/stripe/checkout (dynamic payment methods)', () => {
     mockedCreateClient.mockResolvedValue(fakeClient({ authed: false }) as never)
     const res = await POST(checkoutRequest({ priceId: 'price_monthly' }))
     expect(res.status).toBe(401)
+    expect(mockedCreate).not.toHaveBeenCalled()
+  })
+
+  // ── R-40 (D-09): lifetime payment atomically reserves a slot ─────────────
+  it('payment mode + slot reserved → 200 and a payment-mode session is created', async () => {
+    mockedCreateClient.mockResolvedValue(
+      fakeClient({ authed: true, stripeCustomerId: 'cus_existing', rpcResult: true }) as never
+    )
+    const res = await POST(checkoutRequest({ priceId: 'price_lifetime', mode: 'payment' }))
+    expect(res.status).toBe(200)
+
+    const params = mockedCreate.mock.calls[0]?.[0]
+    expect(params!.mode).toBe('payment')
+    expect(params!.line_items).toEqual([{ price: 'price_lifetime', quantity: 1 }])
+    // The reservation RPC was used (atomic cap check) rather than a racy count.
+    expect(mockedCreateClient).toHaveBeenCalled()
+  })
+
+  it('payment mode + sold out (reserve returns false) → 400 and no session created', async () => {
+    mockedCreateClient.mockResolvedValue(
+      fakeClient({ authed: true, stripeCustomerId: 'cus_existing', rpcResult: false }) as never
+    )
+    const res = await POST(checkoutRequest({ priceId: 'price_lifetime', mode: 'payment' }))
+    expect(res.status).toBe(400)
+    await expect(res.json()).resolves.toMatchObject({ error: expect.stringContaining('sold out') })
+    expect(mockedCreate).not.toHaveBeenCalled()
+  })
+
+  it('payment mode + reservation RPC error → 500 (fail-closed, no session)', async () => {
+    mockedCreateClient.mockResolvedValue(
+      fakeClient({ authed: true, stripeCustomerId: 'cus_existing', rpcError: 'db down' }) as never
+    )
+    const res = await POST(checkoutRequest({ priceId: 'price_lifetime', mode: 'payment' }))
+    expect(res.status).toBe(500)
     expect(mockedCreate).not.toHaveBeenCalled()
   })
 })

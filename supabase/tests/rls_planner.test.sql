@@ -15,6 +15,9 @@ select tests.create_user('r13-p1@example.com') as p1 \gset
 select tests.create_user('r13-p2@example.com') as p2 \gset
 select tests.create_user('r13-u@example.com')  as u  \gset
 
+-- Individual user is pro so UPDATE/DELETE own debts are allowed (R-39 blocks free/cancelled edits).
+update public.users set subscription_status = 'pro' where id = :'u';
+
 select gen_random_uuid() as c1 \gset
 select gen_random_uuid() as c2 \gset
 select gen_random_uuid() as d1 \gset

@@ -42,10 +42,29 @@ export async function POST(request: NextRequest) {
   // in process-event.ts; the route only verifies the signature and maps the
   // outcome to an HTTP status (500 → Stripe retries).
   const supabase = getAdminClient()
+  // R-40 (D-09): wire the lifetime cap to the admin client so the webhook
+  // enforces the first-100 cap on confirmation and frees slots on expiry.
+  const lifetimeCap = {
+    confirm: async (userId: string): Promise<boolean> => {
+      const { data, error } = await supabase.rpc('confirm_lifetime_reservation', {
+        p_user_id: userId,
+      })
+      if (error) throw new Error(error.message)
+      return data === true
+    },
+    release: async (userId: string): Promise<void> => {
+      const { error } = await supabase.rpc('release_lifetime_reservation', {
+        p_user_id: userId,
+      })
+      if (error) throw new Error(error.message)
+    },
+  }
+
   const result = await processStripeEvent(event, {
     store: createSupabaseEventStore(supabase),
     userStore: createSupabaseUserStore(supabase),
     stripe,
+    lifetimeCap,
   })
 
   // R-35 (AP-24 / H12): tag webhook processing failures for Sentry —

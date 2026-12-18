@@ -3,8 +3,9 @@ import { calculate } from '../engine'
 import type { CalculatorInput, Debt } from '../types'
 
 /**
- * R-23 (AP-17 approved): excess-fund cascade (H5) + D-07 budget rule (option a).
+ * R-23 (AP-17 approved): excess-fund cascade (H5) + D-07 budget rule (option b).
  * Payment order: interest → minimums → extra to priority → cascade on clear → rollover.
+ * When budget < Σ minimums: scale proportionally to budget + BUDGET_BELOW_MINIMUMS.
  */
 
 const START = new Date('2026-01-01')
@@ -90,8 +91,8 @@ describe('R-23 mid-month cascade (H5 fix)', () => {
   })
 })
 
-describe('R-23 D-07: budget below / equal to minimums (option a)', () => {
-  it('#5 budget < Σ minimums → minimums paid in full + BUDGET_BELOW_MINIMUMS warning', () => {
+describe('R-23 D-07: budget below / equal to minimums (option b)', () => {
+  it('#5 budget < Σ minimums → proportional scaling + BUDGET_BELOW_MINIMUMS warning', () => {
     const r = calculate(
       input(
         [
@@ -99,11 +100,14 @@ describe('R-23 D-07: budget below / equal to minimums (option a)', () => {
           { id: 'b', name: 'B', balance: 2000, interestRate: 0, minimumPayment: 150 },
         ],
         0,
-        200 // Σ mins = 250
+        200 // Σ mins = 250, budget = 200
       )
     )
     expect(r.warnings.map((w) => w.code)).toContain('BUDGET_BELOW_MINIMUMS')
-    expect(r.months[0].debts.reduce((s, d) => s + d.paid, 0)).toBe(250)
+    // Proportional: A gets 200×100/250=80, B gets 200×150/250=120
+    expect(r.months[0].debts.find((d) => d.debtId === 'a')!.paid).toBe(80)
+    expect(r.months[0].debts.find((d) => d.debtId === 'b')!.paid).toBe(120)
+    expect(r.months[0].debts.reduce((s, d) => s + d.paid, 0)).toBe(200)
   })
 
   it('#6 budget = Σ minimums → identical to minimum-only schedule', () => {

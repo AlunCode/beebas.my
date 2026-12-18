@@ -34,6 +34,52 @@ hand-written pages) and not in another repository. Recorded as
 - If it is ever built: it must only open PRs; **never auto-publish**
   financial content (Blueprint §13.3 — human fact-check mandatory).
 
+## R-40 addendum — lifetime first-100 cap (implemented 2026-12-18)
+
+**Status:** ✅ Implemented and verified. D-09 was already APPROVED (2026-12-18),
+which unblocked R-40 (R-41 remains blocked by R-34 AP-26 + planner interviews
++ consent/audit design — see plan Phase 6 table).
+
+**What changed**
+- New migration `20261219_lifetime_first100_cap.sql`: `lifetime_reservations`
+  table (RLS, no policies; SECURITY DEFINER access) + `reserve_lifetime_slot`
+  (auth.uid()-scoped, `pg_advisory_xact_lock`, counts purchasers + in-flight),
+  `confirm_lifetime_reservation` (webhook re-check, idempotent, strict refuse
+  when full), `release_lifetime_reservation` (expired session), and
+  `get_lifetime_cap_state` (read-only aggregate for pricing).
+- `app/api/stripe/checkout/route.ts`: payment mode now calls
+  `reserve_lifetime_slot` (atomic) instead of the racy read-then-count; false → 400 sold out; RPC error → 500 fail-closed.
+- `lib/billing/process-event.ts` + `app/api/stripe/webhook/route.ts`:
+  `checkout.session.completed` (paid) confirms the reservation before granting;
+  `checkout.session.expired` releases it early. `lifetimeCap` is optional in
+  `ProcessDeps` (wired by the webhook route in production; legacy unit tests
+  without it exercise the old path).
+- `app/pricing/page.tsx`: uses `get_lifetime_cap_state` and shows sold-out
+  messaging (lifetime card hidden) when the cap is reached.
+
+**Tests (all green)**
+- `supabase/tests/lifetime_cap.test.sql` (17 assertions): boundary 99→reserve ok /
+  100→denied; in-flight counting; expired reservation not counted; one
+  reservation per caller; confirm clears + idempotent + refuses when full;
+  cap-state view; structural advisory-lock assertion; anon executable.
+- `supabase/tests/lifetime_cap_concurrency.test.sql` (genuine two-session race
+  via dblink): 2 concurrent reserves at count 99 → exactly one wins, no oversell.
+- `lib/billing/__tests__/process-event.test.ts`: cap refuses (not granted, ignored, alert, no email) / confirms (granted, one email) / expired releases.
+- `app/api/stripe/checkout/__tests__/route.test.ts`: payment mode reserved → 200; sold out → 400 no session; RPC error → 500.
+
+**Evidence:** `supabase test db` → 340 pass (24 files, idempotent across runs);
+`npx vitest run` → 285 pass; `tsc --noEmit` clean; `npm run lint` 0 errors
+(3 pre-existing warnings in `couple-mode.tsx`, not from this work);
+`npm run build` succeeds. Stack stopped after testing (RAM rule).
+
+**Residual risk / notes**
+- Abandoned lifetime checkouts hold a reservation until `checkout.session.expired`
+  or the 24h TTL (aligned with the default Stripe session lifetime). If the
+  owner wants faster slot release, shorten the Stripe session expiry and match
+  the reservation TTL (follow-up, not done here).
+- The strict-refuse path (confirm with no valid reservation AND cap full) is a
+  rare reconciliation edge; it alerts admin rather than overselling.
+
 ## Open items for the owner
 
 1. **V-05** — confirm no external caller of `/api/stripe/sync` (Vercel cron, scripts) → unblocks AP-05/R-08.

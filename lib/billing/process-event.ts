@@ -145,6 +145,20 @@ export type ProcessDeps = {
   }
   sendPaymentConfirmation?: SendPaymentConfirmation
   sendAdminAlert?: SendAdminAlert
+  /**
+   * R-40 (D-09): lifetime first-100 cap. Optional so unit tests that do not
+   * model the cap keep exercising the legacy path; the webhook route always
+   * wires it, so production enforces the cap on every lifetime payment.
+   */
+  lifetimeCap?: LifetimeCap
+}
+
+/** R-40 (D-09): lifetime reservation lifecycle (backed by the cap functions). */
+export type LifetimeCap = {
+  /** Re-check under the lock and clear the reservation; false if refused. */
+  confirm(userId: string): Promise<boolean>
+  /** Free the reservation early (expired/cancelled session). */
+  release(userId: string): Promise<void>
 }
 
 export type ProcessOutcome = {
@@ -524,6 +538,25 @@ async function handleEvent(
       // Subscriptions are owned by customer.subscription.* events.
       if (session.mode !== 'payment') break
 
+      // R-40 (D-09): enforce the lifetime cap on confirmation. When the cap
+      // module is wired (production), a missing/invalid reservation with the
+      // cap full refuses the grant. When absent (legacy unit tests), skip.
+      if (deps.lifetimeCap) {
+        const confirmed = await deps.lifetimeCap.confirm(userId)
+        if (!confirmed) {
+          console.warn(`[webhook] Lifetime cap refused reservation for ${userId} — not granting (R-40)`)
+          await sendLifecycleAlert(deps, event, {
+            action: 'alert_only',
+            objectId: session.id,
+            userId,
+            summary:
+              'Lifetime cap: reservation invalid at confirmation and cap full — not granted (R-40); reconcile manually.',
+          })
+          await store.markIgnored(event.id)
+          return { httpStatus: 200, outcome: 'ignored' }
+        }
+      }
+
       const proposed = statusFromCheckoutSession(session)
       const result = await applyStatusChange(userStore, userId, proposed)
       if (opts.firstDelivery ? result.applied : true) {
@@ -676,6 +709,18 @@ async function handleEvent(
         summary: 'Trial ending soon — logged only, no customer email (AP-09 / R-44).',
       })
       break
+    }
+
+    case 'checkout.session.expired': {
+      const session = event.data.object as Stripe.Checkout.Session
+      const userId = session.metadata?.supabase_user_id
+      // R-40 (D-09): free a lifetime slot early for an abandoned/cancelled
+      // payment session. Subscription sessions own no reservation.
+      if (session.mode === 'payment' && userId && deps.lifetimeCap) {
+        await deps.lifetimeCap.release(userId)
+      }
+      await store.markIgnored(event.id)
+      return { httpStatus: 200, outcome: 'ignored' }
     }
 
     default:

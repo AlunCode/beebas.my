@@ -152,6 +152,7 @@ function depsOf(args: {
   stripe?: ProcessDeps['stripe']
   send?: ProcessDeps['sendPaymentConfirmation']
   alert?: ProcessDeps['sendAdminAlert']
+  lifetimeCap?: ProcessDeps['lifetimeCap']
 }) {
   const sent: PaymentConfirmationInput[] = []
   const alerts: AdminAlertInput[] = []
@@ -174,8 +175,22 @@ function depsOf(args: {
       (async (input) => {
         alerts.push(input)
       }),
+    ...(args.lifetimeCap ? { lifetimeCap: args.lifetimeCap } : {}),
   }
   return { deps, sent, alerts }
+}
+
+/** R-40: controllable lifetime cap stub. */
+function makeLifetimeCap(opts: { confirmResult: boolean; confirmCalls: { n: number }; releaseCalls: { n: number } }) {
+  return {
+    async confirm() {
+      opts.confirmCalls.n++
+      return opts.confirmResult
+    },
+    async release() {
+      opts.releaseCalls.n++
+    },
+  }
 }
 
 function subEvent(partial: { eventId?: string; object?: Partial<Stripe.Subscription> } = {}): Stripe.Event {
@@ -446,6 +461,84 @@ describe('processStripeEvent (R-11)', () => {
     expect(sent[0].amount).toBe(80)
     expect(rows.get('evt_cs_1')?.status).toBe('processed')
     expect(user.calls.statusWrites).toBe(1)
+  })
+
+  // ── R-40 (D-09): lifetime first-100 cap on webhook confirmation ──────────
+
+  function checkoutExpiredEvent(eventId = 'evt_cs_exp'): Stripe.Event {
+    return {
+      id: eventId,
+      object: 'event',
+      type: 'checkout.session.expired',
+      livemode: false,
+      data: {
+        object: { id: 'cs_exp', mode: 'payment', metadata: { supabase_user_id: 'user_1' } },
+      },
+    } as unknown as Stripe.Event
+  }
+
+  it('R-40: lifetime payment refused by the cap → not granted, ignored, alert, no email', async () => {
+    const { store, rows } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'user@example.com' })
+    const confirmCalls = { n: 0 }
+    const releaseCalls = { n: 0 }
+    const { deps, sent, alerts } = depsOf({
+      store,
+      userStore: user.store,
+      lifetimeCap: makeLifetimeCap({ confirmResult: false, confirmCalls, releaseCalls }),
+    })
+
+    const result = await processStripeEvent(checkoutEvent(), deps)
+
+    expect(result.outcome).toBe('ignored')
+    expect(user.state.status).toBe('free') // not granted
+    expect(user.calls.statusWrites).toBe(0)
+    expect(sent).toHaveLength(0) // no payment confirmation
+    expect(confirmCalls.n).toBe(1)
+    expect(alerts).toHaveLength(1) // admin alerted to reconcile
+    expect(alerts[0].summary).toContain('Lifetime cap')
+    expect(rows.get('evt_cs_1')?.status).toBe('ignored')
+  })
+
+  it('R-40: lifetime payment confirmed by the cap → granted, one email', async () => {
+    const { store, rows } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'user@example.com' })
+    const confirmCalls = { n: 0 }
+    const { deps, sent } = depsOf({
+      store,
+      userStore: user.store,
+      lifetimeCap: makeLifetimeCap({ confirmResult: true, confirmCalls, releaseCalls: { n: 0 } }),
+    })
+
+    const result = await processStripeEvent(checkoutEvent(), deps)
+
+    expect(result.outcome).toBe('processed')
+    expect(user.state.status).toBe('pro_lifetime')
+    expect(sent).toHaveLength(1)
+    expect(sent[0].planType).toBe('lifetime')
+    expect(confirmCalls.n).toBe(1)
+    expect(rows.get('evt_cs_1')?.status).toBe('processed')
+  })
+
+  it('R-40: checkout.session.expired releases the reservation and is ignored', async () => {
+    const { store, rows } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'user@example.com' })
+    const confirmCalls = { n: 0 }
+    const releaseCalls = { n: 0 }
+    const { deps, sent } = depsOf({
+      store,
+      userStore: user.store,
+      lifetimeCap: makeLifetimeCap({ confirmResult: true, confirmCalls, releaseCalls }),
+    })
+
+    const result = await processStripeEvent(checkoutExpiredEvent(), deps)
+
+    expect(result.outcome).toBe('ignored')
+    expect(releaseCalls.n).toBe(1) // slot freed early
+    expect(confirmCalls.n).toBe(0) // no confirmation on expiry
+    expect(user.state.status).toBe('free')
+    expect(sent).toHaveLength(0)
+    expect(rows.get('evt_cs_exp')?.status).toBe('ignored')
   })
 
   it('extra: a stale received row (crashed attempt) is reprocessed', async () => {

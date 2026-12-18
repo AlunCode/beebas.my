@@ -188,9 +188,30 @@ function runSimulation(
           warnings.push({
             code: 'BUDGET_BELOW_MINIMUMS',
             message:
-              'Your stated monthly budget is below your total minimum payments. Minimums are still paid in full; no extra was applied.',
+              'Your stated monthly budget is below your total minimum payments. Payments are scaled proportionally to your budget.',
           })
           budgetWarningEmitted = true
+        }
+        // R-23 / D-07 option (b): scale each minimum proportionally to fit budget
+        // Largest remainder method so total equals budgetSen exactly
+        const n = remaining.length
+        const baseShares = minPaidSen.map((m) =>
+          Number((BigInt(m) * BigInt(monthlyBudgetSen)) / BigInt(sumMinsSen))
+        )
+        const remainders = minPaidSen.map((m) =>
+          Number(BigInt(m) * BigInt(monthlyBudgetSen) % BigInt(sumMinsSen))
+        )
+        const baseTotal = baseShares.reduce((s, v) => s + v, 0)
+        let leftover = monthlyBudgetSen - baseTotal
+        const order = [...Array(n).keys()].sort((a, b) => remainders[b] - remainders[a])
+        for (let i = 0; i < n && leftover > 0; i++) {
+          baseShares[order[i]] += 1
+          leftover -= 1
+        }
+        // Cap each proportional payment at what the debt can pay (balance after interest)
+        for (let i = 0; i < n; i++) {
+          const payable = remaining[i].balanceSen
+          minPaidSen[i] = Math.min(baseShares[i], payable)
         }
         extraLeftSen = 0
       } else {

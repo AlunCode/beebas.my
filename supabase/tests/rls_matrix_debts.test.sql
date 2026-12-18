@@ -16,6 +16,9 @@ select tests.create_user('rlsd-other@example.com')   as other_id   \gset
 select tests.create_user('rlsd-partner@example.com') as partner_id \gset
 select tests.create_user('rlsd-planner@example.com') as planner_id \gset
 
+-- Owner is pro so UPDATE/DELETE own debts are allowed (R-39 blocks free/cancelled edits).
+update public.users set subscription_status = 'pro' where id = :'owner_id';
+
 update public.users set partner_id = :'partner_id' where id = :'owner_id';
 update public.users set partner_id = :'owner_id' where id = :'partner_id';
 

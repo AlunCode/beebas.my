@@ -106,19 +106,21 @@ select throws_ok(
   'A3a: cancelled user with 5 debts INSERT raises'
 );
 
--- ── A3b: UPDATE of existing debt still succeeds (D-03 guard = R-39) ───────
-select lives_ok(
+-- ── A3b: UPDATE of existing debt now DENIED for cancelled (R-39 D-03 guard) ─
+select throws_ok(
   format(
     'update public.debts set name = %L where user_id = %L and name = %L',
     'K1-edited', :'c5_id', 'K1'),
-  'A3b: cancelled user UPDATE of existing debt succeeds (edit guard deferred to R-39)'
+  '42501',
+  null,
+  'A3b: cancelled user UPDATE of existing debt → denied (R-39 D-03 block)'
 );
 
 -- ── A3c: DELETE of existing debt still succeeds ───────────────────────────
 select lives_ok(
   format(
     'delete from public.debts where user_id = %L and name = %L',
-    :'c5_id', 'K1-edited'),
+    :'c5_id', 'K1'),
   'A3c: cancelled user DELETE of existing debt succeeds'
 );
 
