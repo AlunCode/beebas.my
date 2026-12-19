@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { recordPayment } from '@/app/actions/debts'
 import { useToast } from './toast-provider'
-import { MILESTONE_TOASTS } from './milestone-toasts'
+import { useMilestoneToasts } from './milestone-toasts'
 import { useDisplayCurrency } from '@/components/currency-provider'
 import { currencyLabel } from '@/lib/currency/display'
 
@@ -26,7 +27,9 @@ export function RecordPaymentForm({
   const [note, setNote] = useState('')
   const [pending, startTransition] = useTransition()
   const { toast } = useToast()
+  const t = useTranslations('DashboardExtra')
   const currency = useDisplayCurrency()
+  const milestoneToasts = useMilestoneToasts()
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -38,10 +41,10 @@ export function RecordPaymentForm({
         toast(result.error, 'error')
         return
       }
-      toast(`Payment recorded for "${debtName}"`)
+      toast(t('paymentRecorded', { debt: debtName }))
       // D-15 / R-31: streak badges may have been earned by this payment.
       result.milestones?.forEach((type, i) => {
-        setTimeout(() => toast(MILESTONE_TOASTS[type]), (i + 1) * 700)
+        setTimeout(() => toast(milestoneToasts[type]), (i + 1) * 700)
       })
       setAmount('')
       setNote('')
@@ -52,9 +55,7 @@ export function RecordPaymentForm({
   return (
     <form onSubmit={handleSubmit} className="mt-3 border-t border-gray-100 pt-3 space-y-2">
       <p className="text-xs text-muted-foreground">
-        Records payment history for{' '}
-        <span className="font-semibold text-[#1C1C1C]">{debtName}</span> — the balance is not
-        changed automatically (manual balance model); edit the debt to update it.
+        {t('paymentIntro', { debt: debtName })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -62,16 +63,16 @@ export function RecordPaymentForm({
           inputMode="decimal"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          placeholder={`Amount (${currencyLabel(currency)})`}
-          aria-label="Payment amount"
+          placeholder={t('paymentAmountPlaceholder', { currency: currencyLabel(currency) })}
+          aria-label={t('paymentAmountLabel')}
           className="h-9 w-32 rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFD000]"
         />
         <input
           type="text"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Note (optional)"
-          aria-label="Payment note"
+          placeholder={t('paymentNotePlaceholder')}
+          aria-label={t('paymentNoteLabel')}
           maxLength={200}
           className="h-9 flex-1 min-w-[160px] rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFD000]"
         />
@@ -80,7 +81,7 @@ export function RecordPaymentForm({
           disabled={pending}
           className="h-9 rounded-xl bg-[#1C1C1C] hover:bg-black text-white font-bold border-0 shadow-none text-sm px-4"
         >
-          {pending ? 'Saving…' : 'Save payment'}
+          {pending ? t('paymentSaving') : t('paymentSave')}
         </Button>
         <Button
           type="button"
@@ -89,7 +90,7 @@ export function RecordPaymentForm({
           disabled={pending}
           className="h-9 rounded-xl text-sm font-medium"
         >
-          Cancel
+{t('paymentCancel')}
         </Button>
       </div>
     </form>

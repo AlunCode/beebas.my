@@ -1,9 +1,11 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useTranslations } from 'next-intl'
 import { logout } from '@/lib/auth/actions'
 
 export function LogoutButton() {
+  const t = useTranslations('DashboardExtra')
   const [confirming, setConfirming] = useState(false)
   const [isPending, startTransition] = useTransition()
 
@@ -20,7 +22,7 @@ export function LogoutButton() {
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
         </svg>
-        Logging out…
+        {t('loggingOut')}
       </span>
     )
   }
@@ -28,18 +30,18 @@ export function LogoutButton() {
   if (confirming) {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-xs text-white/40 hidden sm:block">Log out?</span>
+        <span className="text-xs text-white/40 hidden sm:block">{t('logOutConfirm')}</span>
         <button
           onClick={() => setConfirming(false)}
           className="text-xs text-white/50 hover:text-white/80 transition-colors"
         >
-          Cancel
+          {t('cancel')}
         </button>
         <button
           onClick={handleConfirm}
           className="text-xs bg-red-500/20 hover:bg-red-500/30 text-red-400 font-semibold px-2.5 py-1 rounded-lg transition-colors"
         >
-          Yes, log out
+          {t('yesLogOut')}
         </button>
       </div>
     )
@@ -50,7 +52,7 @@ export function LogoutButton() {
       onClick={() => setConfirming(true)}
       className="text-xs border border-white/20 text-white/70 hover:bg-white/10 hover:text-white transition-colors px-2.5 py-1 rounded-lg"
     >
-      Log out
+      {t('logOut')}
     </button>
   )
 }

@@ -3,7 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { safeRedirectPath } from '@/lib/auth/redirect'
-import { getCurrentLocale, localizePath } from '@/lib/i18n/path'
+import { getCurrentLocale } from '@/lib/i18n/locale-server'
+import { localizePath } from '@/lib/i18n/path'
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)

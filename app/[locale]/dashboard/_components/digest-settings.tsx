@@ -1,6 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
+import { useTranslations } from 'next-intl'
 import { setDigestOptOut } from '@/app/actions/digest'
 import { useToast } from './toast-provider'
 
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function DigestSettings({ optedOut }: Props) {
+  const t = useTranslations('DashboardExtra')
   const [pending, startTransition] = useTransition()
   const { toast } = useToast()
 
@@ -18,7 +20,7 @@ export function DigestSettings({ optedOut }: Props) {
       if (result.error) {
         toast(result.error, 'error')
       } else {
-        toast(optedOut ? 'Monthly digest re-enabled' : 'Monthly digest disabled')
+        toast(optedOut ? t('digestEnabledToast') : t('digestDisabledToast'))
       }
     })
   }
@@ -26,11 +28,9 @@ export function DigestSettings({ optedOut }: Props) {
   return (
     <div className="rounded-2xl bg-white border border-gray-100 shadow-sm px-5 py-4 flex items-center justify-between gap-4">
       <div>
-        <p className="font-bold text-[#1C1C1C] text-sm">📧 Monthly email digest</p>
+        <p className="font-bold text-[#1C1C1C] text-sm">{t('digestTitle')}</p>
         <p className="text-xs text-muted-foreground mt-0.5">
-          {optedOut
-            ? 'You are not receiving monthly progress emails.'
-            : 'We send a progress summary on the 1st of each month.'}
+          {optedOut ? t('digestOptedOut') : t('digestActive')}
         </p>
       </div>
       <button
@@ -42,7 +42,7 @@ export function DigestSettings({ optedOut }: Props) {
             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
         }`}
       >
-        {pending ? '…' : optedOut ? 'Re-enable' : 'Disable'}
+        {pending ? '…' : optedOut ? t('digestEnable') : t('digestDisable')}
       </button>
     </div>
   )

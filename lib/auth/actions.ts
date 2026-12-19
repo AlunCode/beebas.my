@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { safeRedirectPath } from '@/lib/auth/redirect'
 import { rateLimit, getClientIp, rateLimitMessage } from '@/lib/security/rate-limit'
 import { validatePassword } from '@/lib/auth/password'
-import { getCurrentLocale } from '@/lib/i18n/path'
+import { getCurrentLocale } from '@/lib/i18n/locale-server'
 import { localizePath } from '@/lib/i18n/path'
 
 export async function login(formData: FormData) {

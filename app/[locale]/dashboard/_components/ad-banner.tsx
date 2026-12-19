@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -30,6 +31,7 @@ const PUBLISHER_ID = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID
  *   - Remove this component entirely — Google handles placement
  */
 export function AdBanner({ slot, adSlot }: AdBannerProps) {
+  const t = useTranslations('DashboardExtra')
   const showReal = Boolean(PUBLISHER_ID && adSlot)
 
   useEffect(() => {
@@ -69,10 +71,10 @@ export function AdBanner({ slot, adSlot }: AdBannerProps) {
           </div>
           <div className="flex-1 min-w-0 text-center sm:text-left">
             <p className="font-bold text-[#1C1C1C] text-sm">
-              Balance transfer at 0% for 12 months
+              {t('adMidTitle')}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Move your credit card debt and pay zero interest while you pay it down.
+              {t('adMidText')}
             </p>
           </div>
           <a
@@ -81,7 +83,7 @@ export function AdBanner({ slot, adSlot }: AdBannerProps) {
             rel="noopener noreferrer sponsored"
             className={cn(buttonVariants({ size: 'sm' }), 'shrink-0 rounded-lg bg-[#1C1C1C] hover:bg-black text-white font-bold border-0 shadow-none text-xs')}
           >
-            Learn more →
+            {t('adMidCta')}
           </a>
         </div>
       ) : (
@@ -92,10 +94,10 @@ export function AdBanner({ slot, adSlot }: AdBannerProps) {
           </div>
           <div className="flex-1 min-w-0 text-center sm:text-left">
             <p className="font-bold text-[#1C1C1C] text-sm">
-              Grow your emergency fund while paying debt
+              {t('adBottomTitle')}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              High-yield savings accounts with up to 4% p.a. — no lock-in period.
+              {t('adBottomText')}
             </p>
           </div>
           <a
@@ -104,16 +106,16 @@ export function AdBanner({ slot, adSlot }: AdBannerProps) {
             rel="noopener noreferrer sponsored"
             className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'shrink-0 rounded-lg font-bold text-xs')}
           >
-            Compare now →
+            {t('adBottomCta')}
           </a>
         </div>
       )}
 
       {/* Remove-ads nudge */}
       <div className="border-t border-gray-50 px-5 py-2 flex items-center justify-between bg-gray-50/60">
-        <p className="text-[11px] text-muted-foreground">Ads support the free plan</p>
+        <p className="text-[11px] text-muted-foreground">{t('adFooterNote')}</p>
         <Link href="/pricing" className="text-[11px] font-semibold text-[#1C1C1C] hover:underline">
-          Remove ads — upgrade to Pro →
+          {t('adFooterCta')}
         </Link>
       </div>
     </div>

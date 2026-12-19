@@ -10,7 +10,7 @@ import { useToast } from './toast-provider'
 import { EditDebtDialog } from './edit-debt-dialog'
 import { RecordPaymentForm } from './record-payment-form'
 import type { Database } from '@/types/database'
-import { MILESTONE_TOASTS } from './milestone-toasts'
+import { useMilestoneToasts } from './milestone-toasts'
 import { useDisplayCurrency } from '@/components/currency-provider'
 import { formatMoney } from '@/lib/currency/display'
 
@@ -35,6 +35,7 @@ export function DebtList({ debts, totalCount, isPro, currentUserId }: Props) {
   const { toast } = useToast()
   const t = useTranslations('DebtList')
   const td = useTranslations('DebtTypes')
+  const milestoneToasts = useMilestoneToasts()
   const currency = useDisplayCurrency()
   const fmt = (n: number) => formatMoney(n, currency, { decimals: 2 })
 
@@ -81,7 +82,7 @@ export function DebtList({ debts, totalCount, isPro, currentUserId }: Props) {
     setLocalTotalCount(prev => Math.max(0, prev - 1))
     toast(t('paid', { name }))
     result.milestones?.forEach((type, i) => {
-      setTimeout(() => toast(MILESTONE_TOASTS[type]), (i + 1) * 700)
+      setTimeout(() => toast(milestoneToasts[type]), (i + 1) * 700)
     })
   }
 

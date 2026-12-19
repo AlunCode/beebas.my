@@ -1,5 +1,3 @@
-import { cookies } from 'next/headers'
-
 import { routing } from '@/i18n/routing'
 
 export type Locale = (typeof routing.locales)[number]
@@ -36,11 +34,4 @@ export function localizePath(locale: Locale, path: string): string {
   if (path.startsWith('/ms/')) return path
   if (path.startsWith('/en/')) return `/${locale}${path.slice(4)}`
   return `/${locale}${path}`
-}
-
-/** Locale from the cookie set by middleware (used outside [locale]). */
-export async function getCurrentLocale(): Promise<Locale> {
-  const store = await cookies()
-  const value = store.get(LOCALE_COOKIE)?.value
-  return value && isLocale(value) ? value : defaultLocale()
 }
