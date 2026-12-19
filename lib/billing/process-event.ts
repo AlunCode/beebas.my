@@ -20,7 +20,7 @@
 import type Stripe from 'stripe'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
-import { getResend, buildPaymentConfirmationHtml, buildAdminAlertHtml } from '@/lib/email'
+import { getResend, buildPaymentConfirmationHtml, buildWelcomeHtml, buildTrialEndingHtml, buildAdminAlertHtml } from '@/lib/email'
 import {
   statusFromSubscription,
   statusFromCheckoutSession,
@@ -105,6 +105,60 @@ export const defaultSendPaymentConfirmation: SendPaymentConfirmation = async (in
   })
 }
 
+// R-44 (D-01): welcome + trial-ending customer emails.
+
+export type WelcomeEmailInput = {
+  to: string
+  planName: string
+  trialEndDate: string
+  trialDays: number
+}
+
+export type SendWelcomeEmail = (input: WelcomeEmailInput) => Promise<void>
+
+export const defaultSendWelcomeEmail: SendWelcomeEmail = async (input) => {
+  await getResend().emails.send({
+    from: 'Beebas <noreply@beebas.my>',
+    to: input.to,
+    subject: `Welcome to Beebas Pro! Your ${dataTrialDays(input.trialDays)}-day trial starts now`,
+    html: buildWelcomeHtml({
+      to: input.to,
+      planName: input.planName,
+      trialEndDate: input.trialEndDate,
+      trialDays: input.trialDays,
+    }),
+  })
+}
+
+export type TrialEndingEmailInput = {
+  to: string
+  planName: string
+  trialEndDate: string
+  daysLeft: number
+  billingPortalUrl: string
+}
+
+export type SendTrialEndingEmail = (input: TrialEndingEmailInput) => Promise<void>
+
+export const defaultSendTrialEndingEmail: SendTrialEndingEmail = async (input) => {
+  await getResend().emails.send({
+    from: 'Beebas <noreply@beebas.my>',
+    to: input.to,
+    subject: `Your Beebas Pro trial ends in ${input.daysLeft} days`,
+    html: buildTrialEndingHtml({
+      to: input.to,
+      planName: input.planName,
+      trialEndDate: input.trialEndDate,
+      daysLeft: input.daysLeft,
+      billingPortalUrl: input.billingPortalUrl,
+    }),
+  })
+}
+
+function dataTrialDays(n: number): string {
+  return n.toString()
+}
+
 // ---------- admin alerts (AP-09 lifecycle events) ----------
 
 export type AdminAlertInput = {
@@ -145,6 +199,13 @@ export type ProcessDeps = {
   }
   sendPaymentConfirmation?: SendPaymentConfirmation
   sendAdminAlert?: SendAdminAlert
+  /**
+   * R-44 (D-01): welcome + trial-ending customer emails. Optional so unit
+   * tests that do not model customer emails keep exercising the legacy path;
+   * the webhook route always wires them in production.
+   */
+  sendWelcomeEmail?: SendWelcomeEmail
+  sendTrialEndingEmail?: SendTrialEndingEmail
   /**
    * R-40 (D-09): lifetime first-100 cap. Optional so unit tests that do not
    * model the cap keep exercising the legacy path; the webhook route always
@@ -290,7 +351,7 @@ function subscriptionAmount(sub: Stripe.Subscription): number {
 }
 
 function subscriptionPlanName(sub: Stripe.Subscription): string {
-  return sub.items.data[0]?.price?.nickname || 'Pro'
+  return sub.items?.data[0]?.price?.nickname || 'Pro'
 }
 
 function nextBillingDate(sub: Stripe.Subscription): string {
@@ -495,6 +556,10 @@ async function handleEvent(
   const { store, userStore } = deps
   let confirmation: PaymentConfirmationInput | null = null
   let confirmationUserId: string | null = null
+  let welcomeEmail: WelcomeEmailInput | null = null
+  let welcomeEmailUserId: string | null = null
+  let trialEndingEmail: TrialEndingEmailInput | null = null
+  let trialEndingEmailUserId: string | null = null
 
   switch (event.type) {
     case 'customer.subscription.created':
@@ -511,6 +576,25 @@ async function handleEvent(
       const proposed = statusFromSubscription(subscription)
       const planType = subscription.metadata?.plan_type ?? null
       const result = await applyStatusChange(userStore, userId, proposed, { planType })
+
+      // R-44 (D-01): welcome email on trial start — only on created, only for
+      // trialing subscriptions, only on first delivery (idempotent).
+      if (event.type === 'customer.subscription.created' && subscription.status === 'trialing' && opts.firstDelivery) {
+        const trialEnd = subscription.trial_end
+        if (typeof trialEnd === 'number') {
+          const trialEndDate = new Date(trialEnd * 1000).toLocaleDateString('en-MY', {
+            year: 'numeric', month: 'long', day: 'numeric',
+          })
+          const trialDays = Math.ceil((trialEnd * 1000 - Date.now()) / 86_400_000)
+          welcomeEmailUserId = userId
+          welcomeEmail = {
+            to: '',
+            planName: subscriptionPlanName(subscription),
+            trialEndDate,
+            trialDays: Math.max(1, trialDays),
+          }
+        }
+      }
 
       // Fresh delivery emails only on an applied upgrade (routine active→active
       // updates must not email); a reprocessed row may email as long as the
@@ -695,7 +779,7 @@ async function handleEvent(
     }
 
     case 'customer.subscription.trial_will_end': {
-      // AP-09 / D-01: log + alert only; no customer email (R-44 if wanted).
+      // AP-09 / D-01: admin alert + customer email (R-44).
       const sub = event.data.object as Stripe.Subscription
       const userId = await resolveUserId(sub, deps.userStore)
       if (!userId) {
@@ -706,8 +790,24 @@ async function handleEvent(
         action: 'alert_only',
         objectId: sub.id,
         userId,
-        summary: 'Trial ending soon — logged only, no customer email (AP-09 / R-44).',
+        summary: 'Trial ending soon — customer email sent (R-44) + admin alert.',
       })
+
+      // R-44 (D-01): customer trial-ending email — only on first delivery.
+      if (opts.firstDelivery && typeof sub.trial_end === 'number') {
+        const trialEndDate = new Date(sub.trial_end * 1000).toLocaleDateString('en-MY', {
+          year: 'numeric', month: 'long', day: 'numeric',
+        })
+        const daysLeft = Math.ceil((sub.trial_end * 1000 - Date.now()) / 86_400_000)
+        trialEndingEmailUserId = userId
+        trialEndingEmail = {
+          to: '',
+          planName: subscriptionPlanName(sub),
+          trialEndDate,
+          daysLeft: Math.max(1, daysLeft),
+          billingPortalUrl: 'https://beebas.my/dashboard',
+        }
+      }
       break
     }
 
@@ -737,6 +837,28 @@ async function handleEvent(
       await send({ ...confirmation, to })
       await store.markEmailSent(event.id)
       console.log(`[webhook] Sent payment confirmation to ${to}`)
+    }
+  }
+
+  // R-44 (D-01): welcome email — idempotent via billing_events.email_sent.
+  if (welcomeEmail && welcomeEmailUserId && !(await store.isEmailSent(event.id))) {
+    const to = await userStore.getEmail(welcomeEmailUserId)
+    if (to) {
+      const send = deps.sendWelcomeEmail ?? defaultSendWelcomeEmail
+      await send({ ...welcomeEmail, to })
+      await store.markEmailSent(event.id)
+      console.log(`[webhook] Sent welcome email to ${to}`)
+    }
+  }
+
+  // R-44 (D-01): trial-ending email — idempotent via billing_events.email_sent.
+  if (trialEndingEmail && trialEndingEmailUserId && !(await store.isEmailSent(event.id))) {
+    const to = await userStore.getEmail(trialEndingEmailUserId)
+    if (to) {
+      const send = deps.sendTrialEndingEmail ?? defaultSendTrialEndingEmail
+      await send({ ...trialEndingEmail, to })
+      await store.markEmailSent(event.id)
+      console.log(`[webhook] Sent trial-ending email to ${to}`)
     }
   }
 

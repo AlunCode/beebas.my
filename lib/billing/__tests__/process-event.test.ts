@@ -15,6 +15,8 @@ import {
   type ProcessDeps,
   type PaymentConfirmationInput,
   type AdminAlertInput,
+  type WelcomeEmailInput,
+  type TrialEndingEmailInput,
 } from '../process-event'
 import type { SubscriptionStatus } from '../entitlement-status'
 
@@ -152,10 +154,14 @@ function depsOf(args: {
   stripe?: ProcessDeps['stripe']
   send?: ProcessDeps['sendPaymentConfirmation']
   alert?: ProcessDeps['sendAdminAlert']
+  welcome?: ProcessDeps['sendWelcomeEmail']
+  trialEnding?: ProcessDeps['sendTrialEndingEmail']
   lifetimeCap?: ProcessDeps['lifetimeCap']
 }) {
   const sent: PaymentConfirmationInput[] = []
   const alerts: AdminAlertInput[] = []
+  const welcomed: WelcomeEmailInput[] = []
+  const trialEndings: TrialEndingEmailInput[] = []
   const deps: ProcessDeps = {
     store: args.store,
     userStore: args.userStore,
@@ -175,9 +181,19 @@ function depsOf(args: {
       (async (input) => {
         alerts.push(input)
       }),
+    sendWelcomeEmail:
+      args.welcome ??
+      (async (input) => {
+        welcomed.push(input)
+      }),
+    sendTrialEndingEmail:
+      args.trialEnding ??
+      (async (input) => {
+        trialEndings.push(input)
+      }),
     ...(args.lifetimeCap ? { lifetimeCap: args.lifetimeCap } : {}),
   }
-  return { deps, sent, alerts }
+  return { deps, sent, alerts, welcomed, trialEndings }
 }
 
 /** R-40: controllable lifetime cap stub. */
@@ -300,6 +316,28 @@ function trialEndingEvent(): Stripe.Event {
         status: 'trialing',
         metadata: { supabase_user_id: 'user_1' },
         customer: 'cus_1',
+        trial_end: Math.floor(Date.now() / 1000) + 3 * 86_400,
+      },
+    },
+  } as unknown as Stripe.Event
+}
+
+function trialCreatedEvent(): Stripe.Event {
+  return {
+    id: 'evt_trial_start',
+    object: 'event',
+    type: 'customer.subscription.created',
+    livemode: false,
+    data: {
+      object: {
+        id: 'sub_trial',
+        status: 'trialing',
+        metadata: { supabase_user_id: 'user_1' },
+        customer: 'cus_1',
+        items: {
+          data: [{ price: { unit_amount: 0, nickname: 'Pro' }, current_period_end: 1_893_456_000 }],
+        },
+        trial_end: Math.floor(Date.now() / 1000) + 14 * 86_400,
       },
     },
   } as unknown as Stripe.Event
@@ -699,6 +737,91 @@ describe('lifecycle events (R-12 / AP-09)', () => {
     expect(alerts).toHaveLength(1)
     expect(alerts[0].action).toBe('alert_only')
     expect(rows.get('evt_trial_end')?.status).toBe('processed')
+  })
+
+  // ── R-44 (D-01): welcome + trial-ending customer emails ─────────────────
+
+  it('R-44: customer.subscription.created (trialing) → welcome email sent', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'trial@example.com' })
+    const trialing = activeSubscription({ status: 'trialing', trial_end: Math.floor(Date.now() / 1000) + 14 * 86_400 })
+    const { stripe } = makeStripe(trialing)
+    const { deps, welcomed, alerts } = depsOf({
+      store,
+      userStore: user.store,
+      stripe,
+      welcome: undefined, // use defaultSendWelcomeEmail stub via depsOf
+    })
+
+    const result = await processStripeEvent(trialCreatedEvent(), deps)
+    expect(result.outcome).toBe('processed')
+    expect(welcomed).toHaveLength(1)
+    expect(welcomed[0].to).toBe('trial@example.com')
+    expect(welcomed[0].planName).toBe('Pro')
+    expect(welcomed[0].trialDays).toBeGreaterThan(0)
+    expect(welcomed[0].trialEndDate).toMatch(/\d{1,2} \w+ \d{4}/)
+    expect(alerts).toHaveLength(0) // no admin alert for subscription.created
+  })
+
+  it('R-44: welcome email only on first delivery (duplicate → no resend)', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'trial@example.com' })
+    const trialing = activeSubscription({ status: 'trialing', trial_end: Math.floor(Date.now() / 1000) + 14 * 86_400 })
+    const { stripe } = makeStripe(trialing)
+    const { deps, welcomed } = depsOf({ store, userStore: user.store, stripe })
+
+    await processStripeEvent(trialCreatedEvent(), deps)
+    expect(welcomed).toHaveLength(1)
+
+    // Same event ID again → duplicate, no welcome email
+    const second = await processStripeEvent(trialCreatedEvent(), deps)
+    expect(second.outcome).toBe('duplicate')
+    expect(welcomed).toHaveLength(1) // still 1, not 2
+  })
+
+  it('R-44: trial_will_end → customer trial-ending email sent', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'trial@example.com' })
+    const { deps, trialEndings, alerts } = depsOf({ store, userStore: user.store })
+
+    const result = await processStripeEvent(trialEndingEvent(), deps)
+    expect(result.outcome).toBe('processed')
+    expect(trialEndings).toHaveLength(1)
+    expect(trialEndings[0].to).toBe('trial@example.com')
+    expect(trialEndings[0].planName).toBe('Pro')
+    expect(trialEndings[0].daysLeft).toBeGreaterThan(0)
+    expect(trialEndings[0].trialEndDate).toContain('2026')
+    expect(trialEndings[0].billingPortalUrl).toBe('https://beebas.my/dashboard')
+    expect(alerts).toHaveLength(1) // admin alert still sent
+  })
+
+  it('R-44: welcome email not sent for active (non-trial) subscription.created', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'user@example.com' })
+    const { stripe } = makeStripe(activeSubscription())
+    const { deps, welcomed } = depsOf({ store, userStore: user.store, stripe })
+
+    const event = subEvent({ object: { status: 'active' } })
+    const result = await processStripeEvent(event, deps)
+    expect(result.outcome).toBe('processed')
+    expect(welcomed).toHaveLength(0) // no welcome email for active subscription
+  })
+
+  it('R-44: welcome email not sent on re-delivery (idempotent via email_sent)', async () => {
+    const { store } = makeEventStore()
+    const user = makeUserStore({ status: 'free', email: 'trial@example.com' })
+    const trialing = activeSubscription({ status: 'trialing', trial_end: Math.floor(Date.now() / 1000) + 14 * 86_400 })
+    const { stripe } = makeStripe(trialing)
+    const { deps, welcomed } = depsOf({ store, userStore: user.store, stripe })
+
+    const event = trialCreatedEvent()
+    await processStripeEvent(event, deps)
+    expect(welcomed).toHaveLength(1)
+
+    // Same event again → claim returns false → duplicate → no re-send
+    const second = await processStripeEvent(event, deps)
+    expect(second.outcome).toBe('duplicate')
+    expect(welcomed).toHaveLength(1) // still 1, not re-sent
   })
 
   it('9: refund cannot downgrade a planner status (resolver protection holds)', async () => {

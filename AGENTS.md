@@ -73,3 +73,19 @@ Owner decisions live under `docs/decisions/` (see `docs/decisions/README.md`). I
 ## Verification log
 
 Answers to the remediation plan's V-01…V-15 facts: `docs/remediation/verification-log.md`.
+
+## Kilo command resolution
+
+Kilo commands and rules live under `.kilo/` at the **project root**
+(`C:\Users\Munir\Documents\Code\MyProject\Beebas\.kilo`). `debtfree/` has no
+own `.kilo/` subfolder, so Kilo loads commands (`ship-auto.md`, `verifier.md`,
+`implementer.md`, etc.) and rules from the root `.kilo/` directory when no
+local `.kilo/` exists in the current working directory.
+
+Invoke from `debtfree/` using the root path:
+
+```powershell
+# From debtfree/ (project root is one level up):
+& "..\.kilo\commands\ship-auto.ps1"
+& "..\.kilo\commands\verifier.md"
+```
