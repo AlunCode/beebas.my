@@ -66,6 +66,19 @@ hand-written pages) and not in another repository. Recorded as
 - PR #10 (phase 2a) squash-merged as `eace81f`; PR #11 (phase 2b) squash-merged as `d14f42d`. CI check `typecheck · lint · test · build` passed on both.
 - Phase 3 ready to ship; remaining: phase 4 follow-ups and the password-reset link localization gap.
 
+## R-42 phase 4 — follow-ups (2026-12-19)
+
+**Password-reset link localization — DONE** (`lib/auth/actions.ts:120`): `requestPasswordReset` redirectTo now uses `localizePath(locale, '/reset-password')`, so reset links land on `/ms/reset-password` for Malay instead of the root English page. Verified `/ms/reset-password` renders `lang=ms` (200).
+
+**Sitemap — DONE** (`app/sitemap.ts`): emits en + ms variants for all 11 public URLs (homepage `/ms` + `/ms/pricing`, `/ms/blog`, `/ms/about`, `/ms/contact`, `/ms/terms`, `/ms/privacy` and blog posts). `/sitemap.xml` returns 200 with all ms entries.
+
+**Deferred / out of scope per AP-29:**
+- hreflang alternates — deferred (requires server-side pathname in the shared `[locale]` layout; a client-component attempt caused a 500 on SSR and was reverted). Optional follow-up.
+- email localisation — out of scope (transactional emails stay English).
+- blog content translation — out of scope (posts stay mixed EN/BM).
+
+`npx tsc --noEmit`, `npm run lint`, `npx vitest run` (293 passed), `npm run build` all green.
+
 ## R-40 addendum — lifetime first-100 cap (implemented 2026-12-18)
 
 **Status:** ✅ Implemented and verified. D-09 was already APPROVED (2026-12-18),

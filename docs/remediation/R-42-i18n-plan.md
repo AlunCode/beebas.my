@@ -39,7 +39,11 @@ Out of scope (tracked separately):
 - **Phase 2a (product UI core): DONE in this PR** — auth pages (login/signup/forgot/reset), dashboard shell (banners, heading/plan counts, freshness, limit/upsell/data-export cards), `DebtForm`, `DebtList`, `PayoffCalculator`, locale switcher, locale-aware auth actions/`getAuthUser`/confirm route.
 - **Phase 2b (remaining dashboard components): DONE in this PR** — couple mode (with invite-link display/copy), digest settings, edit-debt dialog, record-payment form, onboarding steps, milestone badges/toasts, CSV export menu, ad placeholders, logout button, locale cookie/server split (`locale-server.ts` to keep `next/headers` out of the client bundle).
 - **Phase 3 (marketing UI + blog routing): DONE** — home, pricing, about, contact, terms, privacy, unsubscribe, blog listing translated via new `Marketing` namespace (en/ms). Blog post prose left as-is (mixed EN/BM per AP-29).
-- **Follow-ups (phase 4): pending** — per-locale metadata/hreflang/sitemap, emails, blog content translation, password-reset link localization (`requestPasswordReset` still uses root `/reset-password`).
+- **Follow-ups (phase 4):**
+  - per-locale metadata/hreflang/sitemap — sitemap DONE (`app/sitemap.ts` emits en + ms variants); hreflang deferred (requires server-side pathname in layout; optional per AP-29).
+  - email localisation — out of scope per AP-29 (transactional emails stay English).
+  - blog content translation — out of scope per AP-29 (posts stay mixed EN/BM).
+  - password-reset link localization — DONE (`requestPasswordReset` redirectTo now uses `localizePath(locale, '/reset-password')`; `/ms/reset-password` renders Malay).
 
 ## Acceptance criteria
 

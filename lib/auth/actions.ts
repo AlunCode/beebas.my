@@ -117,7 +117,7 @@ export async function requestPasswordReset(formData: FormData) {
 
   const supabase = await createClient()
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}${localizePath(locale, '/reset-password')}`,
   })
   // Never reveal whether the account exists (Blueprint §11.1): the response
   // is identical either way; infrastructure errors are logged, not shown.
