@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { LinkButton } from '@/components/ui/link-button'
 import { PublicAdBanner } from '@/app/_components/public-ad-banner'
 import { Fragment } from 'react'
+import { getTranslations } from 'next-intl/server'
 
 export const metadata: Metadata = {
   title: 'Blog — Debt Tips for Malaysians',
-  description: 'Practical guides on paying off debt faster in Malaysia. Snowball, avalanche, balance transfers, PTPTN payoff, credit card traps, and bank negotiation — in plain English.',
+  description: 'Practical guides on paying off debt faster in Malaysia. Snowball, avalanche, balance transfers, PTPTN payoff, credit card traps, and bank negotiation — in plain language.',
   openGraph: {
     title: 'Beebas Blog — Debt Tips for Malaysians',
     description: 'Practical guides to help you pay off debt faster — credit cards, car loans, PTPTN, and more.',
@@ -88,7 +89,8 @@ const POSTS = [
   },
 ]
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const t = await getTranslations('Marketing')
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Navbar */}
@@ -98,27 +100,27 @@ export default function BlogPage() {
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link href="/about" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">About</Link>
-          <Link href="/pricing" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">Pricing</Link>
-          <Link href="/contact" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">Contact</Link>
-          <Link href="/login" className="text-sm text-white/60 hover:text-white transition-colors">Log in</Link>
+          <Link href="/about" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navAbout')}</Link>
+          <Link href="/pricing" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navPricing')}</Link>
+          <Link href="/contact" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navContact')}</Link>
+          <Link href="/login" className="text-sm text-white/60 hover:text-white transition-colors">{t('navLogin')}</Link>
           <LinkButton href="/signup" size="sm" className="rounded-lg bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 text-xs">
-              Get started free
+              {t('navSignup')}
             </LinkButton>
         </div>
       </nav>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="mb-12">
-          <p className="text-[#FFD000] font-bold text-sm uppercase tracking-widest mb-3">Beebas Blog</p>
+          <p className="text-[#FFD000] font-bold text-sm uppercase tracking-widest mb-3">{t('navBlog')}</p>
           <h1 className="text-4xl font-extrabold tracking-tight text-[#1C1C1C] mb-3">
-            Debt tips for Malaysians
+            {t('blogTitle')}
           </h1>
           <p className="text-muted-foreground text-lg mb-4">
-            Practical guides to help you pay off debt faster — credit cards, car loans, PTPTN, and more.
+            {t('blogSub')}
           </p>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Whether you're tackling <strong className="text-[#1C1C1C]">credit card debt</strong>, paying off <strong className="text-[#1C1C1C]">PTPTN</strong>, or figuring out the best <strong className="text-[#1C1C1C]">debt snowball</strong> vs <strong className="text-[#1C1C1C]">avalanche</strong> strategy — these articles break it all down in plain language. No jargon, no fluff. Just the <strong className="text-[#1C1C1C]">cara bayar hutang cepat</strong> techniques that actually work.
+            {t('blogIntro')}
           </p>
         </div>
 
@@ -141,7 +143,7 @@ export default function BlogPage() {
                 </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">{post.excerpt}</p>
                 <p className="text-sm font-bold text-[#1C1C1C] mt-4 group-hover:underline">
-                  Read article →
+                  {t('blogReadArticle')}
                 </p>
               </Link>
               {i === 0 && <PublicAdBanner />} 
@@ -158,12 +160,12 @@ export default function BlogPage() {
             <span className="text-[#FFD000] font-bold text-sm">Beebas</span>
           </div>
           <div className="flex items-center gap-5 text-xs text-white/40">
-            <Link href="/about" className="hover:text-white/70 transition-colors">About</Link>
-            <Link href="/blog" className="hover:text-white/70 transition-colors">Blog</Link>
-            <Link href="/contact" className="hover:text-white/70 transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-white/70 transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white/70 transition-colors">Terms</Link>
-            <Link href="/pricing" className="hover:text-white/70 transition-colors">Pricing</Link>
+            <Link href="/about" className="hover:text-white/70 transition-colors">{t('navAbout')}</Link>
+            <Link href="/blog" className="hover:text-white/70 transition-colors">{t('navBlog')}</Link>
+            <Link href="/contact" className="hover:text-white/70 transition-colors">{t('navContact')}</Link>
+            <Link href="/privacy" className="hover:text-white/70 transition-colors">{t('privacyTitle')}</Link>
+            <Link href="/terms" className="hover:text-white/70 transition-colors">{t('termsTitle')}</Link>
+            <Link href="/pricing" className="hover:text-white/70 transition-colors">{t('navPricing')}</Link>
           </div>
         </div>
       </footer>

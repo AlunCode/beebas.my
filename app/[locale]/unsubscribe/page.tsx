@@ -1,7 +1,8 @@
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { BeeMark } from '@/components/bee-mark'
 import { LinkButton } from '@/components/ui/link-button'
 import { unsubscribeByUid } from '@/app/actions/digest'
+import { getTranslations } from 'next-intl/server'
 
 export default async function UnsubscribePage({
   searchParams,
@@ -9,6 +10,7 @@ export default async function UnsubscribePage({
   searchParams: Promise<{ uid?: string }>
 }) {
   const { uid } = await searchParams
+  const t = await getTranslations('Marketing')
 
   let result: { success?: boolean; error?: string } = {}
   if (uid) {
@@ -28,24 +30,22 @@ export default async function UnsubscribePage({
 
           {invalid ? (
             <>
-              <h1 className="text-xl font-extrabold text-[#1C1C1C] mb-2">Invalid link</h1>
+              <h1 className="text-xl font-extrabold text-[#1C1C1C] mb-2">{t('unsubscribeInvalid')}</h1>
               <p className="text-sm text-muted-foreground mb-6">
-                This unsubscribe link is invalid or has already been used.
-                You can manage your email preferences from the dashboard.
+                {t('unsubscribeInvalidSub')}
               </p>
             </>
           ) : (
             <>
-              <h1 className="text-xl font-extrabold text-[#1C1C1C] mb-2">Unsubscribed</h1>
+              <h1 className="text-xl font-extrabold text-[#1C1C1C] mb-2">{t('unsubscribed')}</h1>
               <p className="text-sm text-muted-foreground mb-6">
-                You've been unsubscribed from Beebas monthly digest emails.
-                You can re-enable them at any time from your dashboard.
+                {t('unsubscribedSub')}
               </p>
             </>
           )}
 
-          <LinkButton href="/dashboard" className="rounded-xl bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 shadow-none">
-              Go to dashboard
+          <LinkButton href={t('navDashboard')} className="rounded-xl bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 shadow-none">
+              {t('unsubGoDashboard')}
             </LinkButton>
         </div>
         <p className="text-center text-xs text-muted-foreground mt-4">

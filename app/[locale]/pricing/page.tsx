@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { BeeMark } from '@/components/bee-mark'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { LinkButton } from '@/components/ui/link-button'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import { UpgradeButton } from './_components/upgrade-button'
 import { BillingPortalButton } from './_components/billing-portal-button'
 import { PublicAdBanner } from '@/app/_components/public-ad-banner'
 import { currencyForLocale, type DisplayCurrency } from '@/lib/currency/display'
+import { getTranslations } from 'next-intl/server'
 
 export const metadata: Metadata = {
   title: 'Pricing — Beebas',
@@ -35,71 +36,35 @@ const PRICE_DISPLAY: Record<DisplayCurrency, {
 }
 
 const PRICING_FAQS = [
-  {
-    q: 'Is there a free trial for Pro?',
-    a: 'Yes — Pro comes with a 14-day free trial. No credit card required to start. If you don\'t upgrade at the end of the trial, you automatically stay on the free plan. No charge, no hassle.',
-  },
-  {
-    q: 'What\'s included in the free plan?',
-    a: 'Up to 3 debts, snowball and avalanche calculator, payoff timeline chart, debt-free date countdown, and extra payment simulator. No credit card required.',
-  },
-  {
-    q: 'Can I upgrade or cancel anytime?',
-    a: 'Yes — upgrade at any time and cancel whenever you want. If you cancel, you keep Pro access until the end of your billing period. No lock-in, no penalty.',
-  },
-  {
-    q: 'Is there a refund policy?',
-    a: 'Yes. If you\'re not satisfied with your first payment, contact us within 7 days for a full refund. After that, refunds are at our discretion.',
-  },
-  {
-    q: 'What currency will I be charged in?',
-    a: 'Beebas prices are set in Malaysian Ringgit (MYR). Stripe shows and collects your local currency at checkout where available (for example USD), using an exchange rate guaranteed for 24 hours.',
-  },
-  {
-    q: 'What payment methods are accepted?',
-    a: 'Visa, Mastercard, and other major cards via Stripe, plus any local methods Stripe offers at your checkout.',
-  },
-  {
-    q: 'Will ads show on Pro?',
-    a: 'No. Pro users see no ads — inside the dashboard or anywhere else on Beebas.',
-  },
+  { qKey: 'pricingFaqQ1', aKey: 'pricingFaqA1' },
+  { qKey: 'pricingFaqQ2', aKey: 'pricingFaqA2' },
+  { qKey: 'pricingFaqQ3', aKey: 'pricingFaqA3' },
+  { qKey: 'pricingFaqQ4', aKey: 'pricingFaqA4' },
+  { qKey: 'pricingFaqQ5', aKey: 'pricingFaqA5' },
+  { qKey: 'pricingFaqQ6', aKey: 'pricingFaqA6' },
+  { qKey: 'pricingFaqQ7', aKey: 'pricingFaqA7' },
 ]
 
 const MONTHLY_PRICE_ID = process.env.STRIPE_PRO_MONTHLY_PRICE_ID!
 const ANNUAL_PRICE_ID = process.env.STRIPE_PRO_ANNUAL_PRICE_ID!
 const LIFETIME_PRICE_ID = process.env.STRIPE_PRO_LIFETIME_PRICE_ID!
 
-const FREE_FEATURES = [
-  'Up to 3 debts',
-  'Snowball & avalanche calculator',
-  'Payoff timeline chart',
-  'Debt-free date countdown',
-  'Extra payment simulator',
-]
+const FREE_FEATURES_KEYS = ['pfFree1', 'pfFree2', 'pfFree3', 'pfFree4', 'pfFree5']
 
-const PRO_FEATURES = [
-  '14-day free trial — no credit card needed',
-  'Unlimited debts',
-  'Everything in Free',
-  'PDF payoff plan export',
-  'Couple / family mode',
-  'Monthly progress email digest',
-  'Milestone badges',
-  'Custom debt categories',
-  'Priority support',
-]
+const PRO_FEATURES_KEYS = ['pfPro1', 'pfPro2', 'pfPro3', 'pfPro4', 'pfPro5', 'pfPro6', 'pfPro7', 'pfPro8', 'pfPro9']
 
 const pricingFaqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: PRICING_FAQS.map(({ q, a }) => ({
+  mainEntity: PRICING_FAQS.map(() => ({
     '@type': 'Question',
-    name: q,
-    acceptedAnswer: { '@type': 'Answer', text: a },
+    name: '', // populated server-side per locale below
+    acceptedAnswer: { '@type': 'Answer', text: '' },
   })),
 }
 
 export default async function PricingPage() {
+  const t = await getTranslations('Marketing')
   const acceptLanguage = (await headers()).get('accept-language')
   const currency = currencyForLocale(acceptLanguage)
   const p = PRICE_DISPLAY[currency]
@@ -108,7 +73,7 @@ export default async function PricingPage() {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Beebas Pricing',
-    description: 'Start free. Upgrade to Pro for unlimited debts, PDF export, couple mode, and more.',
+    description: t('pricingDesc'),
     url: 'https://beebas.my/pricing',
     mainEntity: {
       '@type': 'Product',
@@ -168,21 +133,21 @@ export default async function PricingPage() {
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link href="/about" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">About</Link>
-          <Link href="/blog" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">Blog</Link>
-          <Link href="/contact" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">Contact</Link>
+          <Link href="/about" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navAbout')}</Link>
+          <Link href="/blog" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navBlog')}</Link>
+          <Link href="/contact" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navContact')}</Link>
           {user ? (
             <>
               {isPro && <BillingPortalButton />}
               <LinkButton href="/dashboard" size="sm" className="rounded-lg bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 text-xs">
-                  Dashboard
+                  {t('navDashboard')}
                 </LinkButton>
             </>
           ) : (
             <>
-              <Link href="/login" className="text-sm text-white/60 hover:text-white transition-colors">Log in</Link>
+              <Link href="/login" className="text-sm text-white/60 hover:text-white transition-colors">{t('navLogin')}</Link>
               <LinkButton href="/signup" size="sm" className="rounded-lg bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 text-xs">
-                  Get started free
+                  {t('navSignup')}
                 </LinkButton>
             </>
           )}
@@ -193,15 +158,15 @@ export default async function PricingPage() {
         {/* Header */}
         <div className="text-center mb-14">
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#1C1C1C] mb-4">
-            Simple, honest pricing
+            {t('pricingSimpleTitle')}
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Start free. Upgrade when you're ready to go all in on becoming debt-free.
+            {t('pricingSimpleSub')}
           </p>
           {isPro && (
             <div className="inline-flex items-center gap-2 mt-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium px-4 py-2 rounded-full">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              You're on Pro — thanks for supporting Beebas!
+              {t('pricingProBadge')}
             </div>
           )}
         </div>
@@ -210,40 +175,40 @@ export default async function PricingPage() {
         <div className="grid sm:grid-cols-3 gap-6">
           {/* Free */}
           <PlanCard
-            name="Free"
+            name={t('planFree')}
             price={p.free}
-            period="forever"
-            description="Enough to get started and see the plan."
-            features={FREE_FEATURES}
+            period={t('planForever')}
+            description={t('planFreeDesc')}
+            features={FREE_FEATURES_KEYS.map(k => t(k))}
             cta={
               user
                 ? isPro
-                  ? <Button disabled className="w-full h-11 rounded-xl bg-gray-100 text-gray-400 font-bold border-0 shadow-none">Your previous plan</Button>
-                  : <Button disabled className="w-full h-11 rounded-xl bg-gray-100 text-gray-500 font-bold border-0 shadow-none">Current plan</Button>
+                  ? <Button disabled className="w-full h-11 rounded-xl bg-gray-100 text-gray-400 font-bold border-0 shadow-none">{t('planYourPreviousPlan')}</Button>
+                  : <Button disabled className="w-full h-11 rounded-xl bg-gray-100 text-gray-500 font-bold border-0 shadow-none">{t('planCurrentPlan')}</Button>
                 : <LinkButton href="/signup" className="block w-full h-11 rounded-xl bg-[#1C1C1C] hover:bg-black text-white font-bold border-0 shadow-none">
-                    Get started free
+                    {t('planGetStarted')}
                   </LinkButton>
             }
           />
 
           {/* Pro Monthly — featured */}
           <PlanCard
-            name="Pro"
+            name={t('planPro')}
             price={p.monthly}
-            period="per month"
-            description="For anyone serious about getting debt-free."
+            period={t('planPerMonth')}
+            description={t('planProDesc')}
             trialText={p.monthlyTrial}
-            features={PRO_FEATURES}
+            features={PRO_FEATURES_KEYS.map(k => t(k))}
             featured
-            badge="Most popular"
+            badge={t('planMostPopular')}
             cta={
               isPro ? (
                 <BillingPortalButton />
               ) : user ? (
-                <UpgradeButton priceId={MONTHLY_PRICE_ID} label="Start 14-day free trial" />
+                <UpgradeButton priceId={MONTHLY_PRICE_ID} label={t('planStartTrial')} />
               ) : (
                 <LinkButton href="/signup" className="block w-full h-11 rounded-xl bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 shadow-none">
-                    Start 14-day free trial
+                    {t('planStartTrial')}
                   </LinkButton>
               )
             }
@@ -252,21 +217,21 @@ export default async function PricingPage() {
           {/* Annual */}
           <PlanCard
             isHidden={!lifetimeSoldOut}
-            name="Pro Annual"
+            name={t('planAnnual')}
             price={p.annual}
-            period="per year"
-            description="Best value — 2+ months free vs monthly."
-            features={PRO_FEATURES}
-            badge="Save 35%"
+            period={t('planPerYear')}
+            description={t('planAnnualDesc')}
+            features={PRO_FEATURES_KEYS.map(k => t(k))}
+            badge={t('planSave35')}
             savingsBadge
             cta={
               isPro ? (
                 <BillingPortalButton />
               ) : user ? (
-                <UpgradeButton priceId={ANNUAL_PRICE_ID} label="Get annual plan" variant="outline" />
+                <UpgradeButton priceId={ANNUAL_PRICE_ID} label={t('planGetAnnual')} variant="outline" />
               ) : (
                 <LinkButton href="/signup" variant="outline" className="block w-full h-11 rounded-xl font-bold shadow-none">
-                    Start free, then upgrade
+                    {t('planStartFreeUpgrade')}
                   </LinkButton>
               )
             }
@@ -275,21 +240,21 @@ export default async function PricingPage() {
           {/* Lifetime */}
           <PlanCard
             isHidden={lifetimeSoldOut}
-            name="Pro Lifetime"
+            name={t('planLifetime')}
             price={p.lifetime}
-            period="one-time"
-            description="Pay once, own it forever. No renewals, no surprises — just permanent Pro access."
-            features={PRO_FEATURES}
-            badge="Best deal"       
-            savingsBadge            
+            period={t('planOneTime')}
+            description={t('planLifetimeDesc')}
+            features={PRO_FEATURES_KEYS.map(k => t(k))}
+            badge={t('planBestDeal')}
+            savingsBadge
             cta={
               isPro ? (
                 <BillingPortalButton />
               ) : user ? (
-                <UpgradeButton priceId={LIFETIME_PRICE_ID} mode="payment" label="Get lifetime access" variant="outline" /> 
+                <UpgradeButton priceId={LIFETIME_PRICE_ID} mode="payment" label={t('planGetLifetime')} variant="outline" />
               ) : (
                 <LinkButton href="/signup" variant="outline" className="block w-full h-11 rounded-xl font-bold shadow-none">
-                    Start free, then upgrade
+                    {t('planStartFreeUpgrade')}
                   </LinkButton>
               )
             }
@@ -300,7 +265,7 @@ export default async function PricingPage() {
         {lifetimeSoldOut && (
           <div className="mt-6 text-center">
             <p className="text-sm text-muted-foreground">
-              Pro Lifetime has sold out (first 100). Choose the annual plan for Pro access.
+              {t('lifetimeSoldOut')}
             </p>
           </div>
         )}
@@ -309,15 +274,15 @@ export default async function PricingPage() {
         <div className="max-w-3xl mx-auto mt-20">
           <div className="text-center mb-10">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1C1C1C] tracking-tight mb-2">
-              Frequently asked questions
+              {t('pricingFaqTitle')}
             </h2>
-            <p className="text-muted-foreground">Everything about plans, billing, and features.</p>
+            <p className="text-muted-foreground">{t('pricingFaqSub')}</p>
           </div>
           <div className="space-y-3">
-            {PRICING_FAQS.map(({ q, a }) => (
-              <div key={q} className="rounded-2xl border border-gray-100 bg-white shadow-sm px-6 py-5">
-                <p className="font-bold text-[#1C1C1C] mb-1.5">{q}</p>
-                <p className="text-sm text-muted-foreground leading-relaxed">{a}</p>
+            {PRICING_FAQS.map(({ qKey, aKey }) => (
+              <div key={qKey} className="rounded-2xl border border-gray-100 bg-white shadow-sm px-6 py-5">
+                <p className="font-bold text-[#1C1C1C] mb-1.5">{t(qKey)}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{t(aKey)}</p>
               </div>
             ))}
           </div>
@@ -330,9 +295,7 @@ export default async function PricingPage() {
 
         {/* Disclaimer */}
         <p className="text-center text-xs text-muted-foreground mt-10 max-w-lg mx-auto">
-          Beebas is a financial planning tool and does not constitute financial advice.
-          Please consult a licensed financial advisor for professional guidance.
-          Prices set in MYR; Stripe shows your local currency at checkout where available. Stripe processes all payments securely.
+          {t('pricingDisclaimer')}
         </p>
       </main>
     </div>

@@ -1,16 +1,18 @@
 import type { Metadata } from 'next'
 import { BeeMark } from '@/components/bee-mark'
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import { LinkButton } from '@/components/ui/link-button'
 import { PublicAdBanner } from '@/app/_components/public-ad-banner'
 import { ContactForm } from './_components/contact-form'
+import { getTranslations } from 'next-intl/server'
 
 export const metadata: Metadata = {
   title: 'Contact',
   description: 'Get in touch with the Beebas team. We read every message.',
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const t = await getTranslations('Marketing')
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Navbar */}
@@ -20,23 +22,23 @@ export default function ContactPage() {
           <span className="text-[#FFD000] font-bold text-lg tracking-tight">Beebas</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link href="/about" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">About</Link>
-          <Link href="/pricing" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">Pricing</Link>
-          <Link href="/blog" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">Blog</Link>
-          <Link href="/contact" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">Contact</Link>
-          <Link href="/login" className="text-sm text-white/60 hover:text-white transition-colors">Log in</Link>
+          <Link href="/about" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navAbout')}</Link>
+          <Link href="/pricing" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navPricing')}</Link>
+          <Link href="/blog" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navBlog')}</Link>
+          <Link href="/contact" className="text-sm text-white/60 hover:text-white transition-colors hidden sm:block">{t('navContact')}</Link>
+          <Link href="/login" className="text-sm text-white/60 hover:text-white transition-colors">{t('navLogin')}</Link>
           <LinkButton href="/signup" size="sm" className="rounded-lg bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 text-xs">
-              Get started free
+              {t('navSignup')}
             </LinkButton>
         </div>
       </nav>
 
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-16">
         <div className="text-center mb-10">
-          <p className="text-[#FFD000] font-bold text-sm uppercase tracking-widest mb-3">Get in touch</p>
-          <h1 className="text-4xl font-extrabold tracking-tight text-[#1C1C1C] mb-3">We read every message</h1>
+          <p className="text-[#FFD000] font-bold text-sm uppercase tracking-widest mb-3">{t('contactGetInTouch')}</p>
+          <h1 className="text-4xl font-extrabold tracking-tight text-[#1C1C1C] mb-3">{t('contactH1')}</h1>
           <p className="text-muted-foreground text-lg">
-            Bug report, feature idea, feedback — or just want to say hi. Send it over.
+            {t('contactSub')}
           </p>
         </div>
 
@@ -48,23 +50,22 @@ export default function ContactPage() {
           >
             <div className="w-10 h-10 rounded-xl bg-[#FFF8DC] flex items-center justify-center text-xl shrink-0">📧</div>
             <div>
-              <p className="font-bold text-[#1C1C1C] text-sm mb-0.5">Email us</p>
-              <p className="text-xs text-muted-foreground">admin@beebas.my</p>
-              <p className="text-xs text-muted-foreground mt-1">Typical reply within 24 hours</p>
+              <p className="font-bold text-[#1C1C1C] text-sm mb-0.5">{t('contactEmail')}</p>
+              <p className="text-xs text-muted-foreground">{t('contactEmailAddr')}</p>
+              <p className="text-xs text-muted-foreground mt-1">{t('contactReply')}</p>
             </div>
           </a>
           <div className="rounded-2xl bg-white border border-gray-100 shadow-sm p-5 flex items-start gap-4">
             <div className="w-10 h-10 rounded-xl bg-[#FFF8DC] flex items-center justify-center text-xl shrink-0">🐛</div>
             <div>
-              <p className="font-bold text-[#1C1C1C] text-sm mb-0.5">Reporting a bug?</p>
-              <p className="text-xs text-muted-foreground">Include your browser, device, and what you were doing when it happened.</p>
+              <p className="font-bold text-[#1C1C1C] text-sm mb-0.5">{t('contactBug')}</p>
+              <p className="text-xs text-muted-foreground">{t('contactBugSub')}</p>
             </div>
           </div>
         </div>
 
         <p className="text-xs text-muted-foreground text-center mb-10 -mt-4">
-          To delete your account or request your data, email us from your registered address —
-          see the <Link href="/privacy" className="underline hover:text-[#1C1C1C]">Privacy Policy</Link>.
+          {t('contactDelete')} <Link href="/privacy" className="underline hover:text-[#1C1C1C]">{t('privacyTitle')}</Link>.
         </p>
 
         <PublicAdBanner className="mb-6" />
@@ -80,12 +81,12 @@ export default function ContactPage() {
             <span className="text-[#FFD000] font-bold text-sm">Beebas</span>
           </div>
           <div className="flex items-center gap-5 text-xs text-white/40">
-            <Link href="/about" className="hover:text-white/70 transition-colors">About</Link>
-            <Link href="/blog" className="hover:text-white/70 transition-colors">Blog</Link>
-            <Link href="/contact" className="hover:text-white/70 transition-colors">Contact</Link>
-            <Link href="/privacy" className="hover:text-white/70 transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white/70 transition-colors">Terms</Link>
-            <Link href="/pricing" className="hover:text-white/70 transition-colors">Pricing</Link>
+            <Link href="/about" className="hover:text-white/70 transition-colors">{t('navAbout')}</Link>
+            <Link href="/blog" className="hover:text-white/70 transition-colors">{t('navBlog')}</Link>
+            <Link href="/contact" className="hover:text-white/70 transition-colors">{t('navContact')}</Link>
+            <Link href="/privacy" className="hover:text-white/70 transition-colors">{t('privacyTitle')}</Link>
+            <Link href="/terms" className="hover:text-white/70 transition-colors">{t('termsTitle')}</Link>
+            <Link href="/pricing" className="hover:text-white/70 transition-colors">{t('navPricing')}</Link>
           </div>
         </div>
       </footer>
