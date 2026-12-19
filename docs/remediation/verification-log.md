@@ -54,6 +54,18 @@ hand-written pages) and not in another repository. Recorded as
 - PR #10 (phase 2a) squash-merged as `eace81f`; PR #11 (phase 2b) squash-merged as `d14f42d`. CI check `typecheck · lint · test · build` passed on both.
 - Remaining: phase 3 marketing/blog copy (home, pricing, about, contact, terms, privacy, unsubscribe; blog prose out of scope per AP-29) and the password-reset link localization gap.
 
+## R-42 phase 3 — BM/EN marketing UI + blog routing (2026-12-19)
+
+- New `Marketing` namespace (en/ms) covering nav, hero, stats, features, how-it-works, comparison, FAQ, CTA, footer, pricing plans/FAQ, about, contact, terms, privacy, unsubscribe, blog listing chrome.
+- en/ms key parity verified (no missing/extra keys).
+- `npx tsc --noEmit` clean; `npm run lint` 0 errors/0 warnings; `npx vitest run` 293 passed; `npm run build` succeeds.
+- Runtime (`next start -p 3001`): `/ms/about`, `/ms/pricing`, `/ms/blog`, `/ms/contact`, `/ms/terms`, `/ms/privacy`, `/ms/unsubscribe` all 200 with `lang=ms` and Malay body copy; English equivalents unchanged; `/sitemap.xml` 200.
+
+## R-42 shipping log (2026-12-19)
+
+- PR #10 (phase 2a) squash-merged as `eace81f`; PR #11 (phase 2b) squash-merged as `d14f42d`. CI check `typecheck · lint · test · build` passed on both.
+- Phase 3 ready to ship; remaining: phase 4 follow-ups and the password-reset link localization gap.
+
 ## R-40 addendum — lifetime first-100 cap (implemented 2026-12-18)
 
 **Status:** ✅ Implemented and verified. D-09 was already APPROVED (2026-12-18),
