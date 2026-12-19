@@ -65,6 +65,36 @@ export async function POST(request: NextRequest) {
     userStore: createSupabaseUserStore(supabase),
     stripe,
     lifetimeCap,
+    // R-44 (D-01): customer welcome + trial-ending emails.
+    sendWelcomeEmail: async (input) => {
+      const { getResend } = await import('@/lib/email')
+      await getResend().emails.send({
+        from: 'Beebas <noreply@beebas.my>',
+        to: input.to,
+        subject: `Welcome to Beebas Pro! Your ${input.trialDays}-day trial starts now`,
+        html: (await import('@/lib/email')).buildWelcomeHtml({
+          to: input.to,
+          planName: input.planName,
+          trialEndDate: input.trialEndDate,
+          trialDays: input.trialDays,
+        }),
+      })
+    },
+    sendTrialEndingEmail: async (input) => {
+      const { getResend } = await import('@/lib/email')
+      await getResend().emails.send({
+        from: 'Beebas <noreply@beebas.my>',
+        to: input.to,
+        subject: `Your Beebas Pro trial ends in ${input.daysLeft} days`,
+        html: (await import('@/lib/email')).buildTrialEndingHtml({
+          to: input.to,
+          planName: input.planName,
+          trialEndDate: input.trialEndDate,
+          daysLeft: input.daysLeft,
+          billingPortalUrl: input.billingPortalUrl,
+        }),
+      })
+    },
   })
 
   // R-35 (AP-24 / H12): tag webhook processing failures for Sentry —

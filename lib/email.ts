@@ -182,6 +182,133 @@ export function buildDigestHtml(d: DigestEmailData): string {
 </body>
 </html>`
 }
+export interface WelcomeEmailData {
+  to: string
+  planName: string
+  trialEndDate: string   // e.g. "20 Dec 2026"
+  trialDays: number
+}
+
+export interface TrialEndingEmailData {
+  to: string
+  planName: string
+  trialEndDate: string   // e.g. "20 Dec 2026"
+  daysLeft: number
+  billingPortalUrl: string
+}
+
+export function buildWelcomeHtml(data: WelcomeEmailData): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Welcome to Beebas Pro — ${data.planName}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:32px 16px;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;">
+        <tr>
+          <td style="background:#1C1C1C;border-radius:16px 16px 0 0;padding:24px 32px;">
+            <div style="display:inline-flex;align-items:center;gap:8px;">
+              <span style="font-size:20px;">🐝</span>
+              <span style="color:#FFD000;font-weight:800;font-size:20px;letter-spacing:-0.5px;">Beebas</span>
+            </div>
+            <p style="color:rgba(255,255,255,0.4);font-size:12px;margin:6px 0 0 0;text-transform:uppercase;letter-spacing:0.08em;">Welcome to Pro</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#fff;padding:32px;border-radius:0 0 16px 16px;">
+            <h1 style="font-size:22px;font-weight:800;color:#1C1C1C;margin:0 0 6px 0;letter-spacing:-0.5px;">
+              Welcome to Beebas Pro!
+            </h1>
+            <p style="color:#888;font-size:14px;margin:0 0 28px 0;line-height:1.5;">
+              Your ${data.planName} trial is active. You have <strong style="color:#1C1C1C;">${data.trialDays} days</strong> of Pro access to explore unlimited debts, couple mode, PDF exports, and the monthly digest.
+            </p>
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+              <tr>
+                <td style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;">
+                  <p style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 6px 0;">Trial ends</p>
+                  <p style="font-size:20px;font-weight:800;color:#1C1C1C;margin:0;letter-spacing:-0.5px;">${data.trialEndDate}</p>
+                </td>
+              </tr>
+            </table>
+            <div style="text-align:center;margin:32px 0 8px 0;">
+              <a href="https://beebas.my/dashboard"
+                 style="display:inline-block;background:#FFD000;color:#1C1C1C;font-weight:800;font-size:15px;padding:14px 36px;border-radius:12px;text-decoration:none;letter-spacing:-0.3px;">
+                Go to dashboard →
+              </a>
+            </div>
+            <p style="color:#ccc;font-size:12px;text-align:center;margin:28px 0 0 0;line-height:1.6;">
+              Beebas · <a href="https://beebas.my" style="color:#ccc;text-decoration:none;">beebas.my</a><br>
+              Questions? Reply to this email or contact <a href="mailto:adminbeebas@gmail.com" style="color:#bbb;">adminbeebas@gmail.com</a>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`
+}
+
+export function buildTrialEndingHtml(data: TrialEndingEmailData): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Your Beebas Pro trial ends in ${data.daysLeft} days</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:32px 16px;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;">
+        <tr>
+          <td style="background:#1C1C1C;border-radius:16px 16px 0 0;padding:24px 32px;">
+            <div style="display:inline-flex;align-items:center;gap:8px;">
+              <span style="font-size:20px;">🐝</span>
+              <span style="color:#FFD000;font-weight:800;font-size:20px;letter-spacing:-0.5px;">Beebas</span>
+            </div>
+            <p style="color:rgba(255,255,255,0.4);font-size:12px;margin:6px 0 0 0;text-transform:uppercase;letter-spacing:0.08em;">Trial ending soon</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#fff;padding:32px;border-radius:0 0 16px 16px;">
+            <h1 style="font-size:22px;font-weight:800;color:#1C1C1C;margin:0 0 6px 0;letter-spacing:-0.5px;">
+              Your Pro trial ends in ${data.daysLeft} days
+            </h1>
+            <p style="color:#888;font-size:14px;margin:0 0 28px 0;line-height:1.5;">
+              Your ${data.planName} trial ends on <strong style="color:#1C1C1C;">${data.trialEndDate}</strong>. After that, your account will revert to the free plan unless you subscribe to Pro.
+            </p>
+            <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+              <tr>
+                <td style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;">
+                  <p style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 6px 0;">Trial ends</p>
+                  <p style="font-size:20px;font-weight:800;color:#1C1C1C;margin:0;letter-spacing:-0.5px;">${data.trialEndDate}</p>
+                </td>
+              </tr>
+            </table>
+            <div style="text-align:center;margin:32px 0 8px 0;">
+              <a href="${data.billingPortalUrl}"
+                 style="display:inline-block;background:#FFD000;color:#1C1C1C;font-weight:800;font-size:15px;padding:14px 36px;border-radius:12px;text-decoration:none;letter-spacing:-0.3px;">
+                Manage subscription →
+              </a>
+            </div>
+            <p style="color:#ccc;font-size:12px;text-align:center;margin:28px 0 0 0;line-height:1.6;">
+              Beebas · <a href="https://beebas.my" style="color:#ccc;text-decoration:none;">beebas.my</a><br>
+              Questions? Reply to this email or contact <a href="mailto:adminbeebas@gmail.com" style="color:#bbb;">adminbeebas@gmail.com</a>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`
+}
+
 export function buildCoupleInviteHtml(data: {
   inviterEmail: string
   inviteUrl: string
