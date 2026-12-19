@@ -49,6 +49,11 @@ hand-written pages) and not in another repository. Recorded as
 - Fixed build blocker: `lib/i18n/path.ts` must stay client-safe (no `next/headers`); moved `getCurrentLocale` to `lib/i18n/locale-server.ts` and updated actions/get-user/confirm route imports.
 - `npx tsc --noEmit` clean; `npm run lint` 0 errors/0 warnings; `npx vitest run` 293 passed; `npm run build` succeeds.
 
+## R-42 shipping log (2026-12-19)
+
+- PR #10 (phase 2a) squash-merged as `eace81f`; PR #11 (phase 2b) squash-merged as `d14f42d`. CI check `typecheck · lint · test · build` passed on both.
+- Remaining: phase 3 marketing/blog copy (home, pricing, about, contact, terms, privacy, unsubscribe; blog prose out of scope per AP-29) and the password-reset link localization gap.
+
 ## R-40 addendum — lifetime first-100 cap (implemented 2026-12-18)
 
 **Status:** ✅ Implemented and verified. D-09 was already APPROVED (2026-12-18),
