@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { useDisplayCurrency } from '@/components/currency-provider'
 import { currencyLabel } from '@/lib/currency/display'
@@ -19,14 +20,14 @@ import type { Database } from '@/types/database'
 type DebtRow = Database['public']['Tables']['debts']['Row']
 
 const DEBT_TYPES = [
-  { value: 'credit_card', label: 'Credit Card' },
-  { value: 'personal_loan', label: 'Personal Loan' },
-  { value: 'ptptn', label: 'PTPTN' },
-  { value: 'car_loan', label: 'Car Loan' },
-  { value: 'home_loan', label: 'Home Loan' },
-  { value: 'bnpl', label: 'BNPL' },
-  { value: 'aeon_credit', label: 'AEON Credit' },
-  { value: 'other', label: 'Other' },
+  { value: 'credit_card' },
+  { value: 'personal_loan' },
+  { value: 'ptptn' },
+  { value: 'car_loan' },
+  { value: 'home_loan' },
+  { value: 'bnpl' },
+  { value: 'aeon_credit' },
+  { value: 'other' },
 ]
 
 interface Props {
@@ -35,6 +36,8 @@ interface Props {
 }
 
 export function EditDebtDialog({ debt, isPro }: Props) {
+  const t = useTranslations('DashboardExtra')
+  const td = useTranslations('DebtTypes')
   const currency = useDisplayCurrency()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -55,7 +58,7 @@ export function EditDebtDialog({ debt, isPro }: Props) {
       setError(result.error)
     } else {
       setOpen(false)
-      toast('Debt updated')
+      toast(t('editUpdated'))
     }
   }
 
@@ -64,7 +67,7 @@ export function EditDebtDialog({ debt, isPro }: Props) {
       <DialogTrigger render={
         <button
           className="text-muted-foreground hover:text-[#1C1C1C] transition-colors p-1.5 rounded-lg hover:bg-gray-100"
-          aria-label="Edit debt"
+          aria-label={t('editDebtAria')}
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
@@ -75,7 +78,7 @@ export function EditDebtDialog({ debt, isPro }: Props) {
 
       <DialogContent className="sm:max-w-md rounded-2xl">
         <DialogHeader>
-          <DialogTitle className="text-xl font-extrabold tracking-tight">Edit debt</DialogTitle>
+          <DialogTitle className="text-xl font-extrabold tracking-tight">{t('editTitle')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
@@ -86,22 +89,22 @@ export function EditDebtDialog({ debt, isPro }: Props) {
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold">Debt name</Label>
+            <Label className="text-sm font-semibold">{t('editName')}</Label>
             <Input name="name" defaultValue={debt.name} required className="rounded-xl h-10" />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold">Debt type</Label>
+            <Label className="text-sm font-semibold">{t('editType')}</Label>
             <Select value={debtType} onValueChange={(v) => { if (v !== null) setDebtType(v) }}>
               <SelectTrigger className="w-full rounded-xl h-10 py-4">
                 <SelectValue>
-                  {DEBT_TYPES.find((t) => t.value === debtType)?.label}
+                  {td(DEBT_TYPES.find((x) => x.value === debtType)!.value)}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {DEBT_TYPES.map((t) => (
-                  <SelectItem key={t.value} value={t.value}>
-                    {t.label}
+                {DEBT_TYPES.map((type) => (
+                  <SelectItem key={type.value} value={type.value}>
+                    {td(type.value)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -110,35 +113,35 @@ export function EditDebtDialog({ debt, isPro }: Props) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-sm font-semibold">Balance ({currencyLabel(currency)})</Label>
+              <Label className="text-sm font-semibold">{t('editBalance', { currency: currencyLabel(currency) })}</Label>
               <Input name="balance" type="number" min="0" step="0.01" defaultValue={debt.balance} required className="rounded-xl h-10" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-sm font-semibold">Interest rate (%)</Label>
+              <Label className="text-sm font-semibold">{t('editInterest')}</Label>
               <Input name="interest_rate" type="number" min="0" max="100" step="0.01" defaultValue={debt.interest_rate} required className="rounded-xl h-10" />
-              <p className="text-xs text-muted-foreground">e.g. credit card ~18%, car loan ~3–5%, student loan ~1–5%</p>
+              <p className="text-xs text-muted-foreground">{t('editInterestHint')}</p>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-sm font-semibold">Minimum monthly payment ({currencyLabel(currency)})</Label>
+            <Label className="text-sm font-semibold">{t('editMinPayment', { currency: currencyLabel(currency) })}</Label>
             <Input name="minimum_payment" type="number" min="1" step="0.01" defaultValue={debt.minimum_payment} required className="rounded-xl h-10" />
           </div>
 
           {isPro && (
             <div className="space-y-1.5">
               <Label className="text-sm font-semibold">
-                Custom label <span className="font-normal text-muted-foreground">(optional)</span>
+                {t('editCustomLabel')}
               </Label>
               <Input
                 name="custom_category"
                 value={customCategory}
                 onChange={e => setCustomCategory(e.target.value)}
-                placeholder="e.g. Study loan, Wedding debt…"
+                placeholder={t('editCustomPlaceholder')}
                 maxLength={50}
                 className="rounded-xl h-10"
               />
-              <p className="text-xs text-muted-foreground">Replaces the debt type badge label.</p>
+              <p className="text-xs text-muted-foreground">{t('editCustomHint')}</p>
             </div>
           )}
 
@@ -153,9 +156,9 @@ export function EditDebtDialog({ debt, isPro }: Props) {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Saving…
+                {t('editSaving')}
               </span>
-            ) : 'Save changes'}
+            ) : t('editSave')}
           </Button>
         </form>
       </DialogContent>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { calculate } from '@/lib/calculator/engine'
 import type { Strategy } from '@/lib/calculator/types'
 import type { Database } from '@/types/database'
@@ -216,6 +217,7 @@ interface Props {
 
 export function CsvExportButton({ debts, strategy, extraPayment }: Props) {
   const currency = useDisplayCurrency()
+  const t = useTranslations('DashboardExtra')
   const [open, setOpen] = useState(false)
 
   function handleExport(type: 'summary' | 'schedule' | 'full') {
@@ -248,7 +250,7 @@ export function CsvExportButton({ debts, strategy, extraPayment }: Props) {
         onClick={() => setOpen(!open)}
         className="text-xs font-bold text-[#1C1C1C] bg-[#FFD000] hover:bg-[#f0c400] px-3 py-1.5 rounded-lg transition-colors"
       >
-        📊 Export CSV
+        {t('exportCsv')}
       </button>
       {open && (
         <>
@@ -258,23 +260,23 @@ export function CsvExportButton({ debts, strategy, extraPayment }: Props) {
               onClick={() => handleExport('summary')}
               className="w-full text-left px-4 py-2.5 text-sm font-medium text-[#1C1C1C] hover:bg-gray-50 transition-colors"
             >
-              📋 Debt Summary
-              <span className="block text-xs text-muted-foreground mt-0.5">Current debts list</span>
+              {t('menuSummary')}
+              <span className="block text-xs text-muted-foreground mt-0.5">{t('menuSummaryDesc')}</span>
             </button>
             <button
               onClick={() => handleExport('schedule')}
               className="w-full text-left px-4 py-2.5 text-sm font-medium text-[#1C1C1C] hover:bg-gray-50 transition-colors"
             >
-              📅 Payoff Schedule
-              <span className="block text-xs text-muted-foreground mt-0.5">Month-by-month plan</span>
+              {t('menuSchedule')}
+              <span className="block text-xs text-muted-foreground mt-0.5">{t('menuScheduleDesc')}</span>
             </button>
             <div className="h-px bg-gray-100 mx-2" />
             <button
               onClick={() => handleExport('full')}
               className="w-full text-left px-4 py-2.5 text-sm font-medium text-[#1C1C1C] hover:bg-gray-50 transition-colors"
             >
-              📊 Full Payoff Plan
-              <span className="block text-xs text-muted-foreground mt-0.5">Summary + debts + schedule</span>
+              {t('menuFull')}
+              <span className="block text-xs text-muted-foreground mt-0.5">{t('menuFullDesc')}</span>
             </button>
           </div>
         </>

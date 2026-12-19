@@ -42,6 +42,13 @@ hand-written pages) and not in another repository. Recorded as
 - `npx tsc --noEmit`, `npm run lint` (0 errors; only the 3 pre-existing `couple-mode` warnings), `npx vitest run` (293 incl. new 3-message parity test), `npm run build` all green.
 - Remaining: phase 2b dashboard components + phase 3 marketing (see plan status section).
 
+## R-42 phase 2b — remaining dashboard components (2026-12-19)
+
+- Translated `DashboardExtra` namespace (en/ms) across couple mode (incl. invite-link display/copy), digest settings, edit-debt dialog, record-payment form, onboarding steps, milestone badges/toasts, CSV export menu, ad placeholders, logout button.
+- Milestone toasts moved from a static map to `useMilestoneToasts()` so ms copy is locale-aware.
+- Fixed build blocker: `lib/i18n/path.ts` must stay client-safe (no `next/headers`); moved `getCurrentLocale` to `lib/i18n/locale-server.ts` and updated actions/get-user/confirm route imports.
+- `npx tsc --noEmit` clean; `npm run lint` 0 errors/0 warnings; `npx vitest run` 293 passed; `npm run build` succeeds.
+
 ## R-40 addendum — lifetime first-100 cap (implemented 2026-12-18)
 
 **Status:** ✅ Implemented and verified. D-09 was already APPROVED (2026-12-18),

@@ -37,8 +37,8 @@ Out of scope (tracked separately):
 
 - **Phase 1 (infrastructure): DONE** — next-intl 4.17.4 (AP-29), `i18n/{routing,request,navigation}`, `proxy.ts` (next-intl rewrite + Supabase refresh + locale cookie), `app/[locale]` root layout, messages catalogs, parity test.
 - **Phase 2a (product UI core): DONE in this PR** — auth pages (login/signup/forgot/reset), dashboard shell (banners, heading/plan counts, freshness, limit/upsell/data-export cards), `DebtForm`, `DebtList`, `PayoffCalculator`, locale switcher, locale-aware auth actions/`getAuthUser`/confirm route.
-- **Phase 2b (remaining dashboard components): pending** — couple mode, digest settings, edit-debt dialog, record-payment form, onboarding steps, milestone badges, CSV/print triggers, toast provider, logout button, ad banners.
-- **Phase 3 (marketing UI + blog routing): pending** — home, pricing, about, contact, terms, privacy, unsubscribe.
+- **Phase 2b (remaining dashboard components): DONE in this PR** — couple mode (with invite-link display/copy), digest settings, edit-debt dialog, record-payment form, onboarding steps, milestone badges/toasts, CSV export menu, ad placeholders, logout button, locale cookie/server split (`locale-server.ts` to keep `next/headers` out of the client bundle).
+- **Phase 3 (marketing UI + blog routing): pending** — home, pricing, about, contact, terms, privacy, unsubscribe, blog content.
 
 ## Acceptance criteria
 

@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/database'
-import { getCurrentLocale, localizedPath, type Locale } from '@/lib/i18n/path'
+import { getCurrentLocale } from '@/lib/i18n/locale-server'
+import { localizedPath, type Locale } from '@/lib/i18n/path'
 
 type UserRow = Database['public']['Tables']['users']['Row']
 

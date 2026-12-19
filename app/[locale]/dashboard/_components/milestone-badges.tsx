@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { LinkButton } from '@/components/ui/link-button'
 import type { milestone_type } from '@/types/database'
 
@@ -14,15 +15,16 @@ interface Props {
 }
 
 export function MilestoneBadges({ earned, isPro }: Props) {
+  const t = useTranslations('DashboardExtra')
   const earnedSet = new Set(earned)
 
   return (
     <div className="rounded-2xl bg-white border border-gray-100 shadow-sm p-5">
       <div className="flex items-center justify-between mb-4">
-        <p className="font-bold text-[#1C1C1C]">🏅 Milestone Badges</p>
+        <p className="font-bold text-[#1C1C1C]">{t('badgeTitle')}</p>
         {!isPro && (
           <Link href="/pricing">
-            <span className="text-xs font-bold text-[#8B6000] bg-[#FFF8DC] px-2.5 py-1 rounded-full">Pro</span>
+            <span className="text-xs font-bold text-[#8B6000] bg-[#FFF8DC] px-2.5 py-1 rounded-full">{t('badgePro')}</span>
           </Link>
         )}
       </div>
@@ -60,9 +62,9 @@ export function MilestoneBadges({ earned, isPro }: Props) {
 
       {!isPro && (
         <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-4">
-          <p className="text-xs text-muted-foreground">Earn badges by paying off your debts. Pro only.</p>
+          <p className="text-xs text-muted-foreground">{t('badgeHint')}</p>
           <LinkButton href="/pricing" className="shrink-0 rounded-xl bg-[#FFD000] hover:bg-[#f0c400] text-[#1C1C1C] font-bold border-0 shadow-none text-xs h-8 px-3">
-              Upgrade →
+              {t('badgeUpgrade')}
             </LinkButton>
         </div>
       )}
