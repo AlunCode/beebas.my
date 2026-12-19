@@ -65,6 +65,7 @@ Owner decisions for BeeBas live here. Two ID series are used:
 | AP-26 | Entitlement architecture design record only (ADR-entitlements.md) | DECIDED — confirmed | R-34 |
 | AP-27 | D-05 ledger + archive (soft-delete) instead of destructive delete | DECIDED — confirmed | R-28 |
 | AP-28 | Global: migrations tested locally/staging; prod only after explicit owner approval | DECIDED — standing rule | All migrations |
+| AP-29 | Adopt next-intl for BM/EN UI localisation (R-42): en default + ms, as-needed URLs, UI only, phased; blog prose/emails out of scope | DECIDED — confirmed (Option 1, 2026-12-19) | R-42 |
 
 **Note:** D-07 was recorded in earlier sessions as option (a); the owner's 2026-12-18 confirmation overrides to option (b) "scale proportionally + warn". AP-17 is aligned with D-07(b).
 

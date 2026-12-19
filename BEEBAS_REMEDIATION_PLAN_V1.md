@@ -1193,7 +1193,7 @@ Each item: **Source · Severity/Priority · Depends on · Approvals**, then File
 | R-39 | Enforce D-03: if "block edits after cancellation" → add `BEFORE UPDATE` guard (or RLS `WITH CHECK`) for non-paid statuses, with an allow-list for deletes and export; if "allow" → document and keep | D-03 decided; R-09 merged | Tests: cancelled user with 5 debts — UPDATE denied/allowed per decision; DELETE always allowed; export always allowed |
 | R-40 | Lifetime "first 100" cap | D-09 decided. If active: server-side count of lifetime purchasers (+ in-flight sessions) checked at checkout creation under a lock; webhook re-checks; sold-out message on pricing. If ended: remove the offer from pricing/env | Race condition test required: 2 concurrent checkouts at count 99 |
 | R-41 | Planner module | D-02, D-11, planner interviews (Blueprint §9.3/§14.5), R-13, R-19, consent/audit design | Entitlement per R-34. Must have its own acceptance criteria and security tests (Blueprint §20 last paragraph) |
-| R-42 | BM/EN UI localisation | Owner approval of an i18n approach | Separate plan; this plan only keeps new strings in English with BM labels where §5.4 needs them |
+| R-42 | BM/EN UI localisation | AP-29 approved (2026-12-19, Option 1: next-intl, en default + ms, as-needed) | Separate plan: `docs/remediation/R-42-i18n-plan.md`; UI only, blog prose/emails out of scope; phased (product UI → marketing) |
 | R-43 | Public calculator scope | D-13 decision (today: single-debt interest widget only) | Any expansion must reuse the engine after R-20–R-23 |
 | R-44 | Welcome / trial-ending customer emails | D-01 decision | Uses R-11 `billing_events`; opt-in rules per Blueprint §13.1 |
 
