@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from '@sentry/nextjs/config'
+import createNextIntlPlugin from 'next-intl/plugin'
+
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -18,7 +21,7 @@ const nextConfig: NextConfig = {
 // upload patterns vs Next 16/Vercel's auto-enabled `static/immutable`
 // layout: maps deleted without ever being uploaded, entirely silently).
 // Observed on our Vercel builds: releases created, 0 files attached.
-export default withSentryConfig(nextConfig, {
+export default withSentryConfig(withNextIntl(nextConfig), {
   org: 'aluncode',
   project: 'beebas',
   sourcemaps: {

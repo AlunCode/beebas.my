@@ -1,14 +1,16 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/types/database'
+import { getCurrentLocale, localizedPath, type Locale } from '@/lib/i18n/path'
 
 type UserRow = Database['public']['Tables']['users']['Row']
 
-export async function getAuthUser() {
+export async function getAuthUser(locale?: Locale) {
+  const activeLocale = locale ?? (await getCurrentLocale())
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user) redirect('/login')
+  if (!user) redirect(localizedPath(activeLocale, '/login'))
 
   const { data: dbUser } = await supabase
     .from('users')
@@ -16,7 +18,7 @@ export async function getAuthUser() {
     .eq('id', user.id)
     .single()
 
-  if (!dbUser) redirect('/login')
+  if (!dbUser) redirect(localizedPath(activeLocale, '/login'))
 
   return dbUser as UserRow
 }

@@ -34,6 +34,14 @@ hand-written pages) and not in another repository. Recorded as
 - If it is ever built: it must only open PRs; **never auto-publish**
   financial content (Blueprint §13.3 — human fact-check mandatory).
 
+## R-42 phase 2a — BM/EN locale routing (2026-12-19)
+
+- AP-29 approved next-intl (`en` default, `ms` prefixed, `as-needed`), UI-only, phased. Separate plan: `docs/remediation/R-42-i18n-plan.md`.
+- `proxy.ts` composes next-intl locale rewriting with the Supabase session refresh; protected redirects are locale-aware (`/ms/dashboard` → `/ms/login`, `/dashboard` → `/login`).
+- Verified with `npm run build` and `next start`: `/`, `/pricing` 200 (`lang=en`); `/ms/pricing`, `/ms/login` 200 (`lang=ms`, Malay copy); `/ms/blog` 200; `/ms/dashboard`, `/ms/dashboard/export` 307 → `/ms/login`; `/dashboard` → `/login`; `/sitemap.xml`, `/api/stripe/webhook` unaffected (405).
+- `npx tsc --noEmit`, `npm run lint` (0 errors; only the 3 pre-existing `couple-mode` warnings), `npx vitest run` (293 incl. new 3-message parity test), `npm run build` all green.
+- Remaining: phase 2b dashboard components + phase 3 marketing (see plan status section).
+
 ## R-40 addendum — lifetime first-100 cap (implemented 2026-12-18)
 
 **Status:** ✅ Implemented and verified. D-09 was already APPROVED (2026-12-18),

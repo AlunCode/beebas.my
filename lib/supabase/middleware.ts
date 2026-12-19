@@ -2,6 +2,18 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Database } from '@/types/database'
 
+function localeForPath(pathname: string): 'ms' | 'en' {
+  return pathname === '/ms' || pathname.startsWith('/ms/') ? 'ms' : 'en'
+}
+
+function pathWithoutLocale(pathname: string): string {
+  const locale = localeForPath(pathname)
+  if (locale === 'ms' && (pathname === '/ms' || pathname.startsWith('/ms/'))) {
+    return pathname.slice(3) || '/'
+  }
+  return pathname
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
@@ -28,11 +40,13 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   const protectedPaths = ['/dashboard', '/onboarding', '/checkout/success']
-  const isProtected = protectedPaths.some(p => request.nextUrl.pathname.startsWith(p))
+  const path = pathWithoutLocale(request.nextUrl.pathname)
+  const isProtected = protectedPaths.some(p => path === p || path.startsWith(p + '/'))
 
   if (!user && isProtected) {
+    const locale = localeForPath(request.nextUrl.pathname)
     const url = request.nextUrl.clone()
-    url.pathname = '/login'
+    url.pathname = locale === 'ms' ? '/ms/login' : '/login'
     return NextResponse.redirect(url)
   }
 

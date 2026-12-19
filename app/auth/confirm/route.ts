@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import { safeRedirectPath } from '@/lib/auth/redirect'
+import { getCurrentLocale, localizePath } from '@/lib/i18n/path'
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
@@ -21,9 +22,13 @@ export async function GET(request: NextRequest) {
   // Normalise through safeRedirectPath so an external absolute URL
   // (open-redirect) is dropped back to /dashboard.
   const recoveryFallback = type === 'recovery' ? '/reset-password' : undefined
-  const target = safeRedirectPath(storedRedirect || redirectToQuery || next || recoveryFallback)
+  const locale = await getCurrentLocale()
+  const target = localizePath(
+    locale,
+    safeRedirectPath(storedRedirect || redirectToQuery || next || recoveryFallback)
+  )
   const redirectTo = new URL(target, origin)
-  const errorRedirect = new URL('/login', origin)
+  const errorRedirect = new URL(localizePath(locale, '/login'), origin)
 
   const supabase = await createClient()
 
