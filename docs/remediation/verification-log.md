@@ -127,8 +127,8 @@ which unblocked R-40 (R-41 remains blocked by R-34 AP-26 + planner interviews
 
 ## Open items for the owner
 
-1. **V-05** — confirm no external caller of `/api/stripe/sync` (Vercel cron, scripts) → unblocks AP-05/R-08.
-2. **V-08** — list migrations applied in production (esp. `20260815`) → unblocks AP-01/R-02.
-3. **V-09** — run read-only count of planner `client_id` rows (or authorise R-05 scripts) → unblocks R-13.
+1. **V-05** — ✅ fully closed: `/api/stripe/sync` deleted from repo (R-08 merged); no Stripe webhook destinations configured (Workbench empty state); no Vercel cron calls stripe/sync (only `/api/cron/monthly-digest` active). AP-05/R-08 closed.
+2. **V-08** — ✅ answered: `20260815_block_invite_to_linked.sql` IS applied to production (confirmed via `supabase migration list --remote`). Unblocks AP-01/R-02.
+3. **V-09** — ✅ answered: `SELECT count(*) FROM debts WHERE client_id IS NOT NULL` = **0** rows on production. R-13 stop condition does NOT trigger. Unblocks R-13.
 4. **AP-03** — decide who runs R-05 recon queries and the correction policy.
 
