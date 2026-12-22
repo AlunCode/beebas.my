@@ -130,5 +130,34 @@ which unblocked R-40 (R-41 remains blocked by R-34 AP-26 + planner interviews
 1. **V-05** — ✅ fully closed: `/api/stripe/sync` deleted from repo (R-08 merged); no Stripe webhook destinations configured (Workbench empty state); no Vercel cron calls stripe/sync (only `/api/cron/monthly-digest` active). AP-05/R-08 closed.
 2. **V-08** — ✅ answered: `20260815_block_invite_to_linked.sql` IS applied to production (confirmed via `supabase migration list --remote`). Unblocks AP-01/R-02.
 3. **V-09** — ✅ answered: `SELECT count(*) FROM debts WHERE client_id IS NOT NULL` = **0** rows on production. R-13 stop condition does NOT trigger. Unblocks R-13.
-4. **AP-03** — decide who runs R-05 recon queries and the correction policy.
+4. **AP-03** — ✅ resolved: owner ran R-05 recon queries against production (2026-12-22). Correction policy confirmed: per-user, owner-approved actions only.
+
+## R-05 — Read-only damage assessment (H1–H4) — results (2026-12-22)
+
+Run against production project `qwhcqfwsjzsamrtyudlq`. All queries `BEGIN TRANSACTION READ ONLY`.
+
+### Findings
+
+| Check | Result | Interpretation |
+|-------|--------|----------------|
+| H1: free users with Stripe customer | **0** | No victims — free users have no Stripe customer on record |
+| H2: cancelled users with Stripe customer | **1** | **1 victim** — cancelled user who has a Stripe customer ID (paid status may have been overwritten or not updated) |
+| H3: couple invitees with Stripe customer | **0** | No victims — no entitlement overwrite via Couple Mode |
+| H4: cancelled users exceeding 3-debt limit | **1 victim / 4 debts** | **1 victim** — cancelled user with 4 debts (above Free plan limit of 3) |
+
+### Aggregate counts (production)
+
+- `pro_lifetime_total`: 0
+- `pro_total`: 2
+- `planner_total`: 0
+- `couple_invitee_total`: 1
+- `currently_linked_pairs`: 2
+- `cancelled_users_total`: 1
+
+### Corrections needed (per-user, owner-approved — AP-03)
+
+1. **H2 victim** — cancelled user with Stripe customer: investigate whether a paid subscription/lifetime payment was overwritten to `cancelled`. Correction: set `subscription_status` to the correct paid status (pro_lifetime or pro) based on Stripe records.
+2. **H4 victim** — cancelled user with 4 debts: either restore paid status (if they should still be paid) or enforce the debt limit (block/delete excess debts). Correction depends on H2 investigation outcome.
+
+**No data changes made by executor.** Corrections are separate per-user owner-approved actions. Log each applied correction in this section under "Corrections applied".
 
